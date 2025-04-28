@@ -1,27 +1,52 @@
-"use client"
+"use client";
 
-import Image from 'next/image';
-import { FormEvent, useState } from 'react';
+import useLogin from "@/libs/api/useLogin";
+import { useRouter } from "next/navigation";
+import { FormEvent, useEffect, useState } from "react";
 
-const Home = () => {
-  const [email, setEmail] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
+const Login = () => {
+  const { loading, error, login } = useLogin();  // Ambil loading, error, dan login dari hook
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const router = useRouter();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    // Fungsi untuk membaca cookies
+    const getCookie = (name: string) => {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop()?.split(';').shift();
+    };
+
+    const token = getCookie('authToken');
+
+    if (token) {
+      // Jika token ditemukan, langsung arahkan ke dashboard
+      router.push('/dashboard');
+    }
+  }, [router]);
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    console.log(email, password);
+
+    if (!email || !password) {
+      // Handle case when email or password is missing
+      setErrorMsg("Please fill in both email and password.");
+      return;
+    }
+
+    try {
+      // Panggil login dari useLogin hook
+      await login(email, password);
+    } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : "An unknown error occurred.");
+    }
   };
 
   return (
     <div className="flex h-[100vh] flex-col justify-center px-6 py-12 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-        <Image
-          className="mx-auto h-10 w-auto"
-          src="https://tailwindcss.com/plus-assets/img/logos/mark.svg?color=indigo&shade=600"
-          alt="Your Company"
-          width={40}
-          height={40}
-        />
         <h2 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-gray-900">
           Sign in to your account
         </h2>
@@ -29,8 +54,15 @@ const Home = () => {
 
       <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
         <form className="space-y-6" onSubmit={handleSubmit}>
+          {error && (
+            <div className="text-red-500 text-center mb-4">{errorMsg}</div>
+          )}
+
           <div>
-            <label htmlFor="email" className="block text-sm/6 font-medium text-gray-900">
+            <label
+              htmlFor="email"
+              className="block text-sm/6 font-medium text-gray-900"
+            >
               Email address
             </label>
             <div className="mt-2">
@@ -49,11 +81,17 @@ const Home = () => {
 
           <div>
             <div className="flex items-center justify-between">
-              <label htmlFor="password" className="block text-sm/6 font-medium text-gray-900">
+              <label
+                htmlFor="password"
+                className="block text-sm/6 font-medium text-gray-900"
+              >
                 Password
               </label>
               <div className="text-sm">
-                <a href="#" className="font-semibold text-indigo-600 hover:text-indigo-500">
+                <a
+                  href="#"
+                  className="font-semibold text-indigo-600 hover:text-indigo-500"
+                >
                   Forgot password?
                 </a>
               </div>
@@ -76,16 +114,20 @@ const Home = () => {
             <button
               type="submit"
               className="flex w-full justify-center rounded-md bg-indigo-600 px-3 py-1.5 text-sm/6 font-semibold text-white shadow-xs hover:bg-indigo-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              disabled={loading}
             >
-              Sign in
+              {loading ? "Signing in..." : "Sign in"}
             </button>
           </div>
         </form>
 
         <p className="mt-10 text-center text-sm/6 text-gray-500">
-          Not a member?{' '}
-          <a href="#" className="font-semibold text-indigo-600 hover:text-indigo-500">
-            Start a 14 day free trial
+          Not a member?{" "}
+          <a
+            href="#"
+            className="font-semibold text-indigo-600 hover:text-indigo-500"
+          >
+            Sign Up!
           </a>
         </p>
       </div>
@@ -93,4 +135,4 @@ const Home = () => {
   );
 };
 
-export default Home;
+export default Login;

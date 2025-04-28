@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { serialize } from "cookie";
 import { useRouter } from "next/navigation";
+import { decodeJWT } from "../../helper/decrypt";
 
 interface UseLoginResponse {
   loading: boolean;
@@ -74,27 +75,6 @@ const useLogin = (): UseLoginResponse => {
       path: "/", // Available throughout the app
     });
     document.cookie = cookie;
-  };
-
-  // Function to decode the JWT token (optional, if you want to extract user data from the token)
-  const decodeJWT = (token: string) => {
-    try {
-      const base64Url = token.split(".")[1];
-      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-      const jsonPayload = decodeURIComponent(
-        atob(base64)
-          .split("")
-          .map(function (c) {
-            return "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2);
-          })
-          .join("")
-      );
-
-      return JSON.parse(jsonPayload);
-    } catch (e) {
-      console.error("Error decoding JWT", e);
-      return null;
-    }
   };
 
   return { loading, error, login };

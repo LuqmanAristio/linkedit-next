@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
 
 const Login = () => {
-  const { loading, error, login } = useLogin();  // Ambil loading, error, dan login dari hook
+  const { loading, error, login } = useLogin();
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -45,17 +45,17 @@ const Login = () => {
   };
 
   return (
-    <div className="flex h-[100vh] flex-col justify-center px-6 py-12 lg:px-8">
+    <div className="flex h-[100vh] flex-col bg-[#eeefef] justify-center px-6 py-12 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-sm">
         <h2 className="mt-10 text-center text-2xl/9 font-bold tracking-tight text-gray-900">
           Sign in to your account
         </h2>
       </div>
 
-      <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
+      <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm rounded-xl pt-8 pb-6 pl-5 pr-5 bg-white shadow-custom">
         <form className="space-y-6" onSubmit={handleSubmit}>
           {error && (
-            <div className="text-red-500 text-center mb-4">{errorMsg}</div>
+            <div className="text-red-500 text-center mb-4">{errorMsg || error}</div>
           )}
 
           <div>
@@ -87,14 +87,14 @@ const Login = () => {
               >
                 Password
               </label>
-              <div className="text-sm">
+              {/* <div className="text-sm">
                 <a
                   href="#"
                   className="font-semibold text-indigo-600 hover:text-indigo-500"
                 >
                   Forgot password?
                 </a>
-              </div>
+              </div> */}
             </div>
             <div className="mt-2">
               <input

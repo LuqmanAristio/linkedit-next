@@ -1,8 +1,6 @@
 import { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { AppSidebar } from "@/components/sidebar/appSidebar";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 
 // Menyertakan font yang sudah kamu tentukan
 const geistSans = Geist({
@@ -29,18 +27,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
-        {/* SidebarProvider membungkus komponen Sidebar */}
-        <SidebarProvider>
-          {/* Sidebar komponen utama */}
-          <AppSidebar />
-          
-          {/* Main content */}
-          <main>
-            {/* SidebarTrigger adalah tombol untuk membuka sidebar */}
-            <SidebarTrigger />
-            {children}
-          </main>
-        </SidebarProvider>
+        {children}
       </body>
     </html>
   );

@@ -1,38 +1,10 @@
-import { HeaderDashboard } from "@/components/header/header";
-import {
-  Breadcrumb,
-  // BreadcrumbEllipsis,
-  BreadcrumbItem,
-  // BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  // BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-// import {
-//   DropdownMenu,
-//   DropdownMenuContent,
-//   DropdownMenuItem,
-//   DropdownMenuTrigger,
-// } from "@/components/ui/dropdown-menu";
-
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { CardDashboard } from "@/components/card/card";
 
 const Dashboard = () => {
   return (
     <div>
-      <HeaderDashboard>
-        <Avatar className="mr-2">
-          <AvatarImage src="https://github.com/shadcn.png" />
-          <AvatarFallback>CN</AvatarFallback>
-        </Avatar>
-        <Breadcrumb>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbPage>Home</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
-      </HeaderDashboard>
+      <CardDashboard className="mt-6">
+      </CardDashboard>
     </div>
   );
 };

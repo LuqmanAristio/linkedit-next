@@ -1,5 +1,6 @@
 "use client";
 
+import { decodeJWT } from "@/helper/decrypt";
 import useLogin from "@/libs/api/useLogin";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
@@ -12,18 +13,13 @@ const Login = () => {
   const router = useRouter();
 
   useEffect(() => {
-    // Fungsi untuk membaca cookies
-    const getCookie = (name: string) => {
-      const value = `; ${document.cookie}`;
-      const parts = value.split(`; ${name}=`);
-      if (parts.length === 2) return parts.pop()?.split(';').shift();
-    };
+    // Decode the JWT token to get user data
+    const token = getCookie("authToken");
+    const data = decodeJWT(token || "");
 
-    const token = getCookie('authToken');
-
-    if (token) {
-      // Jika token ditemukan, langsung arahkan ke dashboard
-      router.push('/dashboard');
+    if (data) {
+      router.push("/dashboard");
+      sessionStorage.setItem("user_id", data.user_id);
     }
   }, [router]);
 
@@ -42,6 +38,12 @@ const Login = () => {
     } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : "An unknown error occurred.");
     }
+  };
+
+  const getCookie = (name: string) => {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop()?.split(';').shift();
   };
 
   return (

@@ -1,4 +1,5 @@
-import { Calendar, ChevronUp, Home, Inbox, User2 } from "lucide-react";
+"use client"
+import { Calendar, ChevronUp, Home, Inbox } from "lucide-react";
 
 import {
   Sidebar,
@@ -13,11 +14,17 @@ import {
 } from "@/components/ui/sidebar";
 
 import {
-    DropdownMenu,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-    DropdownMenuContent,
-  } from "@/components/ui/dropdown-menu";
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+} from "@/components/ui/dropdown-menu";
+
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useEffect, useState } from "react";
+import { decodeJWT } from "@/helper/decrypt";
+import { fetchUser, User } from "@/libs/api/useUser";
+
 
 // Menu items.
 const items = [
@@ -39,12 +46,42 @@ const items = [
 ];
 
 export function AppSidebar() {
+
+  const [user, setUser] = useState<User>({
+    name: "Loading...",
+    email: "",
+    avatar: "",
+  });
+
+  useEffect(() => {
+    const token = getCookie("authToken");
+    if (!token) return;
+  
+    const decoded = decodeJWT(token);
+    const userId = decoded?.user_id;
+  
+    if (userId) {
+      fetchUser(userId, token)
+        .then(setUser)
+        .catch((err) => console.error("Failed to load user:", err));
+    }
+  }, []);
+
+  const getCookie = (name: string): string | null => {
+    const value = `; ${document.cookie}`;
+    const parts = value.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop()?.split(";").shift() || null;
+    return null;
+  }
+
   return (
     <Sidebar>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Linkedit</SidebarGroupLabel>
-          <SidebarGroupContent>
+          <SidebarGroupLabel className="text-xl mt-3">
+            Linkedit
+          </SidebarGroupLabel>
+          <SidebarGroupContent className="mt-6">
             <SidebarMenu>
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
@@ -64,9 +101,19 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton>
-                  <User2 /> Luqman Aristio
+              <DropdownMenuTrigger className="mb-2 rounded-md" asChild>
+                <SidebarMenuButton className="py-6 px-2 border-1">
+                  <Avatar>
+                    <AvatarImage
+                      src="https://github.com/shadcn.png"
+                      alt="@shadcn"
+                    />
+                    <AvatarFallback>CN</AvatarFallback>
+                  </Avatar>
+                  <div className="flex flex-col">
+                    <span className="font-bold text-[0.8rem]">{user.name}</span>
+                    <span className="text-[0.6rem]">{user.email}</span>
+                  </div>
                   <ChevronUp className="ml-auto" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>

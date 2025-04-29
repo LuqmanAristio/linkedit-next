@@ -1,0 +1,32 @@
+export interface User {
+  name: string;
+  email: string;
+  avatar?: string;
+}
+
+export async function fetchUser(id: number, token: string): Promise<User> {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/api/users/${id}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    if (!response.ok) {
+      throw new Error("Failed to fetch user");
+    }
+    const data = await response.json();
+
+    return {
+      name: data.user.Name,
+      email: data.user.Email,
+      avatar: data.user.Avatar || "https://github.com/shadcn.png", // fallback
+    };
+  } catch (error) {
+    console.error("Fetch user error:", error);
+    throw error;
+  }
+}

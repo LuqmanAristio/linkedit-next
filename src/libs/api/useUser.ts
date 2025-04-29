@@ -1,3 +1,4 @@
+import { useUserStore } from "@/stores/userStores";
 export interface User {
   name: string;
   email: string;
@@ -20,11 +21,15 @@ export async function fetchUser(id: number, token: string): Promise<User> {
     }
     const data = await response.json();
 
-    return {
+    const user = {
       name: data.user.Name,
       email: data.user.Email,
-      avatar: data.user.Avatar || "https://github.com/shadcn.png", // fallback
+      avatar: data.user.Avatar || 'https://github.com/shadcn.png',
     };
+
+    useUserStore.getState().setUser(user);
+
+    return user;
   } catch (error) {
     console.error("Fetch user error:", error);
     throw error;

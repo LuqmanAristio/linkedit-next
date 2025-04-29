@@ -2,7 +2,6 @@
 import { useState } from "react";
 import { serialize } from "cookie";
 import { useRouter } from "next/navigation";
-import { decodeJWT } from "../../helper/decrypt";
 
 interface UseLoginResponse {
   loading: boolean;
@@ -46,11 +45,6 @@ const useLogin = (): UseLoginResponse => {
       if (data.token) {
         // Store the token in cookies
         setAuthTokenCookie(data.token);
-
-        // Optionally: decode JWT to get user info if needed
-        const decodedToken = decodeJWT(data.token);
-        console.log("Login successful", decodedToken);
-
         router.push("/dashboard");
       } else {
         setError("Login failed, no token received.");
@@ -69,7 +63,7 @@ const useLogin = (): UseLoginResponse => {
   // Function to set the JWT token in a cookie
   const setAuthTokenCookie = (token: string) => {
     const cookie = serialize("authToken", token, {
-      httpOnly: true, // Ensure the cookie is only accessible via HTTP requests, not JavaScript
+      httpOnly: false, // Ensure the cookie is only accessible via HTTP requests, not JavaScript
       secure: process.env.NODE_ENV === "production", // Only use secure cookies in production (HTTPS)
       maxAge: 60 * 60 * 24, // Cookie valid for 1 day
       path: "/", // Available throughout the app

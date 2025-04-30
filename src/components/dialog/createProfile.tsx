@@ -1,18 +1,43 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { slugAvailability } from "@/libs/api/slugAvailability";
 
 const CreateProfile = () => {
   const [username, setUsername] = useState("");
+  const [available, setAvailable] = useState(false);
+  const [loading, setLoading] = useState(false);
+
   const isInputEmpty = username.trim() === "";
+
+  useEffect(() => {
+    setAvailable(false);
+    setLoading(true);
+
+    const delayDebounce = setTimeout(() => {
+      if (!isInputEmpty) {
+        slugAvailability(username)
+          .then((status) => {
+            setAvailable(status === true);
+          })
+          .catch((err) => {
+            console.error("❌ Failed to load data:", err);
+          })
+          .finally(() => {
+            setLoading(false);
+          });
+      }
+    }, 500);
+
+    return () => clearTimeout(delayDebounce);
+  }, [username]);
 
   return (
     <div>
@@ -25,7 +50,7 @@ const CreateProfile = () => {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Pick your Linkedit name</DialogTitle>
-            <DialogDescription className="mt-4">
+            <div className="mt-4">
               <div className="flex items-center space-x-1">
                 <span className="text-sm text-muted-foreground">
                   linkedit.id/
@@ -38,18 +63,31 @@ const CreateProfile = () => {
                   className="w-full"
                 />
               </div>
+              {!loading && !isInputEmpty && available && (
+                <div className="text-sm mt-2 text-center text-green-700">
+                  <span className="font-bold">linkedit.id/{username}</span> is
+                  available!
+                </div>
+              )}
+
+              {!loading && !isInputEmpty && !available && (
+                <div className="text-sm mt-2 text-center text-red-700">
+                  <span className="font-bold">linkedit.id/{username}</span> is not
+                  available!
+                </div>
+              )}
               <Button
                 className={`w-full mt-2 ${
-                  isInputEmpty
+                  isInputEmpty || !available
                     ? "bg-gray-300 text-gray-500 cursor-not-allowed"
                     : "bg-primary text-white cursor-pointer"
                 }`}
-                disabled={isInputEmpty}
+                disabled={isInputEmpty || !available || loading}
                 asChild
               >
                 <span>Continue</span>
               </Button>
-            </DialogDescription>
+            </div>
           </DialogHeader>
         </DialogContent>
       </Dialog>

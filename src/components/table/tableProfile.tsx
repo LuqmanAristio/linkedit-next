@@ -21,8 +21,8 @@ import {
 import { Input } from "@/components/ui/input";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
-
+// import Link from "next/link";
+import CreateProfile from "@/components/dialog/createProfile";
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
@@ -59,7 +59,7 @@ export function DataTableProfile<TData, TValue>({
         />
 
         <Button className="w-fit" asChild>
-          <Link href="#">Create New Profile</Link>
+          <CreateProfile />
         </Button>
       </div>
       <div className="rounded-md border">

@@ -10,7 +10,7 @@ import { fetchLinks, Link } from "@/libs/api/getLinks";
 import { fetchProfiles, Profile } from "@/libs/api/getProfiles";
 import { useEffect, useState } from "react";
 
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
+import { LineChart, Line, CartesianGrid, XAxis } from "recharts";
 import {
   ChartConfig,
   ChartContainer,
@@ -99,7 +99,7 @@ const Dashboard = () => {
 
         <div className="mt-3 w-full h-[90%]">
           <ChartContainer config={chartConfig} className="h-full w-full">
-            <BarChart accessibilityLayer data={chartData}>
+            <LineChart data={chartData}>
               <CartesianGrid vertical={false} />
               <XAxis
                 dataKey="month"
@@ -110,9 +110,21 @@ const Dashboard = () => {
               />
               <ChartTooltip content={<ChartTooltipContent />} />
               <ChartLegend content={<ChartLegendContent />} />
-              <Bar dataKey="desktop" fill="var(--color-desktop)" radius={4} />
-              <Bar dataKey="mobile" fill="var(--color-mobile)" radius={4} />
-            </BarChart>
+              <Line
+                type="linear"
+                dataKey="desktop"
+                stroke="var(--color-desktop)"
+                strokeWidth={2}
+                dot={{ r: 3 }}
+              />
+              <Line
+                type="linear"
+                dataKey="mobile"
+                stroke="var(--color-mobile)"
+                strokeWidth={2}
+                dot={{ r: 3 }}
+              />
+            </LineChart>
           </ChartContainer>
         </div>
       </CardDashboard>

@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/chart";
 
 import { chartConfig, chartData } from "@/libs/api/getAnalytic";
+import { getCookie } from "@/helper/getCookie";
 
 const DashboardComponents = () => {
   const [profile, setProfile] = useState<Profile[]>([]);
@@ -46,13 +47,6 @@ const DashboardComponents = () => {
         });
     }
   }, []);
-
-  const getCookie = (name: string): string | null => {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop()?.split(";").shift() || null;
-    return null;
-  };
 
   return (
     <div className="w-full h-[88vh] flex flex-col gap-4">

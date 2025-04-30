@@ -1,6 +1,7 @@
 "use client";
 
 import { decodeJWT } from "@/helper/decrypt";
+import { getCookie } from "@/helper/getCookie";
 import useLogin from "@/libs/api/useLogin";
 import { useRouter } from "next/navigation";
 import { FormEvent, useEffect, useState } from "react";
@@ -38,12 +39,6 @@ const Login = () => {
     } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : "An unknown error occurred.");
     }
-  };
-
-  const getCookie = (name: string) => {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop()?.split(';').shift();
   };
 
   return (

@@ -24,6 +24,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useEffect, useState } from "react";
 import { decodeJWT } from "@/helper/decrypt";
 import { fetchUser, User } from "@/libs/api/useUser";
+import { getCookie } from "@/helper/getCookie";
 
 
 // Menu items.
@@ -66,13 +67,6 @@ export function AppSidebar() {
         .catch((err) => console.error("Failed to load user:", err));
     }
   }, []);
-
-  const getCookie = (name: string): string | null => {
-    const value = `; ${document.cookie}`;
-    const parts = value.split(`; ${name}=`);
-    if (parts.length === 2) return parts.pop()?.split(";").shift() || null;
-    return null;
-  }
 
   return (
     <Sidebar>

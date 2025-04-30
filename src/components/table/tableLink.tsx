@@ -28,7 +28,7 @@ interface DataTableProps<TData, TValue> {
   data: TData[];
 }
 
-export function DataTable<TData, TValue>({
+export function DataTableLink<TData, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
@@ -48,18 +48,18 @@ export function DataTable<TData, TValue>({
 
   return (
     <>
-      <div className="flex items-center justify-between mt-6 py-4">
+      <div className="flex items-center justify-between py-4">
         <Input
-          placeholder="Filter profile slug..."
-          value={(table.getColumn("slug")?.getFilterValue() as string) ?? ""}
+          placeholder="Filter link title..."
+          value={(table.getColumn("Title")?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
-            table.getColumn("slug")?.setFilterValue(event.target.value)
+            table.getColumn("Title")?.setFilterValue(event.target.value)
           }
           className="max-w-sm"
         />
 
         <Button className="w-fit" asChild>
-          <Link href="#">Create New Profile</Link>
+          <Link href="#">Create New Link</Link>
         </Button>
       </div>
       <div className="rounded-md border">

@@ -11,7 +11,7 @@ export default function DashboardLayout({
     <SidebarProvider>
       <AppSidebar />
       <main className="flex flex-col flex-1 bg-[#eeefef]">
-        <div className="p-4">
+        <div className="p-4 w-full h-full">
           {/* Trigger + Breadcrumb sebaris */}
           <div className="flex items-center gap-2 mb-4">
             <SidebarTrigger /> |

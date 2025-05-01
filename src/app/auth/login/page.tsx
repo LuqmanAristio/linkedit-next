@@ -16,11 +16,13 @@ const Login = () => {
   useEffect(() => {
     // Decode the JWT token to get user data
     const token = getCookie("authToken");
-    const data = decodeJWT(token || "");
-
-    if (data) {
-      router.push("/dashboard");
-      sessionStorage.setItem("user_id", data.user_id);
+  
+    if (token) {
+      const data = decodeJWT(token || "");
+      if(data) {
+        router.push("/dashboard");
+        sessionStorage.setItem("user_id", data.user_id);
+      }
     }
   }, [router]);
 

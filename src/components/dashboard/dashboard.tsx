@@ -36,7 +36,7 @@ const DashboardComponents = () => {
     if (userId) {
       fetchProfiles(userId, token)
         .then((profile) => {
-          setProfile([profile]);
+          setProfile(profile);
           return fetchLinks(userId, token);
         })
         .then((linkData) => {

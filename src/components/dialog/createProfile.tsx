@@ -9,11 +9,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { slugAvailability } from "@/libs/api/slugAvailability";
+import { HandleCreateProfile } from "@/libs/api/createProfile";
 
 const CreateProfile = () => {
-  const [username, setUsername] = useState("");
-  const [available, setAvailable] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [username, setUsername] = useState<string>(""); 
+  const [available, setAvailable] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
 
   const isInputEmpty = username.trim() === "";
 
@@ -83,6 +84,7 @@ const CreateProfile = () => {
                     : "bg-primary text-white cursor-pointer"
                 }`}
                 disabled={isInputEmpty || !available || loading}
+                onClick={() => HandleCreateProfile(username, setLoading, setAvailable)}
                 asChild
               >
                 <span>Continue</span>

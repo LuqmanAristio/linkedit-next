@@ -33,11 +33,9 @@ export default function ProfileComponents() {
           {profiles.map((profile, index) => (
             <CardProfile
               key={index}
-              avatarUrl={"/avatar.png"}
               slug={profile.slug}
               title={profile.title}
               bio={profile.bio}
-              onEdit={() => console.log("Edit", profile.slug)}
               onDelete={() => console.log("Delete", profile.slug)}
             />
           ))}

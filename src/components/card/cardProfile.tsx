@@ -1,5 +1,7 @@
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -10,11 +12,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 interface CardProfileProps {
-  avatarUrl: string;
+  avatarUrl?: string;
   slug: string;
   title: string;
   bio: string;
@@ -23,14 +31,14 @@ interface CardProfileProps {
 }
 
 export function CardProfile({
-  avatarUrl,
+  avatarUrl = "/images/profil.jpeg",
   slug,
   title,
   bio,
-  onEdit,
   onDelete,
 }: CardProfileProps) {
   const pathname = usePathname();
+
   return (
     <Card className="w-[350px] shadow-md">
       <CardHeader className="flex items-center gap-4">
@@ -48,19 +56,39 @@ export function CardProfile({
           </CardDescription>
         </div>
       </CardHeader>
+
       <CardContent>
         <p className="text-sm text-gray-600">{bio || "(empty)"}</p>
         <Button asChild className="mt-2">
-          <Link href={`${pathname}/${slug}`}>linktree.id/{slug}</Link>
+          <Link href={`/${slug}`}>linktree.id/{slug}</Link>
         </Button>
       </CardContent>
+
       <CardFooter className="flex justify-end gap-2">
-        <Button variant="outline" onClick={onEdit}>
-          Edit
+        <Button variant="outline" asChild>
+          <Link href={`${pathname}/${slug}`}>Edit</Link>
         </Button>
-        <Button variant="destructive" onClick={onDelete}>
-          Delete
-        </Button>
+
+        {/* Dialog Delete */}
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="destructive" className="cursor-pointer">Delete</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Are you sure you want to delete?</DialogTitle>
+            </DialogHeader>
+            <div className="text-sm text-gray-500">
+              This action cannot be undone. This will permanently delete <strong>{title}</strong>.
+            </div>
+            <div className="flex justify-end gap-2 pt-4">
+              <Button variant="outline" className="cursor-pointer">Cancel</Button>
+              <Button variant="destructive" className="cursor-pointer" onClick={onDelete}>
+                Yes, delete
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
       </CardFooter>
     </Card>
   );

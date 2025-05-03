@@ -7,7 +7,8 @@ type SetAvailable = (available: boolean) => void;
 export const HandleCreateProfile = async (
   username: string,
   setLoading: SetLoading,
-  setAvailable: SetAvailable
+  setAvailable: SetAvailable,
+  edit_token?: string,
 ) => {
   if (!username.trim()) return;
 
@@ -36,7 +37,7 @@ export const HandleCreateProfile = async (
             bio: "",
             avatar_url: "",
             theme: "",
-            edit_token: "",
+            edit_token: edit_token ? edit_token : `token-${username}`,
           }),
       }
     );

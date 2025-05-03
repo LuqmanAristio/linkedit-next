@@ -30,13 +30,13 @@ import { getCookie } from "@/helper/getCookie";
 // Menu items.
 const items = [
   {
-    title: "My Profile",
-    url: "#",
+    title: "Home",
+    url: "/dashboard",
     icon: Home,
   },
   {
-    title: "My Link",
-    url: "#",
+    title: "Profile",
+    url: "/dashboard/profile",
     icon: Inbox,
   },
   {

@@ -1,14 +1,12 @@
 "use client";
 
-import { CardDashboard } from "@/components/card/card";
+import { CardDashboard } from "@/components/card/cardDashboard";
 import { columnsLink, columnsProfile } from "@/components/table/column";
 import { DataTableLink } from "@/components/table/tableLink";
 import { DataTableProfile } from "@/components/table/tableProfile";
 
 import { decodeJWT } from "@/helper/decrypt";
-import { fetchLinks, Link } from "@/libs/api/getLinks";
-import { fetchProfiles, Profile } from "@/libs/api/getProfiles";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import { LineChart, Line, CartesianGrid, XAxis } from "recharts";
 import {
@@ -21,30 +19,27 @@ import {
 
 import { chartConfig, chartData } from "@/libs/api/getAnalytic";
 import { getCookie } from "@/helper/getCookie";
+import { useProfileStore } from "@/stores/profileStores";
+import { useLinkStore } from "@/stores/linkStores";
 
 const DashboardComponents = () => {
-  const [profile, setProfile] = useState<Profile[]>([]);
-  const [links, setLinks] = useState<Link[]>([]);
+  const { profiles, fetchAndSetProfiles } = useProfileStore();
+  const { links, fetchAndSetLinks } = useLinkStore();
 
   useEffect(() => {
     const token = getCookie("authToken");
     if (!token) return;
-
+  
     const decoded = decodeJWT(token);
     const userId = decoded?.user_id;
-
+  
     if (userId) {
-      fetchProfiles(userId, token)
-        .then((profile) => {
-          setProfile(profile);
-          return fetchLinks(userId, token);
-        })
-        .then((linkData) => {
-          setLinks(linkData);
-        })
-        .catch((err) => {
-          console.error("❌ Failed to load data:", err);
-        });
+      fetchAndSetProfiles(userId, token).catch((err) => {
+        console.error("❌ Failed to load profile:", err);
+      });
+      fetchAndSetLinks(userId, token).catch((err) => {
+        console.error("❌ Failed to load links:", err);
+      });
     }
   }, []);
 
@@ -54,7 +49,7 @@ const DashboardComponents = () => {
         <CardDashboard className="w-1/2">
           <h1 className="font-bold text-3xl">Profile List</h1>
           <div className="mt-3">
-            <DataTableProfile columns={columnsProfile} data={profile} />
+            <DataTableProfile columns={columnsProfile} data={profiles} />
           </div>
         </CardDashboard>
         <CardDashboard className="w-1/2">

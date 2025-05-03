@@ -9,6 +9,7 @@ interface Link {
 }
 
 export interface Profile {
+  id: number;
   bio: string;
   slug: string;
   theme: string;
@@ -36,6 +37,7 @@ export async function fetchProfiles(id: number, token: string): Promise<Profile[
     const data = await response.json();
 
     const profiles: Profile[] = (data.profiles || []).map((profile: {
+      ID: number;
       Bio: string;
       Slug: string;
       Theme: string;
@@ -43,6 +45,7 @@ export async function fetchProfiles(id: number, token: string): Promise<Profile[
       avatar_url: string;
       links: Link[];
     }) => ({
+      id: profile.ID,
       bio: profile.Bio || "",
       slug: profile.Slug || "",
       theme: profile.Theme || "",

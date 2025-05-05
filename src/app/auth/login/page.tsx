@@ -1,30 +1,13 @@
 "use client";
 
-import { decodeJWT } from "@/helper/decrypt";
-import { getCookie } from "@/helper/getCookie";
 import useLogin from "@/libs/api/useLogin";
-import { useRouter } from "next/navigation";
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 
 const Login = () => {
   const { loading, error, login } = useLogin();
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const router = useRouter();
-
-  useEffect(() => {
-    // Decode the JWT token to get user data
-    const token = getCookie("authToken");
-  
-    if (token) {
-      const data = decodeJWT(token || "");
-      if(data) {
-        router.push("/dashboard");
-        sessionStorage.setItem("user_id", data.user_id);
-      }
-    }
-  }, [router]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

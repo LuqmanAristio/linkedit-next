@@ -91,7 +91,7 @@ export default function ProfilePage() {
             {profile.links
               .filter((link) => !link.is_active)
               .map((link) => (
-                <Button asChild key={link.id} className="w-full">
+                <Button asChild key={`${link.id}-${link.URL}`} className="w-full">
                   <Link
                     href={link.URL}
                     target="_blank"

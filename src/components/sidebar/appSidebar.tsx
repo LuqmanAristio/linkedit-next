@@ -25,6 +25,7 @@ import { useEffect, useState } from "react";
 import { decodeJWT } from "@/helper/decrypt";
 import { fetchUser, User } from "@/libs/api/useUser";
 import { getCookie } from "@/helper/getCookie";
+import { useRouter } from "next/navigation";
 
 
 // Menu items.
@@ -48,6 +49,8 @@ const items = [
 
 export function AppSidebar() {
 
+  const route = useRouter();
+
   const [user, setUser] = useState<User>({
     name: "Loading...",
     email: "",
@@ -67,6 +70,12 @@ export function AppSidebar() {
         .catch((err) => console.error("Failed to load user:", err));
     }
   }, []);
+
+  const handleSignOut = () => {
+    sessionStorage.removeItem("user_id");
+    document.cookie = "authToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+    route.push("/auth/login");
+  };
 
   return (
     <Sidebar>
@@ -121,7 +130,7 @@ export function AppSidebar() {
                 <DropdownMenuItem>
                   <span>Billing</span>
                 </DropdownMenuItem>
-                <DropdownMenuItem>
+                <DropdownMenuItem onClick={handleSignOut}>
                   <span>Sign out</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>

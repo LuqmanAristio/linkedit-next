@@ -29,7 +29,7 @@ export default function ProfileComponents() {
     <div className="w-full h-[88vh]">
       <CardDashboard className="w-full h-full">
         <h1 className="font-bold text-3xl">Profile</h1>
-        <div className="mt-8 gap-4 flex">
+        <div className="mt-8 gap-2 flex flex-wrap justify-center">
           {profiles.map((profile, index) => (
             <CardProfile
               key={index}

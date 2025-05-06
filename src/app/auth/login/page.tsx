@@ -7,15 +7,22 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
+import { motion, AnimatePresence } from "framer-motion";
+import { Terminal } from "lucide-react";
+
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 const Login = () => {
-  const { loading, error, login } = useLogin();
+  const { loading, login, error: initialError } = useLogin();
+  let error = initialError;
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    error = null;
 
     if (!email || !password) {
       setErrorMsg("Please fill in both email and password.");
@@ -35,23 +42,34 @@ const Login = () => {
     <div className="flex h-screen items-center justify-center bg-muted px-4">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-center text-2xl">
-            Sign in
-          </CardTitle>
+          <CardTitle className="text-center text-2xl">Sign in</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {error && (
-              <div className="text-red-500 text-center text-sm">
-                {errorMsg || error}
-              </div>
-            )}
+            <AnimatePresence>
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, y: -20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3 }}
+                  className="absolute top-5 left-1/2 transform -translate-x-1/2 w-1/4"
+                >
+                  <Alert className="border-red-500 bg-red-100 text-red-800">
+                    <Terminal className="h-4 w-4" />
+                    <AlertTitle>Its Error!</AlertTitle>
+                    <AlertDescription>{errorMsg || error}</AlertDescription>
+                  </Alert>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div className="space-y-2">
               <Label htmlFor="email">Email address</Label>
               <Input
                 id="email"
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -63,6 +81,7 @@ const Login = () => {
               <Input
                 id="password"
                 type="password"
+                autoComplete="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -70,7 +89,7 @@ const Login = () => {
             </div>
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Signing in..." : "Sign in"}
+              {loading ? <div className="loader"></div> : "Sign in"}
             </Button>
           </form>
 

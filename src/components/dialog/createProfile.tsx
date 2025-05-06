@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import {
   Dialog,
@@ -10,12 +12,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { slugAvailability } from "@/libs/api/slugAvailability";
 import { HandleCreateProfile } from "@/libs/api/createProfile";
+import { useRouter } from "next/navigation";
 
 const CreateProfile = () => {
-  const [username, setUsername] = useState<string>(""); 
+  const [username, setUsername] = useState<string>("");
   const [available, setAvailable] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
+  const [redirecting, setRedirecting] = useState<boolean>(false);
 
+  const router = useRouter();
   const isInputEmpty = username.trim() === "";
 
   useEffect(() => {
@@ -34,11 +39,28 @@ const CreateProfile = () => {
           .finally(() => {
             setLoading(false);
           });
+      } else {
+        setLoading(false);
       }
     }, 500);
 
     return () => clearTimeout(delayDebounce);
   }, [username]);
+
+  const handleCreate = async () => {
+    if (isInputEmpty || !available) return;
+
+    const success = await HandleCreateProfile(
+      username,
+      setLoading,
+      setAvailable
+    );
+    if (success) {
+      setRedirecting(true);
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      router.push(`/dashboard/profile/${username}`);
+    }
+  };
 
   return (
     <div>
@@ -64,6 +86,7 @@ const CreateProfile = () => {
                   className="w-full"
                 />
               </div>
+
               {!loading && !isInputEmpty && available && (
                 <div className="text-sm mt-2 text-center text-green-700">
                   <span className="font-bold">linkedit.id/{username}</span> is
@@ -73,21 +96,28 @@ const CreateProfile = () => {
 
               {!loading && !isInputEmpty && !available && (
                 <div className="text-sm mt-2 text-center text-red-700">
-                  <span className="font-bold">linkedit.id/{username}</span> is not
-                  available!
+                  <span className="font-bold">linkedit.id/{username}</span> is
+                  not available!
                 </div>
               )}
+
               <Button
                 className={`w-full mt-2 ${
                   isInputEmpty || !available
                     ? "bg-gray-300 text-gray-500 cursor-not-allowed"
                     : "bg-primary text-white cursor-pointer"
                 }`}
-                disabled={isInputEmpty || !available || loading}
-                onClick={() => HandleCreateProfile(username, setLoading, setAvailable)}
-                asChild
+                disabled={isInputEmpty || !available || loading || redirecting}
+                onClick={handleCreate}
               >
-                <span>Continue</span>
+                {redirecting ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="loader" />
+                    <span>Redirecting...</span>
+                  </div>
+                ) : (
+                  <span>Continue</span>
+                )}
               </Button>
             </div>
           </DialogHeader>

@@ -7,9 +7,8 @@ type SetAvailable = (available: boolean) => void;
 export const HandleCreateProfile = async (
   username: string,
   setLoading: SetLoading,
-  setAvailable: SetAvailable,
-  edit_token?: string,
-) => {
+  setAvailable: SetAvailable
+): Promise<boolean | undefined> => {
   if (!username.trim()) return;
 
   const token = getCookie("authToken");
@@ -17,8 +16,7 @@ export const HandleCreateProfile = async (
 
   const decoded = decodeJWT(token);
   const userId = Number(decoded?.user_id);
-
-  if(!userId) return;
+  if (!userId) return;
 
   setLoading(true);
 
@@ -31,27 +29,29 @@ export const HandleCreateProfile = async (
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-            user_id: userId,
-            slug: username,
-            title: "",
-            bio: "",
-            avatar_url: "",
-            theme: "",
-            edit_token: edit_token ? edit_token : `token-${username}`,
-          }),
+          user_id: userId,
+          slug: username,
+          title: "",
+          bio: "",
+          avatar_url: "",
+          theme: "",
+          edit_token: `token-${username}`,
+        }),
       }
     );
 
     const data = await response.json();
 
     if (response.ok) {
-      console.log("Profile created successfully:", data);
+      return true;
     } else {
       console.error("Error creating profile:", data.error);
       setAvailable(false);
+      return false;
     }
   } catch (error) {
     console.error("❌ Error submitting profile:", error);
+    return false;
   } finally {
     setLoading(false);
   }

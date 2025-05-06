@@ -36,7 +36,7 @@ const Login = () => {
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-center text-2xl">
-            Sign in to your account
+            Sign in
           </CardTitle>
         </CardHeader>
         <CardContent>

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from 'next/link';
+import { HandleCreateUser } from '@/libs/api/registerUser';
 
 interface RegisterForm {
   name: string;
@@ -23,6 +24,8 @@ const Register = () => {
   });
 
   const [message, setMessage] = useState<string>('');
+  const [loading, setLoading] = useState<boolean>(false);
+  const [available, setAvailable] = useState<boolean>(true);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({
@@ -34,23 +37,28 @@ const Register = () => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    try {
-      const response = await fetch('/api/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      });
+    const { name, email, password, repassword } = formData;
 
-      const data = await response.json();
+    if (!name || !email || !password || !repassword) {
+      setMessage("Please fill in all fields.");
+      return;
+    }
 
-      if (response.ok) {
-        setMessage('Registration successful!');
-        setFormData({ name: '', email: '', password: '', repassword: '' });
-      } else {
-        setMessage(data.error || 'Registration failed.');
-      }
-    } catch (error) {
-      setMessage(`Something went wrong : ${error}`);
+    if (password !== repassword) {
+      setMessage("Passwords do not match.");
+      return;
+    }
+
+    setMessage('');
+    setAvailable(true);
+
+    await HandleCreateUser(name, email, password, setLoading, setAvailable);
+
+    if (!available) {
+      setMessage("Registration failed. Email might already be used.");
+    } else {
+      setMessage("Registration successful!");
+      setFormData({ name: '', email: '', password: '', repassword: '' });
     }
   };
 
@@ -101,7 +109,7 @@ const Register = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Retype Password*</Label>
+              <Label htmlFor="repassword">Retype Password*</Label>
               <Input
                 id="repassword"
                 name="repassword"
@@ -112,15 +120,15 @@ const Register = () => {
               />
             </div>
 
-            <Button type="submit" className="w-full">
-              Register
+            <Button type="submit" className="w-full" disabled={loading}>
+              {loading ? "Registering..." : "Register"}
             </Button>
           </form>
 
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Already registered?{" "}
             <Link
-              href={`register`}
+              href={`login`}
               className="font-medium text-primary hover:underline"
             >
               Sign in

@@ -2,12 +2,8 @@ export const HandleCreateUser = async (
   name: string,
   email: string,
   password: string,
-  setLoading?: (state: boolean) => void,
-  setAvailable?: (state: boolean) => void
-): Promise<void> => {
+): Promise<{ success: boolean; message: string }> => {
   try {
-    setLoading?.(true);
-
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/register`,
       {
@@ -23,16 +19,18 @@ export const HandleCreateUser = async (
 
     if (response.ok) {
       console.log("✅ Profile created successfully:", data);
+      return { success: true, message: "Profile created successfully." };
     } else {
-      console.error(
-        "❌ Error creating profile:",
-        data.error || "Unknown error"
-      );
-      setAvailable?.(false);
+      console.error("❌ Error creating profile:", data.error || "Unknown error");
+      return { success: false, message: data.error || "Registration failed." };
     }
-  } catch (error) {
-    console.error("❌ Network or unexpected error:", error);
-  } finally {
-    setLoading?.(false);
+  } catch (error: unknown) {
+    if (error instanceof Error) {
+      console.error("❌ Network or unexpected error:", error);
+      return { success: false, message: error.message || "Unexpected error occurred." };
+    } else {
+      console.error("❌ Unexpected non-error value thrown:", error);
+      return { success: false, message: "Unexpected error occurred." };
+    }
   }
 };

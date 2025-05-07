@@ -44,16 +44,16 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
       total_link: data.profile.links?.length ?? 0,
       links: (data.profile.links || []).map(
         (link: {
-          ID: number;
-          ProfileID: number;
+          id: number;
+          profile_id: number;
           Title: string;
           URL: string;
           Icon: string;
           Order: number;
           IsActive: boolean;
         }) => ({
-          id: link.ID,
-          profile_id: link.ProfileID,
+          id: link.id,
+          profile_id: link.profile_id,
           Title: link.Title || "",
           URL: link.URL || "",
           Icon: link.Icon || "",

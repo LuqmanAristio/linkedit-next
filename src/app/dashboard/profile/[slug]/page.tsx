@@ -94,7 +94,20 @@ export default function ProfilePage() {
                     target="_blank"
                     rel="noopener noreferrer"
                   >
-                    <span className="mr-2">🌐</span> {link.Title}
+                    <span className="mr-2">
+                      {link.icon ? (
+                        <Image
+                          src={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + link.icon}
+                          alt="Avatar"
+                          width={30}
+                          height={50}
+                          className="rounded-full mx-auto"
+                        />
+                      ) : (
+                        "🌐"
+                      )}
+                    </span>{" "}
+                    {link.Title}
                   </Link>
                 </Button>
               ))}

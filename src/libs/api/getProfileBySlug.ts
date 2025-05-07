@@ -3,7 +3,7 @@ interface Link {
   profile_id: number;
   Title: string;
   URL: string;
-  Icon: string;
+  icon: string;
   Order: number;
   is_active: boolean;
 }
@@ -33,6 +33,7 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
     }
 
     const data = await response.json();
+    console.log("Profile data:", data);
 
     const profile: Profile = {
       id: data.profile.ID,
@@ -48,7 +49,7 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
           profile_id: number;
           Title: string;
           URL: string;
-          Icon: string;
+          icon: string;
           Order: number;
           IsActive: boolean;
         }) => ({
@@ -56,7 +57,7 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
           profile_id: link.profile_id,
           Title: link.Title || "",
           URL: link.URL || "",
-          Icon: link.Icon || "",
+          icon: link.icon || "",
           Order: link.Order,
           is_active: link.IsActive,
         })

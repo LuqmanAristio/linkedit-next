@@ -1,3 +1,4 @@
+// next.config.js or next.config.ts
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -6,7 +7,11 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'tailwindcss.com',
-        // Optional: You can also specify port and pathname if needed
+      },
+      {
+        protocol: 'http',
+        hostname: 'localhost',
+        port: '4000',
       },
     ],
   },

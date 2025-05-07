@@ -15,7 +15,6 @@ export function middleware(request: NextRequest) {
     if (token && isAuthPage) {
         const data = decodeJWT(token || "");
         if (data) {
-            sessionStorage.setItem("user_id", data.user_id);
             return NextResponse.redirect(new URL("/dashboard", request.url));
         } else {
             return NextResponse.redirect(new URL("/auth/login", request.url));

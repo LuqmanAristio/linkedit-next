@@ -34,6 +34,7 @@ const DashboardComponents = () => {
     const userId = decoded?.user_id;
   
     if (userId) {
+      sessionStorage.setItem("user_id", userId);
       fetchAndSetProfiles(userId, token).catch((err) => {
         console.error("❌ Failed to load profile:", err);
       });

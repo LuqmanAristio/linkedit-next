@@ -22,7 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 import * as React from "react";
 import { Button } from "@/components/ui/button";
-import Link from "next/link";
+
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
@@ -59,10 +59,6 @@ export function DataTableLink<TData, TValue>({
           }
           className="max-w-sm"
         />
-
-        <Button className="w-fit" asChild>
-          <Link href="#">Create New Link</Link>
-        </Button>
       </div>
       <div className="rounded-md border">
         <Table>

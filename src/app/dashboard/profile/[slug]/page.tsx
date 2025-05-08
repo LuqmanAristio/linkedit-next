@@ -7,8 +7,7 @@ import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { fetchProfileBySlug, Profile } from "@/libs/api/getProfileBySlug";
-
-import AddLinkDialog from "@/components/dialog/addLink";
+import CreateLinkDialog from "@/components/dialog/createLink";
 // import { useForm } from "react-hook-form";
 
 export default function ProfilePage() {
@@ -113,7 +112,7 @@ export default function ProfilePage() {
               ))}
           </div>
         </CardContent>
-        <AddLinkDialog profile={profile} onSuccess={refreshProfile} />
+        <CreateLinkDialog profile={profile} onSuccess={refreshProfile} />
       </Card>
     </div>
   );

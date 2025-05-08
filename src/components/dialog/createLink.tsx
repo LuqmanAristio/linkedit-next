@@ -14,15 +14,15 @@ import { Button } from "@/components/ui/button";
 import { Profile } from "@/libs/api/getProfileBySlug";
 import { HandleCreateLink } from "@/libs/api/createLink";
 
-interface AddLinkDialogProps {
+interface CreateLinkDialogProps {
   profile: Profile;
   onSuccess: () => void;
 }
 
-export default function AddLinkDialog({
+export default function CreateLinkDialog({
   profile,
   onSuccess,
-}: AddLinkDialogProps) {
+}: CreateLinkDialogProps) {
   const [newLink, setNewLink] = useState({
     Title: "",
     URL: "",

@@ -74,5 +74,13 @@ export const columnsLink: ColumnDef<LinkType>[] = [
   {
     accessorKey: "is_active",
     header: "Status",
+    cell: ({ row }) => {  
+      const isActive = row.getValue("is_active");
+      return (
+        <span className={`text-white rounded-md px-2 py-1 ${isActive ? "bg-green-700" : "bg-red-700"}`}>
+          {isActive ? "Active" : "Inactive"}
+        </span>
+      )
+    }
   },
 ]

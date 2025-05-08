@@ -24,12 +24,18 @@ import * as React from "react";
 import { Button } from "@/components/ui/button";
 // import Link from "next/link";
 import CreateProfile from "@/components/dialog/createProfile";
-interface DataTableProps<TData, TValue> {
+import { useRouter } from "next/navigation";
+interface RowData {
+  slug: string;
+  // Add other properties of the row object here if needed
+}
+
+interface DataTableProps<TData extends RowData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
 }
 
-export function DataTableProfile<TData, TValue>({
+export function DataTableProfile<TData extends RowData, TValue>({
   columns,
   data,
 }: DataTableProps<TData, TValue>) {
@@ -52,6 +58,18 @@ export function DataTableProfile<TData, TValue>({
       },
     },
   });
+
+  const router = useRouter();
+
+  interface RowData {
+    slug: string;
+    // Add other properties of the row object here if needed
+  }
+
+  const handleClick = (row: RowData) => {
+    const slug = row.slug;
+    router.push(`/dashboard/profile/${slug}`);
+  };
 
   return (
     <>
@@ -95,6 +113,9 @@ export function DataTableProfile<TData, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
+                  onClick={() => {
+                    handleClick(row.original);
+                  }}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
@@ -120,23 +141,23 @@ export function DataTableProfile<TData, TValue>({
         </Table>
       </div>
       <div className="flex items-center justify-center space-x-2 py-4">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
-          >
-            Previous
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
-          >
-            Next
-          </Button>
-        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => table.previousPage()}
+          disabled={!table.getCanPreviousPage()}
+        >
+          Previous
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => table.nextPage()}
+          disabled={!table.getCanNextPage()}
+        >
+          Next
+        </Button>
+      </div>
     </>
   );
 }

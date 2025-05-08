@@ -2,9 +2,14 @@
 
 import { Profile } from "@/libs/api/getProfiles"
 import { ColumnDef } from "@tanstack/react-table"
-import { Link } from "@/libs/api/getLinks"
+import { Link as LinkType } from "@/libs/api/getLinks"
+import Link from "next/link"
 
 export const columnsProfile: ColumnDef<Profile>[] = [
+  {
+    accessorKey: "id",
+    header: "ID Profile",
+  },
   {
     accessorKey: "slug",
     header: "Slug",
@@ -23,7 +28,7 @@ export const columnsProfile: ColumnDef<Profile>[] = [
   },
 ]
 
-export const columnsLink: ColumnDef<Link>[] = [
+export const columnsLink: ColumnDef<LinkType>[] = [
   {
     accessorKey: "profile_id",
     header: "ID Profile",
@@ -35,10 +40,36 @@ export const columnsLink: ColumnDef<Link>[] = [
   {
     accessorKey: "URL",
     header: "URL",
+    cell: ({ row }) => {
+      const url = row.getValue("URL") as string
+      return (
+        <Link
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 underline"
+        >
+          Open
+        </Link>
+      )
+    },
   },
   {
-    accessorKey: "Icon",
+    accessorKey: "icon",
     header: "Attached Image",
+    cell: ({ row }) => {
+      const icon = row.getValue("icon") as string
+      return (
+        <Link
+          href={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + icon}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-blue-600 underline"
+        >
+          Open
+        </Link>
+      )
+    },
   },
   {
     accessorKey: "is_active",

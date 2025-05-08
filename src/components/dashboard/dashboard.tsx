@@ -46,14 +46,14 @@ const DashboardComponents = () => {
 
   return (
     <div className="w-full h-[88vh] flex flex-col gap-4">
-      <div className="flex gap-4 w-full">
-        <CardDashboard className="w-1/2">
+      <div className="flex gap-4 min-h-[48vh] w-full">
+        <CardDashboard className="w-1/2 h-full">
           <h1 className="font-bold text-3xl">Profile List</h1>
           <div className="mt-3">
             <DataTableProfile columns={columnsProfile} data={profiles} />
           </div>
         </CardDashboard>
-        <CardDashboard className="w-1/2">
+        <CardDashboard className="w-1/2 h-full">
           <h1 className="font-bold text-3xl">Link List</h1>
           <div className="mt-3">
             <DataTableLink columns={columnsLink} data={links} />

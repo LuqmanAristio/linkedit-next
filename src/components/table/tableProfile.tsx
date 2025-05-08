@@ -63,7 +63,6 @@ export function DataTableProfile<TData extends RowData, TValue>({
 
   interface RowData {
     slug: string;
-    // Add other properties of the row object here if needed
   }
 
   const handleClick = (row: RowData) => {
@@ -89,7 +88,7 @@ export function DataTableProfile<TData extends RowData, TValue>({
       </div>
       <div className="rounded-md border">
         <Table>
-          <TableHeader>
+          <TableHeader className="bg-gray-200">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {

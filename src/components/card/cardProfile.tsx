@@ -13,6 +13,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+
 import {
   Dialog,
   DialogContent,
@@ -21,29 +23,41 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
+import { HandleDeleteProfile } from "@/libs/api/deleteProfile";
+import { getCookie } from "@/helper/getCookie";
+
 interface CardProfileProps {
-  avatarUrl?: string;
   slug: string;
   title: string;
   bio: string;
-  onEdit?: () => void;
-  onDelete?: () => void;
+  avatar: string;
+  onDeleted?: () => void;
 }
 
-export function CardProfile({
-  avatarUrl = "/images/profil.jpeg",
-  slug,
-  title,
-  bio,
-  onDelete,
-}: CardProfileProps) {
+export function CardProfile({ avatar, slug, title, bio, onDeleted }: CardProfileProps) {
   const pathname = usePathname();
+  const closeRef = React.useRef<HTMLButtonElement>(null);
+
+  const handleDelete = async (slug: string) => {
+    const token = getCookie("authToken");
+    if (!token) return;
+  
+    const result = await HandleDeleteProfile(slug, () => {});
+  
+    if (!result) {
+      alert("❌ Failed to delete profile.");
+      return;
+    }
+
+    closeRef.current?.click();
+    onDeleted?.();
+  };
 
   return (
     <Card className="w-[24%] sm:w-[48%] md:w-[32%] lg:w-[30%] xl:w-[23%] shadow-md">
       <CardHeader className="flex items-center gap-4">
         <Image
-          src={avatarUrl}
+          src={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + avatar}
           alt="Avatar"
           width={48}
           height={48}
@@ -85,13 +99,16 @@ export function CardProfile({
               <strong>{slug}</strong> profile.
             </div>
             <div className="flex justify-end gap-2 pt-4">
-              <Button variant="outline" className="cursor-pointer">
+              <DialogPrimitive.Close
+                ref={closeRef}
+                className="cursor-pointer border border-gray-300 rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              >
                 Cancel
-              </Button>
+              </DialogPrimitive.Close>
               <Button
                 variant="destructive"
                 className="cursor-pointer"
-                onClick={onDelete}
+                onClick={() => handleDelete(slug)}
               >
                 Yes, delete
               </Button>

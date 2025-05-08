@@ -4,7 +4,7 @@ import { CardDashboard } from "@/components/card/cardDashboard";
 import { decodeJWT } from "@/helper/decrypt";
 import { getCookie } from "@/helper/getCookie";
 import { useProfileStore } from "@/stores/profileStores";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { CardProfile } from "../card/cardProfile";
 
 export default function ProfileComponents() {
@@ -12,6 +12,7 @@ export default function ProfileComponents() {
   const fetchAndSetProfiles = useProfileStore(
     (state) => state.fetchAndSetProfiles
   );
+  const [shouldRefetch, setShouldRefetch] = useState(false);
 
   useEffect(() => {
     const token = getCookie("authToken");
@@ -21,9 +22,10 @@ export default function ProfileComponents() {
     const userId = decoded?.user_id;
 
     if (userId) {
-      fetchAndSetProfiles(userId, token);
+      fetchAndSetProfiles(userId, token, shouldRefetch);
+      setShouldRefetch(false);
     }
-  }, []);
+  }, [shouldRefetch]);
 
   return (
     <div className="w-full h-[88vh]">
@@ -36,7 +38,8 @@ export default function ProfileComponents() {
               slug={profile.slug}
               title={profile.title}
               bio={profile.bio}
-              onDelete={() => console.log("Delete", profile.slug)}
+              avatar={profile.avatar}
+              onDeleted={() => setShouldRefetch((prev) => !prev)}
             />
           ))}
         </div>

@@ -5,7 +5,7 @@ import { CardDashboard } from "@/components/card/cardDashboard";
 import { columnsLink, columnsProfile } from "@/components/table/column";
 import { DataTableLink } from "@/components/table/tableLink";
 import { DataTableProfile } from "@/components/table/tableProfile";
-import { SkeletonAnalytic, SkeletonTable } from "../loading/skeletonTable";
+import { SkeletonAnalytic, SkeletonTable } from "../loading/skeletonLoading";
 
 import { decodeJWT } from "@/helper/decrypt";
 import { getCookie } from "@/helper/getCookie";
@@ -60,13 +60,13 @@ const DashboardComponents = () => {
           <CardDashboard className="w-1/2 h-full">
             <h1 className="font-bold text-3xl">Profile List</h1>
             <div className="mt-6">
-              <SkeletonTable rows={5} />
+              <SkeletonTable />
             </div>
           </CardDashboard>
           <CardDashboard className="w-1/2 h-full">
             <h1 className="font-bold text-3xl">Link List</h1>
             <div className="mt-6">
-              <SkeletonTable rows={5} />
+              <SkeletonTable />
             </div>
           </CardDashboard>
         </div>

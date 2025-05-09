@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
+// import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+// import { Button } from "@/components/ui/button";
 import { fetchProfileBySlug, Profile } from "@/api/admin/getProfileBySlug";
+import { LinkCard } from "@/components/card/cardLink";
 
 export default function PublicProfile() {
   const { slug } = useParams();
@@ -60,34 +61,25 @@ export default function PublicProfile() {
       <Card className="text-center rounded-none h-full flex flex-col justify-center">
         <CardHeader>
           <Image
-            src="/images/profil.jpeg"
+            src={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + profile.avatar}
             alt="Avatar"
-            width={100}
-            height={100}
-            className="mx-auto"
+            width={150}
+            height={150}
+            className="mx-auto rounded-full"
           />
           <CardTitle className="text-2xl mt-4">{profile.title}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="mb-4">{profile.bio}</p>
-          <div className="space-y-2 flex items-center justify-center flex-col">
+          <div className="space-y-2 flex w-2/5 mx-auto items-center justify-center flex-col">
             {profile.links
               .filter((link) => link.is_active)
               .map((link) => (
-                <Button
-                  asChild
-                  key={`${link.id}-${link.URL}`}
-                  className="xl:w-1/4 h-14 rounded-2xl"
-                >
-                  <Link
-                    href={link.URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span className="mr-2">🌐</span>
-                    <h3 className="text-lg">{link.Title}</h3>
-                  </Link>
-                </Button>
+                <LinkCard
+                  key={link.id}
+                  link={link}
+                  showActions={false}
+                />
               ))}
           </div>
         </CardContent>

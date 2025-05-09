@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { fetchProfileBySlug, Profile } from "@/api/admin/getProfileBySlug";
 import CreateLinkDialog from "@/components/dialog/createLink";
 import { Pencil, Trash2 } from "lucide-react";
-
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 
 import {
@@ -20,6 +19,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import EditFieldDialog from "@/components/dialog/editProfile";
 
 export default function ProfilePage() {
   const { slug } = useParams();
@@ -98,39 +98,38 @@ export default function ProfilePage() {
             height={100}
             className="rounded-full mx-auto"
           />
-          <CardTitle className="text-2xl mt-4 relative">
-            {profile.title || "(empty)"}
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="absolute ml-2 h-8 w-fit p-0 border-none shadow-none"
-                >
-                  <Pencil size={18} />
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Edit Title</DialogTitle>
-                </DialogHeader>
-                <div className="flex justify-end gap-2 pt-4">
-                  <DialogPrimitive.Close
-                    ref={closeRef}
-                    className="cursor-pointer border border-gray-300 rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  >
-                    Cancel
-                  </DialogPrimitive.Close>
-                  <Button className="cursor-pointer">Save</Button>
-                </div>
-              </DialogContent>
-            </Dialog>
-          </CardTitle>
           <p className="text-muted-foreground">@{profile.slug}</p>
+          <CardTitle className="text-2xl mx-auto mt-4 w-2/4 relative flex items-center justify-center">
+            <EditFieldDialog
+              label="Title"
+              value={profile.title || ""}
+              onSave={(newValue: string) => {
+                // update profile title logic here
+                setProfile({ ...profile, title: newValue });
+              }}
+              placeholder="Enter new title"
+              titleFontSize="lg"
+              contentFontSize="base"
+            />
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="mb-4">{profile.bio}</p>
+          <div className="w-full flex items-center justify-center">
+            <EditFieldDialog
+              label="Bio"
+              value={profile.bio || ""}
+              onSave={(newValue: string) => {
+                // update profile title logic here
+                setProfile({ ...profile, bio: newValue });
+              }}
+              placeholder="Enter new bio"
+              titleFontSize="base"
+              contentFontSize="sm"
+            />
+          </div>
+
           {/* Active Links Section */}
-          <div className="mb-6">
+          <div className="mb-6 mt-10">
             <h2 className="text-lg font-semibold mb-2">Active Links</h2>
             {activeLinks.length > 0 ? (
               activeLinks.map((link) => (

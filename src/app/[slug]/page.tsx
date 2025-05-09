@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
-// import Link from "next/link";
+import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-// import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { fetchProfileBySlug, Profile } from "@/api/admin/getProfileBySlug";
 import { LinkCard } from "@/components/card/cardLink";
 
@@ -57,9 +57,9 @@ export default function PublicProfile() {
   }
 
   return (
-    <div className="w-full h-[100vh] bg-amber-200">
-      <Card className="text-center rounded-none h-full flex flex-col justify-center">
-        <CardHeader>
+    <div className="w-full h-[100vh]">
+      <Card className="text-center rounded-none h-full flex flex-col justify-start relative">
+        <CardHeader className="mt-10">
           <Image
             src={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + profile.avatar}
             alt="Avatar"
@@ -75,14 +75,23 @@ export default function PublicProfile() {
             {profile.links
               .filter((link) => link.is_active)
               .map((link) => (
-                <LinkCard
-                  key={link.id}
-                  link={link}
-                  showActions={false}
-                />
+                <LinkCard key={link.id} link={link} showActions={false} />
               ))}
           </div>
         </CardContent>
+        <div className="absolute flex flex-col justify-center items-center bottom-6 left-1/2 transform -translate-x-1/2">
+          {/* <Button className=" rounded-3xl px-8 py-6 w-fit">
+            <Link className="text-base" href={`#`}>
+              linkedit.id/<i>yournamehere</i>
+            </Link>
+          </Button> */}
+          <Button className=" rounded-3xl px-8 py-6 w-fit">
+            <Link className="text-base" href={`/auth/register`}>
+              Join {profile.slug} on <span className="font-bold">Linkedit here!</span>
+            </Link>
+          </Button>
+          {/* <span className="mt-4 text-base">Mark your linkedit journey with {profile.slug}!</span> */}
+        </div>
       </Card>
     </div>
   );

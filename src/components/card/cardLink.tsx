@@ -1,0 +1,231 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Pencil, Trash2 } from "lucide-react";
+import { useRef } from "react";
+import { HandleDeleteLink } from "@/api/admin/deleteLink";
+
+interface LinkData {
+  id: number;
+  URL: string;
+  Title: string;
+  icon: string;
+  is_active: number;
+  Order: number;
+}
+
+interface LinkCardProps {
+  link: LinkData;
+  setShouldRefetch: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+export const LinkCard: React.FC<LinkCardProps> = ({
+  link,
+  setShouldRefetch
+}) => {
+  const closeRef = useRef<HTMLButtonElement>(null);
+
+  const handleDelete = async (id: number) => {
+    const result = await HandleDeleteLink(id, () => {});
+
+    if (!result) {
+      alert("❌ Failed to delete link.");
+      return;
+    }
+    closeRef.current?.click();
+    setShouldRefetch((prev) => !prev);
+  };
+
+  const handleUpdate = (e: React.FormEvent<HTMLFormElement>, id: number) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const formData = new FormData(form);
+    const updatedData = {
+      order: parseInt(formData.get("order") as string),
+      title: formData.get("title") as string,
+      url: formData.get("url") as string,
+      icon: formData.get("icon") as string,
+      is_active: formData.get("is_active") === "on",
+    };
+
+    console.log("Updating Link ID", id, updatedData);
+    // Lanjut: Kirim ke API / update state
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      // setNewLink({ ...newLink, Icon: file });
+    }
+  };
+
+  return (
+    <div
+      key={link.id}
+      className="w-full flex items-center justify-center mt-2 relative"
+    >
+      <Button asChild className="w-full h-16" variant="outline">
+        <Link href={link.URL} target="_blank" rel="noopener noreferrer">
+          <span className="mr-2">
+            {link.icon && (
+              <Image
+                src={`${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${link.icon}`}
+                alt="Icon"
+                width={50}
+                height={50}
+                className="rounded-full mx-auto"
+              />
+            )}
+          </span>
+          {link.Title}
+        </Link>
+      </Button>
+
+      <div className="absolute right-2 flex gap-2">
+        {/* Edit Dialog */}
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button
+              variant="outline"
+              className="h-12 w-fit px-4 gap-2 cursor-pointer"
+            >
+              <Pencil size={18} />
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <form
+              onSubmit={(e) => handleUpdate(e, link.id)}
+              className="space-y-4 mt-4"
+            >
+              <DialogHeader>
+                <DialogTitle>Edit Link</DialogTitle>
+              </DialogHeader>
+
+              <div className="flex flex-col gap-4 mt-10">
+                <div className="grid w-full items-center gap-1.5">
+                  <Label htmlFor="order">Order</Label>
+                  <Input
+                    type="number"
+                    id="order"
+                    name="order"
+                    defaultValue={link.Order}
+                  />
+                </div>
+
+                <div className="grid w-full items-center gap-1.5">
+                  <Label htmlFor="title">Title</Label>
+                  <Input
+                    type="text"
+                    id="title"
+                    name="title"
+                    defaultValue={link.Title}
+                  />
+                </div>
+
+                <div className="grid w-full items-center gap-1.5">
+                  <Label htmlFor="url">URL</Label>
+                  <Input
+                    type="url"
+                    id="url"
+                    name="url"
+                    defaultValue={link.URL}
+                  />
+                </div>
+
+                <div className="grid w-full items-center gap-1.5">
+                  <Label htmlFor="icon">Icon (URL/path)</Label>
+                  {link.icon && (
+                    <div className="flex justify-start gap-2 py-4 items-center">
+                      <Image
+                        src={`${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${link.icon}`}
+                        alt="Current Icon"
+                        width={100}
+                        height={100}
+                        className="rounded-full"
+                      />
+                      <span className="text-sm font-bold">Current Icon</span>
+                    </div>
+                  )}
+                  <Input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileChange}
+                  />
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="is_active"
+                    name="is_active"
+                    defaultChecked={link.is_active === 1}
+                  />
+                  <Label htmlFor="is_active">Active</Label>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <DialogPrimitive.Close
+                  ref={closeRef}
+                  className="cursor-pointer border border-gray-300 rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                >
+                  Cancel
+                </DialogPrimitive.Close>
+                <Button variant="destructive" type="submit">
+                  Save
+                </Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Dialog */}
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button
+              variant="destructive"
+              className="h-12 w-fit px-4 gap-2 cursor-pointer"
+            >
+              <Trash2 size={18} />
+            </Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Are you sure you want to delete?</DialogTitle>
+            </DialogHeader>
+            <div className="text-sm text-gray-500">
+              This action cannot be undone. This will permanently delete{" "}
+              <strong>{link.Title}</strong> link.
+            </div>
+            <div className="flex justify-end gap-2 pt-4">
+              <DialogPrimitive.Close
+                ref={closeRef}
+                className="cursor-pointer border border-gray-300 rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              >
+                Cancel
+              </DialogPrimitive.Close>
+              <Button
+                variant="destructive"
+                onClick={() => handleDelete(link.id)}
+              >
+                Yes, delete
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </div>
+    </div>
+  );
+};

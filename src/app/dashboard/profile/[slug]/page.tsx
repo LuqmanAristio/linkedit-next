@@ -9,7 +9,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { fetchProfileBySlug, Profile } from "@/api/admin/getProfileBySlug";
 import CreateLinkDialog from "@/components/dialog/createLink";
-import { Pencil, Trash2 } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 
 import {
@@ -19,7 +18,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+
 import EditFieldDialog from "@/components/dialog/editProfile";
+import { Input } from "@/components/ui/input";
+import { LinkCard } from "@/components/card/cardLink";
 
 export default function ProfilePage() {
   const { slug } = useParams();
@@ -27,12 +29,14 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
+  const [shouldRefetch, setShouldRefetch] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
         const data = await fetchProfileBySlug(slug as string);
         setProfile(data);
+        setShouldRefetch(false);
       } catch (err) {
         setError(`Failed to fetch profile ${err}`);
       } finally {
@@ -43,7 +47,7 @@ export default function ProfilePage() {
     if (slug) {
       fetchData();
     }
-  }, [slug]);
+  }, [slug, shouldRefetch]);
 
   const refreshProfile = async () => {
     if (!slug) return;
@@ -53,11 +57,6 @@ export default function ProfilePage() {
     } catch (err) {
       setError(`Failed to fetch profile ${err}`);
     }
-  };
-
-  const handleDelete = async (id: number) => {
-    console.log("Deleting link with ID:", id);
-    closeRef.current?.click();
   };
 
   if (loading) {
@@ -88,17 +87,74 @@ export default function ProfilePage() {
   const inactiveLinks = profile.links.filter((link) => !link.is_active);
 
   return (
-    <div className="w-full mx-auto p-6">
-      <Card className="text-center">
+    <div className="w-full mx-auto">
+      <Card className="relative text-center">
+        <Button className="absolute top-6 right-6 cursor-pointer">
+          Save Changes
+        </Button>
+        <Button
+          className="absolute top-6 left-6 cursor-pointer"
+          variant={"outline"}
+        >
+          <Link href={`/dashboard/profile`}>Back</Link>
+        </Button>
         <CardHeader>
-          <Image
-            src={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + profile.avatar}
-            alt="Avatar"
-            width={100}
-            height={100}
-            className="rounded-full mx-auto"
-          />
-          <p className="text-muted-foreground">@{profile.slug}</p>
+          <Dialog>
+            <DialogTrigger>
+              <Image
+                src={
+                  process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + profile.avatar
+                }
+                alt="Avatar"
+                width={100}
+                height={100}
+                className="rounded-full cursor-pointer mx-auto"
+                onClick={() => {
+                  // Handle avatar click
+                }}
+              />
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Edit Profile Image</DialogTitle>
+              </DialogHeader>
+
+              <Image
+                src={
+                  process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + profile.avatar
+                }
+                alt="Avatar"
+                width={200}
+                height={200}
+                className="rounded-full cursor-pointer mt-6 mx-auto"
+                onClick={() => {
+                  // Handle avatar click
+                }}
+              />
+
+              <Input type="file" accept="image/*" />
+
+              <div className="flex justify-end gap-2 pt-4">
+                <DialogPrimitive.Close
+                  ref={closeRef}
+                  className="cursor-pointer border border-gray-300 rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                >
+                  Cancel
+                </DialogPrimitive.Close>
+                <Button>Save</Button>
+              </div>
+            </DialogContent>
+          </Dialog>
+          <Button asChild variant="link">
+            <Link
+              href={`/${profile.slug}`}
+              className="text-lg font-bold text-muted-foreground"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              @{profile.slug}
+            </Link>
+          </Button>
           <CardTitle className="text-2xl mx-auto mt-4 w-2/4 relative flex items-center justify-center">
             <EditFieldDialog
               label="Title"
@@ -133,76 +189,11 @@ export default function ProfilePage() {
             <h2 className="text-lg font-semibold mb-2">Active Links</h2>
             {activeLinks.length > 0 ? (
               activeLinks.map((link) => (
-                <div
+                <LinkCard
                   key={link.id}
-                  className="w-full flex items-center justify-center mt-2 space-x-2"
-                >
-                  <Button asChild className="w-3/4 h-12" variant="outline">
-                    <Link
-                      href={link.URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span className="mr-2">
-                        {link.icon ? (
-                          <Image
-                            src={
-                              process.env.NEXT_PUBLIC_BACKEND_API_URL +
-                              `/` +
-                              link.icon
-                            }
-                            alt="Avatar"
-                            width={40}
-                            height={50}
-                            className="rounded-full mx-auto"
-                          />
-                        ) : (
-                          ""
-                        )}
-                      </span>{" "}
-                      {link.Title}
-                    </Link>
-                  </Button>
-                  <Button variant="outline" className="h-12 w-fit px-4 gap-2">
-                    <Pencil size={18} />
-                  </Button>
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button
-                        variant="destructive"
-                        className="h-12 w-fit px-4 gap-2 cursor-pointer"
-                      >
-                        <Trash2 size={18} />
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>
-                          Are you sure you want to delete?
-                        </DialogTitle>
-                      </DialogHeader>
-                      <div className="text-sm text-gray-500">
-                        This action cannot be undone. This will permanently
-                        delete <strong>{link.Title}</strong> link.
-                      </div>
-                      <div className="flex justify-end gap-2 pt-4">
-                        <DialogPrimitive.Close
-                          ref={closeRef}
-                          className="cursor-pointer border border-gray-300 rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                        >
-                          Cancel
-                        </DialogPrimitive.Close>
-                        <Button
-                          variant="destructive"
-                          className="cursor-pointer"
-                          onClick={() => handleDelete(link.id)}
-                        >
-                          Yes, delete
-                        </Button>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
-                </div>
+                  link={link}
+                  setShouldRefetch={setShouldRefetch}
+                />
               ))
             ) : (
               <div className="text-center text-gray-500">No active links</div>
@@ -214,76 +205,11 @@ export default function ProfilePage() {
             <h2 className="text-lg font-semibold mb-2">Inactive Links</h2>
             {inactiveLinks.length > 0 ? (
               inactiveLinks.map((link) => (
-                <div
+                <LinkCard
                   key={link.id}
-                  className="w-full flex items-center justify-center gap-2"
-                >
-                  <Button asChild className="w-3/4 h-12">
-                    <Link
-                      href={link.URL}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <span className="mr-2">
-                        {link.icon ? (
-                          <Image
-                            src={
-                              process.env.NEXT_PUBLIC_BACKEND_API_URL +
-                              `/` +
-                              link.icon
-                            }
-                            alt="Avatar"
-                            width={40}
-                            height={50}
-                            className="rounded-full mx-auto"
-                          />
-                        ) : (
-                          ""
-                        )}
-                      </span>{" "}
-                      {link.Title}
-                    </Link>
-                  </Button>
-                  <Button variant="outline" className="h-12 w-fit px-4 gap-2">
-                    <Pencil size={18} />
-                  </Button>
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button
-                        variant="destructive"
-                        className="h-12 w-fit px-4 gap-2 cursor-pointer"
-                      >
-                        <Trash2 size={18} />
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>
-                          Are you sure you want to delete?
-                        </DialogTitle>
-                      </DialogHeader>
-                      <div className="text-sm text-gray-500">
-                        This action cannot be undone. This will permanently
-                        delete <strong>{link.Title}</strong> link.
-                      </div>
-                      <div className="flex justify-end gap-2 pt-4">
-                        <DialogPrimitive.Close
-                          ref={closeRef}
-                          className="cursor-pointer border border-gray-300 rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                        >
-                          Cancel
-                        </DialogPrimitive.Close>
-                        <Button
-                          variant="destructive"
-                          className="cursor-pointer"
-                          onClick={() => handleDelete(link.id)}
-                        >
-                          Yes, delete
-                        </Button>
-                      </div>
-                    </DialogContent>
-                  </Dialog>
-                </div>
+                  link={link}
+                  setShouldRefetch={setShouldRefetch}
+                />
               ))
             ) : (
               <div className="text-center text-gray-500">No inactive links</div>

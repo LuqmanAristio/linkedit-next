@@ -24,7 +24,6 @@ import {
 } from "@/components/ui/dialog";
 
 import { HandleDeleteProfile } from "@/api/admin/deleteProfile";
-import { getCookie } from "@/helper/getCookie";
 
 interface CardProfileProps {
   slug: string;
@@ -38,11 +37,9 @@ export function CardProfile({ avatar, slug, title, bio, onDeleted }: CardProfile
   const pathname = usePathname();
   const closeRef = React.useRef<HTMLButtonElement>(null);
 
-  const handleDelete = async (slug: string) => {
-    const token = getCookie("authToken");
-    if (!token) return;
-  
+  const handleDelete = async (slug: string) => {  
     const result = await HandleDeleteProfile(slug, () => {});
+    console.log(result);
   
     if (!result) {
       alert("❌ Failed to delete profile.");

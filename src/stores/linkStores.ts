@@ -1,6 +1,6 @@
 // linkStores.ts
 import { create } from "zustand";
-import { fetchLinks } from "@/libs/api/getLinks";
+import { fetchLinks } from "@/api/admin/getLinks";
 
 export interface Link {
   profile_id: number;

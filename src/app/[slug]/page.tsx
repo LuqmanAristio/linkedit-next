@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { fetchProfileBySlug, Profile } from "@/libs/api/getProfileBySlug";
+import { fetchProfileBySlug, Profile } from "@/api/admin/getProfileBySlug";
 
 export default function PublicProfile() {
   const { slug } = useParams();
@@ -72,7 +72,7 @@ export default function PublicProfile() {
           <p className="mb-4">{profile.bio}</p>
           <div className="space-y-2 flex items-center justify-center flex-col">
             {profile.links
-              .filter((link) => !link.is_active)
+              .filter((link) => link.is_active)
               .map((link) => (
                 <Button
                   asChild

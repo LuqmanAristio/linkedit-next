@@ -23,7 +23,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useEffect, useState } from "react";
 import { decodeJWT } from "@/helper/decrypt";
-import { fetchUser, User } from "@/libs/api/useUser";
+import { fetchUser, User } from "@/api/admin/useUser";
 import { getCookie } from "@/helper/getCookie";
 import { useRouter } from "next/navigation";
 

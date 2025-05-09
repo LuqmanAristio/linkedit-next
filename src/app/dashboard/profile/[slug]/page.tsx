@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { fetchProfileBySlug, Profile } from "@/libs/api/getProfileBySlug";
+import { fetchProfileBySlug, Profile } from "@/api/admin/getProfileBySlug";
 import CreateLinkDialog from "@/components/dialog/createLink";
 import { Pencil, Trash2 } from "lucide-react";
 
@@ -138,7 +138,7 @@ export default function ProfilePage() {
                   key={link.id}
                   className="w-full flex items-center justify-center mt-2 space-x-2"
                 >
-                  <Button asChild className="w-3/4 h-12">
+                  <Button asChild className="w-3/4 h-12" variant="outline">
                     <Link
                       href={link.URL}
                       target="_blank"

@@ -1,8 +1,8 @@
 "use client"
 
-import { Profile } from "@/libs/api/getProfiles"
+import { Profile } from "@/api/admin/getProfiles"
 import { ColumnDef } from "@tanstack/react-table"
-import { Link as LinkType } from "@/libs/api/getLinks"
+import { Link as LinkType } from "@/api/admin/getLinks"
 import Link from "next/link"
 
 export const columnsProfile: ColumnDef<Profile>[] = [

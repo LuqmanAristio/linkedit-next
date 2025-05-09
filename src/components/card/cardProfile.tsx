@@ -23,7 +23,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-import { HandleDeleteProfile } from "@/libs/api/deleteProfile";
+import { HandleDeleteProfile } from "@/api/admin/deleteProfile";
 import { getCookie } from "@/helper/getCookie";
 
 interface CardProfileProps {

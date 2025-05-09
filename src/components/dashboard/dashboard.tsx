@@ -20,7 +20,7 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from "@/components/ui/chart";
-import { chartConfig, chartData } from "@/libs/api/getAnalytic";
+import { chartConfig, chartData } from "@/api/admin/getAnalytic";
 
 const DashboardComponents = () => {
   const [loading, setLoading] = useState(true);

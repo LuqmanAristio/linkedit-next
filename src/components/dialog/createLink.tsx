@@ -11,8 +11,8 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Profile } from "@/libs/api/getProfileBySlug";
-import { HandleCreateLink } from "@/libs/api/createLink";
+import { Profile } from "@/api/admin/getProfileBySlug";
+import { HandleCreateLink } from "@/api/admin/createLink";
 
 interface CreateLinkDialogProps {
   profile: Profile;

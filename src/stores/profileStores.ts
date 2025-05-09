@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { Profile, fetchProfiles } from "@/libs/api/getProfiles";
+import { Profile, fetchProfiles } from "@/api/admin/getProfiles";
 
 interface ProfileState {
   profiles: Profile[];

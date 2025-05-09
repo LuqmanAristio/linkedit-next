@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { slugAvailability } from "@/libs/api/slugAvailability";
-import { HandleCreateProfile } from "@/libs/api/createProfile";
+import { slugAvailability } from "@/api/admin/slugAvailability";
+import { HandleCreateProfile } from "@/api/admin/createProfile";
 import { useRouter } from "next/navigation";
 
 const CreateProfile = () => {

@@ -1,19 +1,7 @@
 import { decodeJWT } from "@/helper/decrypt";
 import { getCookie } from "@/helper/getCookie";
 
-export interface LinkData {
-  id: number;
-  url: string;
-  title: string;
-  icon: string;
-  is_active: boolean;
-  order: number;
-}
-
-export const handleEditLink = async (
-  id: number,
-  data: Omit<LinkData, "id">
-) => {
+export const handleEditLink = async (id: number, formData: FormData) => {
   const token = getCookie("authToken");
   if (!token) return false;
 
@@ -27,20 +15,19 @@ export const handleEditLink = async (
       {
         method: "PUT",
         headers: {
-          "Content-Type": "application/json",
+          // "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(data),
+        body: formData,
       }
     );
 
-    if (!response.ok) {
+    if (response.ok) {
+      return true;
+    } else {
       const errorData = await response.json();
       throw new Error(errorData.error || "Failed to update link");
     }
-
-    const result = await response.json();
-    return result;
   } catch (error) {
     console.error("❌ Error in updateLink API:", error);
     throw error;

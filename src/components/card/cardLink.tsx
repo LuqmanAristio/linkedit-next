@@ -17,6 +17,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Pencil, Trash2 } from "lucide-react";
 import { useRef } from "react";
 import { HandleDeleteLink } from "@/api/admin/deleteLink";
+import { handleEditLink } from "@/api/admin/editLink";
 
 interface LinkData {
   id: number;
@@ -53,20 +54,32 @@ export const LinkCard: React.FC<LinkCardProps> = ({
     }
   };
 
-  const handleUpdate = (e: React.FormEvent<HTMLFormElement>, id: number) => {
+  const handleUpdate = async (
+    e: React.FormEvent<HTMLFormElement>,
+    id: number
+  ) => {
     e.preventDefault();
     const form = e.currentTarget;
     const formData = new FormData(form);
-    const updatedData = {
-      order: parseInt(formData.get("order") as string),
-      title: formData.get("title") as string,
-      url: formData.get("url") as string,
-      icon: formData.get("icon") as string,
-      is_active: formData.get("is_active") === "on",
-    };
 
-    console.log("Updating Link ID", id, updatedData);
-    // Lanjut: Kirim ke API / update state
+    const isActive = form.querySelector<HTMLInputElement>(
+      'input[name="IsActive"]'
+    )?.checked;
+    formData.set("IsActive", isActive ? "true" : "false");
+
+    try {
+      const result = await handleEditLink(id, formData);
+      if (result) {
+        closeRef.current?.click();
+        if (setShouldRefetch) {
+          setShouldRefetch((prev) => !prev);
+        }
+        console.log("✅ Link updated successfully");
+      }
+    } catch (error) {
+      console.error("❌ Update failed:", error);
+    }
+    
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -81,7 +94,11 @@ export const LinkCard: React.FC<LinkCardProps> = ({
       key={link.id}
       className="w-full flex items-center justify-center mt-2 relative"
     >
-      <Button asChild className="w-full h-16 shadow-md rounded-3xl" variant="outline">
+      <Button
+        asChild
+        className="w-full h-16 shadow-md text-base rounded-3xl"
+        variant="outline"
+      >
         <Link href={link.URL} target="_blank" rel="noopener noreferrer">
           <span className="mr-2">
             {link.icon && (
@@ -125,7 +142,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                     <Input
                       type="number"
                       id="order"
-                      name="order"
+                      name="Order"
                       defaultValue={link.Order}
                     />
                   </div>
@@ -135,7 +152,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                     <Input
                       type="text"
                       id="title"
-                      name="title"
+                      name="Title"
                       defaultValue={link.Title}
                     />
                   </div>
@@ -145,7 +162,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                     <Input
                       type="url"
                       id="url"
-                      name="url"
+                      name="URL"
                       defaultValue={link.URL}
                     />
                   </div>
@@ -167,6 +184,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                     <Input
                       type="file"
                       accept="image/*"
+                      name="Icon"
                       onChange={handleFileChange}
                     />
                   </div>
@@ -174,8 +192,8 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                   <div className="flex items-center space-x-2">
                     <Checkbox
                       id="is_active"
-                      name="is_active"
-                      defaultChecked={link.is_active === 1}
+                      name="IsActive"
+                      defaultChecked={Boolean(link.is_active) === true}
                     />
                     <Label htmlFor="is_active">Active</Label>
                   </div>

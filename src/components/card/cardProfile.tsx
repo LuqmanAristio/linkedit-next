@@ -39,7 +39,6 @@ export function CardProfile({ avatar, slug, title, bio, onDeleted }: CardProfile
 
   const handleDelete = async (slug: string) => {  
     const result = await HandleDeleteProfile(slug, () => {});
-    console.log(result);
   
     if (!result) {
       alert("❌ Failed to delete profile.");

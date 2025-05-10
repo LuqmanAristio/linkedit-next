@@ -100,7 +100,7 @@ export default function ProfilePage() {
         </Button>
         <CardHeader>
           <Dialog>
-            <DialogTrigger>
+            <DialogTrigger className="w-fit mx-auto">
               <Image
                 src={
                   process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + profile.avatar
@@ -145,7 +145,7 @@ export default function ProfilePage() {
               </div>
             </DialogContent>
           </Dialog>
-          <Button asChild variant="link">
+          <Button asChild variant="link" className="w-fit mx-auto">
             <Link
               href={`/${profile.slug}`}
               className="text-lg font-bold text-muted-foreground"

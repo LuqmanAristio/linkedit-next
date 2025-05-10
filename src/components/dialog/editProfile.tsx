@@ -42,7 +42,7 @@ export default function EditFieldDialog({
       <DialogTrigger asChild>
         <div className="flex flex-col items-center justify-center w-fit cursor-pointer">
           <span className={`text-${titleFontSize} font-bold`}>{label}</span>
-          <span className={`font-normal text-${contentFontSize}`}>
+          <span className={`font-normal mt-1 text-${contentFontSize} border hover:bg-gray-100 rounded-lg px-4 py-1 border-gray-200`}>
             {value || "-"}
           </span>
         </div>

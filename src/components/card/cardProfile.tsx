@@ -52,13 +52,15 @@ export function CardProfile({ avatar, slug, title, bio, onDeleted }: CardProfile
   return (
     <Card className="w-[24%] sm:w-[48%] md:w-[32%] lg:w-[30%] xl:w-[23%] shadow-md">
       <CardHeader className="flex items-center gap-4">
-        <Image
-          src={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + avatar}
-          alt="Avatar"
-          width={48}
-          height={48}
-          className="rounded-full"
-        />
+        <div className="w-[50px] h-[50px] rounded-full overflow-hidden object-cover">
+          <Image
+            src={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + avatar}
+            alt="Avatar"
+            width={50}
+            height={50}
+            className="w-full h-full object-cover"
+          />
+        </div>
         <div>
           <CardTitle className="text-lg">{title || "(empty)"}</CardTitle>
           <CardDescription className="text-muted-foreground text-sm">

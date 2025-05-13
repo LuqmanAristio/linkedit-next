@@ -143,7 +143,6 @@ export default function ProfilePage() {
               label="Title"
               value={profile.title || ""}
               onSave={(newValue: string) => {
-                // update profile title logic here
                 setProfile({ ...profile, title: newValue });
               }}
               placeholder="Enter new title"
@@ -158,7 +157,6 @@ export default function ProfilePage() {
               label="Bio"
               value={profile.bio || ""}
               onSave={(newValue: string) => {
-                // update profile title logic here
                 setProfile({ ...profile, bio: newValue });
               }}
               placeholder="Enter new bio"
@@ -171,13 +169,20 @@ export default function ProfilePage() {
           <div className="mb-6 mt-10">
             <h2 className="text-lg font-semibold mb-2">Active Links</h2>
             {activeLinks.length > 0 ? (
-              activeLinks.map((link) => (
-                <LinkCard
-                  key={link.id}
-                  link={link}
-                  setShouldRefetch={setShouldRefetch}
-                />
-              ))
+              [...activeLinks]
+                .sort((a, b) => {
+                  if (a.Order !== b.Order) {
+                    return a.Order - b.Order; 
+                  }
+                  return a.Title.localeCompare(b.Title);
+                })
+                .map((link) => (
+                  <LinkCard
+                    key={link.id}
+                    link={link}
+                    setShouldRefetch={setShouldRefetch}
+                  />
+                ))
             ) : (
               <div className="text-center text-gray-500">No active links</div>
             )}

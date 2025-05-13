@@ -1,5 +1,5 @@
 "use client"
-import { Calendar, ChevronUp, Home, Inbox } from "lucide-react";
+import { Calendar, ChevronUp, Home, Inbox, Settings } from "lucide-react";
 
 import {
   Sidebar,
@@ -39,6 +39,11 @@ const items = [
     title: "Profile",
     url: "/dashboard/profile",
     icon: Inbox,
+  },
+  {
+    title: "Settings",
+    url: "/dashboard/settings",
+    icon: Settings,
   },
   {
     title: "Analytic",

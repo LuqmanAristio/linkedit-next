@@ -1,5 +1,5 @@
 "use client"
-import { Calendar, ChevronUp, Home, Inbox, Settings } from "lucide-react";
+import { ChevronUp, Home, Inbox, Settings, ChartNoAxesCombined } from "lucide-react";
 
 import {
   Sidebar,
@@ -47,8 +47,8 @@ const items = [
   },
   {
     title: "Analytic",
-    url: "#",
-    icon: Calendar,
+    url: "/dashboard/analytic",
+    icon: ChartNoAxesCombined,
   },
 ];
 

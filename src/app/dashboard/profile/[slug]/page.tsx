@@ -22,6 +22,7 @@ import {
 import EditFieldDialog from "@/components/dialog/editProfile";
 import { Input } from "@/components/ui/input";
 import { LinkCard } from "@/components/card/cardLink";
+import { handleEditProfile } from "@/api/admin/editProfile";
 
 export default function ProfilePage() {
   const { slug } = useParams();
@@ -30,6 +31,9 @@ export default function ProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const [shouldRefetch, setShouldRefetch] = useState(false);
+  const [prevTitle, setPrevTitle] = useState<string | null>(null);
+  const [prevBio, setPrevBio] = useState<string | null>(null);
+  const isFirstRender = React.useRef(true);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -58,6 +62,37 @@ export default function ProfilePage() {
       setError(`Failed to fetch profile ${err}`);
     }
   };
+
+  useEffect(() => {
+    if (!profile) return;
+
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      setPrevTitle(profile.title);
+      setPrevBio(profile.bio);
+      return;
+    }
+
+    const updateProfile = async () => {
+      const success = await handleEditProfile(
+        profile.slug,
+        profile.title,
+        profile.bio,
+        profile.avatar,
+        profile.theme
+      );
+
+      if (!success) {
+        console.error("Failed to update profile");
+      }
+    };
+
+    if (profile.title !== prevTitle || profile.bio !== prevBio) {
+      updateProfile();
+      setPrevTitle(profile.title);
+      setPrevBio(profile.bio);
+    }
+  }, [profile?.title, profile?.bio]);
 
   if (loading) {
     return (
@@ -89,9 +124,9 @@ export default function ProfilePage() {
   return (
     <div className="w-full mx-auto">
       <Card className="relative text-center">
-        <Button className="absolute top-6 right-6 cursor-pointer">
+        {/* <Button className="absolute top-6 right-6 cursor-pointer">
           Save Changes
-        </Button>
+        </Button> */}
         <Button
           className="absolute top-6 left-6 cursor-pointer"
           variant={"outline"}

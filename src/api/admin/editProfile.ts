@@ -1,18 +1,14 @@
-import { decodeJWT } from "@/helper/decrypt";
 import { getCookie } from "@/helper/getCookie";
 
-export const editProfile = async (
+export const handleEditProfile = async (
   slug: string,
   title: string,
   bio: string,
-  avatar: string
+  avatar: string,
+  theme: string
 ): Promise<boolean> => {
   const token = getCookie("authToken");
   if (!token) return false;
-
-  const decoded = decodeJWT(token);
-  const userId = Number(decoded?.user_id);
-  if (!userId) return false;
 
   try {
     const response = await fetch(
@@ -24,11 +20,10 @@ export const editProfile = async (
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          user_id: userId,
-          slug,
           title,
           bio,
           avatar_url: avatar,
+          theme,
         }),
       }
     );

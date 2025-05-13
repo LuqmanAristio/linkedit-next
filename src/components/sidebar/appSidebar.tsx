@@ -113,10 +113,12 @@ export function AppSidebar() {
                 <SidebarMenuButton className="py-6 px-2 border-1">
                   <Avatar>
                     <AvatarImage
-                      src="https://github.com/shadcn.png"
+                      src={process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + user.avatar}
                       alt="@shadcn"
+                      loading="lazy"
                     />
-                    <AvatarFallback>CN</AvatarFallback>
+                    
+                    <AvatarFallback>PF</AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col">
                     <span className="font-bold text-[0.8rem]">{user.name}</span>
@@ -129,12 +131,6 @@ export function AppSidebar() {
                 side="top"
                 className="w-[--radix-popper-anchor-width]"
               >
-                <DropdownMenuItem>
-                  <span>Account</span>
-                </DropdownMenuItem>
-                <DropdownMenuItem>
-                  <span>Billing</span>
-                </DropdownMenuItem>
                 <DropdownMenuItem onClick={handleSignOut}>
                   <span>Sign out</span>
                 </DropdownMenuItem>

@@ -5,8 +5,8 @@ import { CardDashboard } from "@/components/card/cardDashboard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useUserStore } from "@/stores/userStores";
+import EditUserImageDialog from "@/components/dialog/editUserImage";
 
 export default function Settings() {
   const { user, setUser } = useUserStore();
@@ -16,7 +16,6 @@ export default function Settings() {
     avatar: "",
   });
 
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,15 +34,6 @@ export default function Settings() {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setAvatarFile(file);
-      const url = URL.createObjectURL(file);
-      setPreviewUrl(url);
-    }
-  };
-
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -55,7 +45,7 @@ export default function Settings() {
     });
 
     // TODO: Kirim ke backend jika perlu
-    console.log("Saved user:", form, avatarFile);
+    // console.log("Saved user:", form, avatarFile);
   };
 
   if (!user) {
@@ -67,17 +57,18 @@ export default function Settings() {
   }
 
   return (
-    <CardDashboard>
+    <CardDashboard className="w-2/5 mx-auto">
       <form
         onSubmit={handleSave}
         className="max-w-md mx-auto p-6 flex flex-col gap-6"
       >
         <div className="flex flex-col items-center gap-2">
-          <Avatar className="w-24 h-24">
-            <AvatarImage src={previewUrl || ""} alt={form.name} />
-            <AvatarFallback>{form.name[0]}</AvatarFallback>
-          </Avatar>
-          <Input type="file" accept="image/*" onChange={handleFileChange} />
+          <EditUserImageDialog
+            email={user.email}
+            avatar={user.avatar || ""}
+            // setShouldRefetch={setShouldRefetch}
+          />
+          <p className="text-sm text-gray-500">Click image to change</p>
         </div>
 
         <div>

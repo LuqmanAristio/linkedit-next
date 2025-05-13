@@ -24,7 +24,7 @@ export async function fetchUser(id: number, token: string): Promise<User> {
     const user = {
       name: data.user.Name,
       email: data.user.Email,
-      avatar: data.user.Avatar || 'https://github.com/shadcn.png',
+      avatar: data.user.avatar_user,
     };
 
     useUserStore.getState().setUser(user);

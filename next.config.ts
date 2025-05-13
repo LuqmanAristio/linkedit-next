@@ -9,6 +9,10 @@ const nextConfig: NextConfig = {
         hostname: 'tailwindcss.com',
       },
       {
+        protocol: 'https',
+        hostname: 'github.com',
+      },
+      {
         protocol: 'http',
         hostname: 'localhost',
         port: '4000',

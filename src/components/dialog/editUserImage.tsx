@@ -15,14 +15,14 @@ import { handleEditProfileImage } from "@/api/admin/editProfileImage";
 import { Button } from "../ui/button";
 
 interface EditUserImageDialogProps {
-  slug: string;
+  email: string;
   avatar: string;
   setShouldRefetch?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export const EditUserImageDialog: React.FC<EditUserImageDialogProps> = ({
-  slug,
-  avatar,
+  email,
+  avatar = "",
   setShouldRefetch,
 }) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -35,7 +35,7 @@ export const EditUserImageDialog: React.FC<EditUserImageDialogProps> = ({
     const formData = new FormData();
     formData.append("avatar", selectedFile);
 
-    const success = await handleEditProfileImage(slug, formData);
+    const success = await handleEditProfileImage(email, formData);
 
     if (success) {
       closeRef.current?.click();
@@ -54,12 +54,13 @@ export const EditUserImageDialog: React.FC<EditUserImageDialogProps> = ({
       }
     };
   }, [previewAvatar]);
+
   return (
     <Dialog>
       <DialogTrigger className="w-fit mx-auto">
         <div className="w-[150px] h-[150px] cursor-pointer rounded-full overflow-hidden mx-auto">
           <Image
-            src={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + avatar}
+            src={process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + avatar}
             alt="Avatar"
             width={150}
             height={150}

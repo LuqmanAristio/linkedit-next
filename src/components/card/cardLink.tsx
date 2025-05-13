@@ -101,7 +101,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                 alt="Icon"
                 width={40}
                 height={40}
-                className="rounded-full mx-auto"
+                className="w-full h-full object-cover"
               />
               </div>
             )}

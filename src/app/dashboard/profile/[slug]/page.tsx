@@ -12,6 +12,7 @@ import EditFieldDialog from "@/components/dialog/editProfile";
 import { LinkCard } from "@/components/card/cardLink";
 import { handleEditProfile } from "@/api/admin/editProfile";
 import EditProfileImageDialog from "@/components/dialog/editProfileImage";
+import { SkeletonProfileSlug } from "@/components/loading/skeletonLoading";
 
 export default function ProfilePage() {
   const { slug } = useParams();
@@ -85,8 +86,8 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <div className="p-4">
-        <h1>Loading...</h1>
+      <div className="w-full">
+        <SkeletonProfileSlug />
       </div>
     );
   }

@@ -61,6 +61,7 @@ export default function CreateLinkDialog({
 
     try {
       new URL(newLink.URL);
+      setImagePreview(null);
     } catch {
       setUrlError("Please enter a valid URL before submitting.");
       return;

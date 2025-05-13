@@ -7,6 +7,7 @@ import { useProfileStore } from "@/stores/profileStores";
 import { useEffect, useState } from "react";
 import { CardProfile } from "../card/cardProfile";
 import { Skeleton } from "@/components/ui/skeleton";
+import CreateProfile from "@/components/dialog/createProfile";
 
 export default function ProfileComponents() {
   const profiles = useProfileStore((state) => state.profiles);
@@ -38,7 +39,10 @@ export default function ProfileComponents() {
   return (
     <div className="w-full h-[88vh]">
       <CardDashboard className="w-full h-full">
-        <h1 className="font-bold text-3xl">Profile</h1>
+        <div className="flex justify-between items-center">
+          <h1 className="font-bold text-3xl">Profile</h1>
+          <CreateProfile></CreateProfile>
+        </div>
         <div className="mt-8 gap-2 flex flex-wrap justify-start">
           {loading
             ? Array.from({ length: 4 }).map((_, index) => (

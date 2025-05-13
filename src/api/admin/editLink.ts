@@ -22,12 +22,12 @@ export const handleEditLink = async (id: number, formData: FormData) => {
       }
     );
 
-    if (response.ok) {
-      return true;
-    } else {
+    if (!response.ok) {
       const errorData = await response.json();
       throw new Error(errorData.error || "Failed to update link");
     }
+
+    return true;
   } catch (error) {
     console.error("❌ Error in updateLink API:", error);
     throw error;

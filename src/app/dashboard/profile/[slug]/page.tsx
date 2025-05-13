@@ -3,36 +3,25 @@
 import * as React from "react";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { fetchProfileBySlug, Profile } from "@/api/admin/getProfileBySlug";
 import CreateLinkDialog from "@/components/dialog/createLink";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-
 import EditFieldDialog from "@/components/dialog/editProfile";
-import { Input } from "@/components/ui/input";
 import { LinkCard } from "@/components/card/cardLink";
 import { handleEditProfile } from "@/api/admin/editProfile";
+import EditProfileImageDialog from "@/components/dialog/editProfileImage";
 
 export default function ProfilePage() {
   const { slug } = useParams();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const closeRef = React.useRef<HTMLButtonElement>(null);
   const [shouldRefetch, setShouldRefetch] = useState(false);
   const [prevTitle, setPrevTitle] = useState<string | null>(null);
   const [prevBio, setPrevBio] = useState<string | null>(null);
+
   const isFirstRender = React.useRef(true);
 
   useEffect(() => {
@@ -134,52 +123,11 @@ export default function ProfilePage() {
           <Link href={`/dashboard/profile`}>Back</Link>
         </Button>
         <CardHeader>
-          <Dialog>
-            <DialogTrigger className="w-fit mx-auto">
-              <Image
-                src={
-                  process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + profile.avatar
-                }
-                alt="Avatar"
-                width={100}
-                height={100}
-                className="rounded-full cursor-pointer mx-auto"
-                onClick={() => {
-                  // Handle avatar click
-                }}
-              />
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Edit Profile Image</DialogTitle>
-              </DialogHeader>
-
-              <Image
-                src={
-                  process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + profile.avatar
-                }
-                alt="Avatar"
-                width={200}
-                height={200}
-                className="rounded-full cursor-pointer mt-6 mx-auto"
-                onClick={() => {
-                  // Handle avatar click
-                }}
-              />
-
-              <Input type="file" accept="image/*" />
-
-              <div className="flex justify-end gap-2 pt-4">
-                <DialogPrimitive.Close
-                  ref={closeRef}
-                  className="cursor-pointer border border-gray-300 rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                >
-                  Cancel
-                </DialogPrimitive.Close>
-                <Button>Save</Button>
-              </div>
-            </DialogContent>
-          </Dialog>
+          <EditProfileImageDialog
+            slug={profile.slug}
+            avatar={profile.avatar}
+            setShouldRefetch={setShouldRefetch}
+          ></EditProfileImageDialog>
           <Button asChild variant="link" className="w-fit mx-auto">
             <Link
               href={`/${profile.slug}`}

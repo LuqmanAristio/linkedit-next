@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Profile } from "@/api/admin/getProfileBySlug";
 import { HandleCreateLink } from "@/api/admin/createLink";
+import Image from "next/image";
 
 interface CreateLinkDialogProps {
   profile: Profile;
@@ -33,6 +34,7 @@ export default function CreateLinkDialog({
   const [loading, setLoading] = useState(false);
   const [available, setAvailable] = useState(true);
   const [open, setOpen] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -50,6 +52,7 @@ export default function CreateLinkDialog({
     const file = e.target.files?.[0];
     if (file) {
       setNewLink({ ...newLink, Icon: file });
+      setImagePreview(URL.createObjectURL(file));
     }
   };
 
@@ -114,6 +117,22 @@ export default function CreateLinkDialog({
             className={urlError ? "border-red-500" : ""}
           />
           {urlError && <p className="text-red-500 text-sm">{urlError}</p>}
+          {imagePreview && (
+            <p className="text-sm text-gray-500 text-center">
+              Preview: {newLink.Icon?.name}
+            </p>
+          )}
+          {imagePreview && (
+            <div className="w-[150px] mx-auto h-[150px] rounded-full overflow-hidden">
+              <Image
+                src={imagePreview}
+                alt="Avatar"
+                width={150}
+                height={150}
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
           <Input type="file" accept="image/*" onChange={handleFileChange} />
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Adding..." : "Add Link"}

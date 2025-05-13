@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Pencil, Trash2 } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { HandleDeleteLink } from "@/api/admin/deleteLink";
 import { handleEditLink } from "@/api/admin/editLink";
 
@@ -40,6 +40,8 @@ export const LinkCard: React.FC<LinkCardProps> = ({
   showActions = true,
 }) => {
   const closeRef = useRef<HTMLButtonElement>(null);
+  // const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [previewAvatar, setPreviewAvatar] = useState<string | null>(null);
 
   const handleDelete = async (id: number) => {
     const result = await HandleDeleteLink(id, () => {});
@@ -79,14 +81,6 @@ export const LinkCard: React.FC<LinkCardProps> = ({
     } catch (error) {
       console.error("❌ Update failed:", error);
     }
-    
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      // setNewLink({ ...newLink, Icon: file });
-    }
   };
 
   return (
@@ -100,17 +94,17 @@ export const LinkCard: React.FC<LinkCardProps> = ({
         variant="outline"
       >
         <Link href={link.URL} target="_blank" rel="noopener noreferrer">
-          <span className="mr-2">
             {link.icon && (
+              <div className="w-[40px] h-[40px] rounded-full overflow-hidden">
               <Image
                 src={`${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${link.icon}`}
                 alt="Icon"
-                width={50}
-                height={50}
+                width={40}
+                height={40}
                 className="rounded-full mx-auto"
               />
+              </div>
             )}
-          </span>
           {link.Title}
         </Link>
       </Button>
@@ -171,21 +165,33 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                     <Label htmlFor="icon">Icon (URL/path)</Label>
                     {link.icon && (
                       <div className="flex justify-start gap-2 py-4 items-center">
-                        <Image
-                          src={`${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${link.icon}`}
-                          alt="Current Icon"
-                          width={100}
-                          height={100}
-                          className="rounded-full"
-                        />
-                        <span className="text-sm font-bold">Current Icon</span>
+                        <div className="w-[100px] h-[100px] rounded-full overflow-hidden mx-auto">
+                          <Image
+                            src={
+                              previewAvatar
+                                ? previewAvatar
+                                : `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${link.icon}`
+                            }
+                            alt="Current Icon"
+                            width={100}
+                            height={100}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
                       </div>
                     )}
                     <Input
                       type="file"
                       accept="image/*"
                       name="Icon"
-                      onChange={handleFileChange}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const previewUrl = URL.createObjectURL(file);
+                          setPreviewAvatar(previewUrl);
+                          // setSelectedFile(file);
+                        }
+                      }}
                     />
                   </div>
 

@@ -3,25 +3,36 @@ import { useState } from "react";
 import { serialize } from "cookie";
 import { useRouter } from "next/navigation";
 
+interface LoginResult {
+  success: boolean;
+  status: number;
+  message: string;
+  token?: string;
+}
+
 interface UseLoginResponse {
   loading: boolean;
   error: string | null;
-  login: (email: string, password: string) => Promise<void>;
+  login: (email: string, password: string) => Promise<LoginResult>;
 }
 
 const useLogin = (): UseLoginResponse => {
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
-  const router = useRouter(); // ➡️ Inisialisasi router
+  const router = useRouter();
 
-  const login = async (email: string, password: string) => {
+  const login = async (
+    email: string,
+    password: string
+  ): Promise<LoginResult> => {
     setError(null);
     setLoading(true);
 
     if (!email || !password) {
-      setError("Please fill in both email and password.");
+      const message = "Please fill in both email and password.";
+      setError(message);
       setLoading(false);
-      return;
+      return { success: false, status: 400, message };
     }
 
     try {
@@ -36,25 +47,41 @@ const useLogin = (): UseLoginResponse => {
         }
       );
 
-      if (!response.ok) {
-        throw new Error("Invalid email or password.");
+      const status = response.status;
+
+      if (status === 404) {
+        const message = "User not found.";
+        setError(message);
+        return { success: false, status, message };
       }
 
-      const data = await response.json(); // Assuming the response contains a token
+      if (!response.ok) {
+        const message = "Invalid email or password.";
+        setError(message);
+        return { success: false, status, message };
+      }
+
+      const data = await response.json();
 
       if (data.token) {
-        // Store the token in cookies
         setAuthTokenCookie(data.token);
         router.push("/dashboard");
+        return {
+          success: true,
+          status: 200,
+          message: "Login success",
+          token: data.token,
+        };
       } else {
-        setError("Login failed, no token received.");
+        const message = "Login failed, no token received.";
+        setError(message);
+        return { success: false, status: 500, message };
       }
     } catch (err: unknown) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError("An unknown error occurred.");
-      }
+      const message =
+        err instanceof Error ? err.message : "An unknown error occurred.";
+      setError(message);
+      return { success: false, status: 500, message };
     } finally {
       setLoading(false);
     }

@@ -69,6 +69,7 @@ export default function PublicProfile() {
               width={150}
               height={150}
               className="w-full h-full object-cover"
+              loading="lazy"
             />
           </div>
           <CardTitle className="text-2xl mt-4">{profile.title}</CardTitle>

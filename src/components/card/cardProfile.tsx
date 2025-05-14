@@ -59,6 +59,7 @@ export function CardProfile({ avatar, slug, title, bio, onDeleted }: CardProfile
             width={50}
             height={50}
             className="w-full h-full object-cover"
+            loading="lazy"
           />
         </div>
         <div>

@@ -102,6 +102,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                 width={40}
                 height={40}
                 className="w-full h-full object-cover"
+                loading="lazy"
               />
               </div>
             )}
@@ -176,6 +177,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                             width={100}
                             height={100}
                             className="w-full h-full object-cover"
+                            loading="lazy"
                           />
                         </div>
                       </div>

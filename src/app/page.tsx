@@ -56,7 +56,7 @@ export default function Home() {
               alt="App screenshot"
               width={1824}
               height={1080}
-              priority
+              loading="lazy"
             />
           </div>
         </div>

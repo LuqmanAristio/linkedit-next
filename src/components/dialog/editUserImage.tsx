@@ -11,8 +11,8 @@ import {
 
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
-import { handleEditProfileImage } from "@/api/admin/editProfileImage";
 import { Button } from "../ui/button";
+import { handleEditUserImage } from "@/api/admin/editUserImage";
 
 interface EditUserImageDialogProps {
   email: string;
@@ -35,7 +35,7 @@ export const EditUserImageDialog: React.FC<EditUserImageDialogProps> = ({
     const formData = new FormData();
     formData.append("avatar", selectedFile);
 
-    const success = await handleEditProfileImage(email, formData);
+    const success = await handleEditUserImage(email, formData);
 
     if (success) {
       closeRef.current?.click();
@@ -65,6 +65,7 @@ export const EditUserImageDialog: React.FC<EditUserImageDialogProps> = ({
             width={150}
             height={150}
             className="w-full h-full object-cover"
+            loading="lazy"
           />
         </div>
       </DialogTrigger>
@@ -84,6 +85,7 @@ export const EditUserImageDialog: React.FC<EditUserImageDialogProps> = ({
             width={200}
             height={200}
             className="w-full h-full object-cover"
+            loading="lazy"
           />
         </div>
 

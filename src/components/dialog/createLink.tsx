@@ -131,6 +131,7 @@ export default function CreateLinkDialog({
                 width={150}
                 height={150}
                 className="w-full h-full object-cover"
+                loading="lazy"
               />
             </div>
           )}

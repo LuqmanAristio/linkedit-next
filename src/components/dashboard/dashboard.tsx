@@ -21,6 +21,7 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { chartConfig, chartData } from "@/api/admin/getAnalytic";
+import { toast } from "sonner";
 
 const DashboardComponents = () => {
   const [loading, setLoading] = useState(true);
@@ -44,7 +45,9 @@ const DashboardComponents = () => {
           fetchAndSetLinks(userId, token),
         ]);
       } catch (err) {
-        console.error("❌ Failed to load data:", err);
+        toast.error(`Failed to fetch main data: ${err}`, {
+          position: `top-right`,
+        });
       } finally {
         setLoading(false);
       }

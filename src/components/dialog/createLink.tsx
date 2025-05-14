@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Profile } from "@/api/admin/getProfileBySlug";
 import { HandleCreateLink } from "@/api/admin/createLink";
 import Image from "next/image";
+import { toast } from "sonner";
 
 interface CreateLinkDialogProps {
   profile: Profile;
@@ -82,8 +83,14 @@ export default function CreateLinkDialog({
     if (success) {
       setOpen(false);
       onSuccess();
+      toast.success(`Success add new link!`, {
+        position: `top-right`,
+      });
     } else {
       setAvailable(false);
+      toast.error(`Error while creating link!`, {
+        position: `top-right`,
+      });
     }
 
     setLoading(false);

@@ -18,6 +18,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { HandleDeleteLink } from "@/api/admin/deleteLink";
 import { handleEditLink } from "@/api/admin/editLink";
+import { toast } from "sonner";
 
 interface LinkData {
   id: number;
@@ -47,13 +48,18 @@ export const LinkCard: React.FC<LinkCardProps> = ({
     const result = await HandleDeleteLink(id, () => {});
 
     if (!result) {
-      alert("❌ Failed to delete link.");
+      toast.error(`Failed deleting link!`, {
+        position: `top-right`,
+      });
       return;
     }
     closeRef.current?.click();
     if (setShouldRefetch) {
       setShouldRefetch((prev) => !prev);
     }
+    toast.success(`Success deleting link!`, {
+      position: `top-right`,
+    });
   };
 
   const handleUpdate = async (
@@ -76,10 +82,14 @@ export const LinkCard: React.FC<LinkCardProps> = ({
         if (setShouldRefetch) {
           setShouldRefetch((prev) => !prev);
         }
-        console.log("✅ Link updated successfully");
+        toast.success(`Success updating link!`, {
+          position: `top-right`,
+        });
       }
     } catch (error) {
-      console.error("❌ Update failed:", error);
+      toast.error(`Error updating link: ${error}`, {
+        position: `top-right`,
+      });
     }
   };
 
@@ -94,8 +104,8 @@ export const LinkCard: React.FC<LinkCardProps> = ({
         variant="outline"
       >
         <Link href={link.URL} target="_blank" rel="noopener noreferrer">
-            {link.icon && (
-              <div className="w-[40px] h-[40px] rounded-full overflow-hidden">
+          {link.icon && (
+            <div className="w-[40px] h-[40px] rounded-full overflow-hidden">
               <Image
                 src={`${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${link.icon}`}
                 alt="Icon"
@@ -104,8 +114,8 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                 className="w-full h-full object-cover"
                 loading="lazy"
               />
-              </div>
-            )}
+            </div>
+          )}
           {link.Title}
         </Link>
       </Button>

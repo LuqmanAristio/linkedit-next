@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import Image from "next/image";
 import { handleEditProfileImage } from "@/api/admin/editProfileImage";
 import { Button } from "../ui/button";
+import { toast } from "sonner";
 
 interface EditProfileImageDialogProps {
   slug: string;
@@ -42,6 +43,10 @@ export const EditProfileImageDialog: React.FC<EditProfileImageDialogProps> = ({
       if (setShouldRefetch) {
         setShouldRefetch((prev) => !prev);
       }
+      toast.success(`Success updating profile image!`, {
+        position: `top-right`,
+      });
+
     } else {
       alert("Failed to update avatar.");
     }

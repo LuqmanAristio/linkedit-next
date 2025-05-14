@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { HandleDeleteProfile } from "@/api/admin/deleteProfile";
+import { toast } from "sonner";
 
 interface CardProfileProps {
   slug: string;
@@ -44,6 +45,10 @@ export function CardProfile({ avatar, slug, title, bio, onDeleted }: CardProfile
       alert("❌ Failed to delete profile.");
       return;
     }
+
+    toast.success(`Success deleting profile!`, {
+      position: `top-right`,
+    });
 
     closeRef.current?.click();
     onDeleted?.();

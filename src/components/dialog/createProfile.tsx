@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { slugAvailability } from "@/api/admin/slugAvailability";
 import { HandleCreateProfile } from "@/api/admin/createProfile";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 
 const CreateProfile = () => {
   const [username, setUsername] = useState<string>("");
@@ -34,7 +35,9 @@ const CreateProfile = () => {
             setAvailable(status === true);
           })
           .catch((err) => {
-            console.error("❌ Failed to load data:", err);
+            toast.error(`Failed to load data slug: ${err}`, {
+              position: `top-right`,
+            });
           })
           .finally(() => {
             setLoading(false);
@@ -58,6 +61,12 @@ const CreateProfile = () => {
     if (success) {
       setRedirecting(true);
       await new Promise((resolve) => setTimeout(resolve, 1000));
+      toast.success(`Success creating profile!`, {
+        description: (
+          <span className="text-[#1a1a1a]">Redirect to detail profile</span>
+        ),
+        position: `top-right`,
+      });
       router.push(`/dashboard/profile/${username}`);
     }
   };

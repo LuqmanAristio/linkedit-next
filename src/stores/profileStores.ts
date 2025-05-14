@@ -18,7 +18,7 @@ export const useProfileStore = create<ProfileState>((set) => ({
     const currentProfiles = useProfileStore.getState().profiles;
 
     if (!forceRefetch && currentProfiles.length > 0) {
-      console.log("✅ Profiles already fetched, skipping...");
+      // console.log("✅ Profiles already fetched, skipping...");
       return;
     }
 

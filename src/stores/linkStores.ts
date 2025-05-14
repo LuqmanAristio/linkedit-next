@@ -24,7 +24,7 @@ export const useLinkStore = create<LinkState>((set, get) => ({
     const currentLinks = get().links;
 
     if (currentLinks.length > 0) {
-      console.log("✅ Links already fetched, skipping...");
+      // console.log("✅ Links already fetched, skipping...");
       return;
     }
 

@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { fetchProfileBySlug, Profile } from "@/api/admin/getProfileBySlug";
 import { LinkCard } from "@/components/card/cardLink";
+import { toast } from "sonner";
 
 export default function PublicProfile() {
   const { slug } = useParams();
@@ -22,6 +23,9 @@ export default function PublicProfile() {
         setProfile(data);
       } catch (err) {
         setError(`Failed to fetch profile ${err}`);
+        toast.error(`Failed to fetch profile: ${err}`, {
+          position: `top-right`,
+        });
       } finally {
         setLoading(false);
       }

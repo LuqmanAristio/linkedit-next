@@ -12,6 +12,7 @@ import { fetchUser } from "@/api/admin/useUser";
 import { decodeJWT } from "@/helper/decrypt";
 import { getCookie } from "@/helper/getCookie";
 import { SkeletonSettings } from "@/components/loading/skeletonLoading";
+import { toast } from "sonner";
 
 export default function Settings() {
   const { user, setUser } = useUserStore();
@@ -20,7 +21,6 @@ export default function Settings() {
     email: "",
     avatar: "",
   });
-  const [notification, setNotification] = useState<string | null>(null);
   const [shouldRefetch, setShouldRefetch] = useState(false);
 
   // const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -47,7 +47,11 @@ export default function Settings() {
       if (userId) {
         fetchUser(userId, token)
           .then(setUser)
-          .catch((err) => console.error("Failed to load user:", err));
+          .catch((err) => {
+            toast.error(`Failed to fetch user data: ${err}`, {
+              position: `top-right`,
+            });
+          });
       }
     };
 
@@ -78,11 +82,14 @@ export default function Settings() {
           email: form.email,
         });
 
-        setNotification("✅ Profile updated successfully.");
+        toast.success(`Success updating user info!`, {
+          position: `top-right`,
+        });
       }
     } catch (error) {
-      console.error("❌ Failed to update user name:", error);
-      setNotification("❌ Failed to update profile. Please try again.");
+      toast.error(`Failed updating user info: ${error}`, {
+        position: `top-right`,
+      });
     }
   };
 
@@ -133,12 +140,6 @@ export default function Settings() {
         <Button type="submit" className="w-full">
           Save
         </Button>
-
-        {notification && (
-          <p className="text-sm text-center mt-2 text-gray-600">
-            {notification}
-          </p>
-        )}
       </form>
     </CardDashboard>
   );

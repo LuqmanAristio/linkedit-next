@@ -13,6 +13,7 @@ import { LinkCard } from "@/components/card/cardLink";
 import { handleEditProfile } from "@/api/admin/editProfile";
 import EditProfileImageDialog from "@/components/dialog/editProfileImage";
 import { SkeletonProfileSlug } from "@/components/loading/skeletonLoading";
+import { toast } from "sonner";
 
 export default function ProfilePage() {
   const { slug } = useParams();
@@ -33,6 +34,9 @@ export default function ProfilePage() {
         setShouldRefetch(false);
       } catch (err) {
         setError(`Failed to fetch profile ${err}`);
+        toast.error(`Failed to fetch profile: ${err}`, {
+          position: `top-right`,
+        });
       } finally {
         setLoading(false);
       }
@@ -50,6 +54,9 @@ export default function ProfilePage() {
       setProfile(data);
     } catch (err) {
       setError(`Failed to fetch profile ${err}`);
+      toast.error(`Failed to fetch profile: ${err}`, {
+        position: `top-right`,
+      });
     }
   };
 
@@ -73,8 +80,14 @@ export default function ProfilePage() {
       );
 
       if (!success) {
-        console.error("Failed to update profile");
+        toast.error(`Failed to update profile`, {
+          position: `top-right`,
+        });
       }
+
+      toast.success(`Success updating profile info!`, {
+        position: `top-right`,
+      });
     };
 
     if (profile.title !== prevTitle || profile.bio !== prevBio) {

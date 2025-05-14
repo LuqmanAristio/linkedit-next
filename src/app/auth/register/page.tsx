@@ -10,6 +10,7 @@ import { HandleCreateUser } from "@/api/admin/registerUser";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { motion, AnimatePresence } from "framer-motion";
 import { Terminal } from "lucide-react";
+import { toast } from "sonner";
 
 interface RegisterForm {
   name: string;
@@ -75,6 +76,14 @@ const Register = () => {
 
     if (success) {
       setFormData({ name: "", email: "", password: "", repassword: "" });
+      toast.success(`Success registering your account!`, {
+        description: <span className="text-[#1a1a1a]">Go to login page for login</span>,
+        position: `top-right`,
+      });
+    } else {
+      toast.error(`Failed register, please try again`, {
+        position: `top-right`,
+      });
     }
   };
 

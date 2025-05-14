@@ -7,34 +7,49 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { Terminal } from "lucide-react";
-
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+// import { motion, AnimatePresence } from "framer-motion";
+// import { Terminal } from "lucide-react";
+// import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { toast } from "sonner";
 
 const Login = () => {
-  const { loading, login, error: initialError } = useLogin();
-  let error = initialError;
+  const { loading, login } = useLogin();
+  // let error = initialError;
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
-
+  // const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    error = null;
 
     if (!email || !password) {
-      setErrorMsg("Please fill in both email and password.");
+      toast.error(`Login Failed!`, {
+        description: "Please fill in both email and password.",
+        position: `top-right`,
+      });
       return;
     }
 
     try {
-      await login(email, password);
+      const status = await login(email, password);
+
+      if (status.success) {
+        toast.success(`Login Success!`, {
+          description: <span className="text-[#1a1a1a]">Redirect to dashboard</span>,
+          position: `top-right`,
+        });
+      } else {
+        toast.error(`Login Failed!`, {
+          description: <span className="text-[#1a1a1a]">{status.message || `Login failed. Please try again. `}</span>,
+          position: `top-right`,
+        });
+      }
     } catch (err) {
-      setErrorMsg(
-        err instanceof Error ? err.message : "An unknown error occurred."
-      );
+      toast.error(`Login Failed!`, {
+        description:
+          err instanceof Error ? err.message : "An unknown error occurred.",
+        position: `top-right`,
+      });
     }
   };
 
@@ -46,7 +61,7 @@ const Login = () => {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <AnimatePresence>
+            {/* <AnimatePresence>
               {error && (
                 <motion.div
                   initial={{ opacity: 0, y: -20 }}
@@ -62,7 +77,7 @@ const Login = () => {
                   </Alert>
                 </motion.div>
               )}
-            </AnimatePresence>
+            </AnimatePresence> */}
 
             <div className="space-y-2">
               <Label htmlFor="email">Email address</Label>

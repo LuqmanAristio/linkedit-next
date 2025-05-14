@@ -11,6 +11,7 @@ import { handleEditUser } from "@/api/admin/editUser";
 import { fetchUser } from "@/api/admin/useUser";
 import { decodeJWT } from "@/helper/decrypt";
 import { getCookie } from "@/helper/getCookie";
+import { SkeletonSettings } from "@/components/loading/skeletonLoading";
 
 export default function Settings() {
   const { user, setUser } = useUserStore();
@@ -86,11 +87,7 @@ export default function Settings() {
   };
 
   if (!user) {
-    return (
-      <CardDashboard>
-        <div className="text-center py-10">No user data available.</div>
-      </CardDashboard>
-    );
+    return <SkeletonSettings />;
   }
 
   return (

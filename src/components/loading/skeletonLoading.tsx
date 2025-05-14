@@ -45,3 +45,49 @@ export function SkeletonProfileSlug() {
     </Card>
   );
 }
+
+export function SkeletonSettings() {
+  return (
+    <Card className="w-2/5 mx-auto p-6 bg-[oklch(0.985_0_0)]">
+      <div className="flex flex-col gap-6 mt-7 mb-10">
+        <div className="flex flex-col items-center gap-2">
+          <Skeleton className="h-36 w-36 rounded-full" />
+          <Skeleton className="h-4 w-32" />
+        </div>
+        <div className="w-2/5 mx-auto">
+          <Skeleton className="h-4 w-20 mb-2" /> {/* Label */}
+          <Skeleton className="h-10 w-full" /> {/* Input */}
+        </div>
+
+        <div className="w-2/5 mx-auto">
+          <Skeleton className="h-4 w-20 mb-2" /> {/* Label */}
+          <Skeleton className="h-10 w-full" /> {/* Input */}
+        </div>
+
+        <Skeleton className="h-8 mx-auto w-2/5" />
+      </div>
+    </Card>
+  );
+}
+
+export function SkeletonCardProfile() {
+  return (
+    <Card className="w-[24%] sm:w-[48%] md:w-[32%] lg:w-[30%] xl:w-[23%] shadow-md gap-0">
+      <div className="flex items-center px-4">
+        <Skeleton className="rounded-full w-12 h-12" />
+        <div className="ml-2">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-4 w-20 mt-1" />
+        </div>
+      </div>
+      <div className="px-4 mt-7">
+        <Skeleton className="h-5 w-full mb-2" />
+        <Skeleton className="h-8 w-full mb-2" />
+      </div>
+      <div className="w-full px-4 flex justify-end gap-2 mt-5">
+        <Skeleton className="h-9 w-16 rounded-md" />
+        <Skeleton className="h-9 w-18 rounded-md" />
+      </div>
+    </Card>
+  );
+}

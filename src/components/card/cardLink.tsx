@@ -163,7 +163,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                   </div>
 
                   <div className="grid w-full items-center gap-1.5">
-                    <Label htmlFor="icon">Icon (URL/path)</Label>
+                    <Label htmlFor="icon">Icon Image</Label>
                     {link.icon && (
                       <div className="flex justify-start gap-2 py-4 items-center">
                         <div className="w-[100px] h-[100px] rounded-full overflow-hidden mx-auto">

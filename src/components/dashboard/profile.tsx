@@ -6,8 +6,8 @@ import { getCookie } from "@/helper/getCookie";
 import { useProfileStore } from "@/stores/profileStores";
 import { useEffect, useState } from "react";
 import { CardProfile } from "../card/cardProfile";
-import { Skeleton } from "@/components/ui/skeleton";
 import CreateProfile from "@/components/dialog/createProfile";
+import { SkeletonCardProfile } from "../loading/skeletonLoading";
 
 export default function ProfileComponents() {
   const profiles = useProfileStore((state) => state.profiles);
@@ -45,12 +45,8 @@ export default function ProfileComponents() {
         </div>
         <div className="mt-8 gap-2 flex flex-wrap justify-start">
           {loading
-            ? Array.from({ length: 4 }).map((_, index) => (
-                <div key={index} className="w-[24%] sm:w-[48%] md:w-[32%] lg:w-[30%] xl:w-[23%] h-[300px] p-4">
-                  <Skeleton className="w-20 h-20 bg-gray-300 rounded-full mb-4" />
-                  <Skeleton className="w-3/4 h-[20px] bg-gray-300 mb-2" />
-                  <Skeleton className="w-full h-[60px] bg-gray-300 mb-2" />
-                </div>
+            ? Array.from({ length: 8 }).map((_, index) => (
+                <SkeletonCardProfile key={index} />
               ))
             : profiles.map((profile, index) => (
                 <CardProfile

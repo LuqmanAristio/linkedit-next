@@ -1,4 +1,4 @@
-import { Card } from "../ui/card";
+import { Card, CardHeader, CardContent } from "../ui/card";
 import { Skeleton } from "../ui/skeleton";
 
 export function SkeletonTable({ rows = 1 }: { rows?: number }) {
@@ -88,6 +88,28 @@ export function SkeletonCardProfile() {
         <Skeleton className="h-9 w-16 rounded-md" />
         <Skeleton className="h-9 w-18 rounded-md" />
       </div>
+    </Card>
+  );
+}
+
+export function SkeletonPublicProfile() {
+  return (
+    <Card className="text-center rounded-none h-full shadow-none flex flex-col justify-start relative border-none">
+      <CardHeader className="mt-10">
+        <Skeleton className="w-[150px] h-[150px] rounded-full mx-auto" />
+        <Skeleton className="w-1/2 h-4 mx-auto" />
+        <Skeleton className="w-1/2 h-4 mx-auto mt-4" />
+        <Skeleton className="w-1/2 h-4 mx-auto" />
+      </CardHeader>
+      <CardContent className="mb-20">
+      <div className="space-y-2 flex lg:w-2/5 w-full mx-auto items-center justify-center flex-col">
+        <Skeleton className="w-full mt-2 h-16" />
+        <Skeleton className="w-full mt-2 h-16" />
+        <Skeleton className="w-full mt-2 h-16" />
+        <Skeleton className="w-full mt-2 h-16" />
+        <Skeleton className="w-full mt-2 h-16" />
+      </div>
+      </CardContent>
     </Card>
   );
 }

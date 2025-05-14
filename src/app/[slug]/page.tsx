@@ -3,12 +3,12 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { fetchProfileBySlug, Profile } from "@/api/admin/getProfileBySlug";
 import { LinkCard } from "@/components/card/cardLink";
 import { toast } from "sonner";
+import ShakeButton from "@/components/card/shakeButton";
+import { SkeletonPublicProfile } from "@/components/loading/skeletonLoading";
 
 export default function PublicProfile() {
   const { slug } = useParams();
@@ -38,8 +38,8 @@ export default function PublicProfile() {
 
   if (loading) {
     return (
-      <div className="p-4">
-        <h1>Loading...</h1>
+      <div className="w-full h-full">
+        <SkeletonPublicProfile />
       </div>
     );
   }
@@ -61,7 +61,7 @@ export default function PublicProfile() {
   }
 
   return (
-    <div className="w-full h-[100vh]">
+    <div className="w-full h-full">
       <Card className="text-center rounded-none h-full flex flex-col justify-start relative">
         <CardHeader className="mt-10">
           <div className="w-[150px] h-[150px] rounded-full overflow-hidden mx-auto object-cover">
@@ -76,11 +76,14 @@ export default function PublicProfile() {
               loading="lazy"
             />
           </div>
+          <CardTitle className="text-base font-normal">
+            @{profile.slug}
+          </CardTitle>
           <CardTitle className="text-2xl mt-4">{profile.title}</CardTitle>
+          <p>{profile.bio}</p>
         </CardHeader>
-        <CardContent>
-          <p className="mb-4">{profile.bio}</p>
-          <div className="space-y-2 flex w-2/5 mx-auto items-center justify-center flex-col">
+        <CardContent className="mb-20">
+          <div className="space-y-2 flex lg:w-2/5 w-full mx-auto items-center justify-center flex-col">
             {profile.links
               .filter((link) => link.is_active)
               .sort((a, b) => {
@@ -94,14 +97,7 @@ export default function PublicProfile() {
               ))}
           </div>
         </CardContent>
-        <div className="absolute flex flex-col justify-center items-center bottom-6 left-1/2 transform -translate-x-1/2">
-          <Button className=" rounded-3xl px-8 py-6 w-fit">
-            <Link className="text-base" href={`/auth/register`}>
-              Join {profile.slug} on{" "}
-              <span className="font-bold">Linkedit here!</span>
-            </Link>
-          </Button>
-        </div>
+        <ShakeButton slug={profile.slug} />
       </Card>
     </div>
   );

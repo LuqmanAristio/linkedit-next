@@ -30,8 +30,6 @@ export async function fetchUser(id: number, token: string): Promise<User> {
       role: data.user.role,
     };
 
-    console.log(user);
-
     useUserStore.getState().setUser(user);
 
     return user;

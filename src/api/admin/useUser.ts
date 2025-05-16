@@ -3,6 +3,7 @@ export interface User {
   name: string;
   email: string;
   avatar?: string;
+  role: string;
 }
 
 export async function fetchUser(id: number, token: string): Promise<User> {
@@ -16,6 +17,7 @@ export async function fetchUser(id: number, token: string): Promise<User> {
         },
       }
     );
+    console.log(response)
     if (!response.ok) {
       throw new Error("Failed to fetch user");
     }
@@ -25,7 +27,10 @@ export async function fetchUser(id: number, token: string): Promise<User> {
       name: data.user.Name,
       email: data.user.Email,
       avatar: data.user.avatar_user,
+      role: data.user.role,
     };
+
+    console.log(user);
 
     useUserStore.getState().setUser(user);
 

@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { serialize } from "cookie";
 import { useRouter } from "next/navigation";
+import { decodeJWT } from "@/helper/decrypt";
 
 interface LoginResult {
   success: boolean;
@@ -65,7 +66,14 @@ const useLogin = (): UseLoginResponse => {
 
       if (data.token) {
         setAuthTokenCookie(data.token);
-        router.push("/dashboard");
+        const decoded = decodeJWT(data.token);
+
+        if(decoded.role === "admin"){
+          router.push("/admin");
+        } else {
+          router.push("/dashboard");
+        }
+
         return {
           success: true,
           status: 200,

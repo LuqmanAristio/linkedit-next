@@ -1,5 +1,5 @@
 "use client"
-import { ChevronUp, Home, Inbox, Settings, ChartNoAxesCombined } from "lucide-react";
+import { ChevronUp, Home, Inbox, Settings, ChartNoAxesCombined, Users, Link } from "lucide-react";
 
 import {
   Sidebar,
@@ -52,6 +52,24 @@ const items = [
   },
 ];
 
+const adminItems = [
+  {
+    title: "Home",
+    url: "/admin",
+    icon: Home,
+  },
+  {
+    title: "User",
+    url: "/admin/user",
+    icon: Users,
+  },
+  {
+    title: "Link",
+    url: "/admin/link",
+    icon: Link,
+  },
+];
+
 export function AppSidebar() {
 
   const route = useRouter();
@@ -60,6 +78,7 @@ export function AppSidebar() {
     name: "Loading...",
     email: "",
     avatar: "",
+    role: "",
   });
 
   useEffect(() => {
@@ -87,11 +106,21 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="text-xl mt-3">
-            Linkedit
+            Linkedit {user.role === "admin" ? "Admin" : ""}
           </SidebarGroupLabel>
           <SidebarGroupContent className="mt-6">
             <SidebarMenu>
-              {items.map((item) => (
+              {user.role === "client" && items.map((item) => (
+                <SidebarMenuItem key={item.title}>
+                  <SidebarMenuButton asChild>
+                    <a href={item.url}>
+                      <item.icon />
+                      <span>{item.title}</span>
+                    </a>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+              {user.role === "admin" && adminItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
                     <a href={item.url}>

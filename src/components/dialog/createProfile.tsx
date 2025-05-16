@@ -85,7 +85,7 @@ const CreateProfile = () => {
             <div className="mt-4">
               <div className="flex items-center space-x-1">
                 <span className="text-sm text-muted-foreground">
-                  linkedit.id/
+                  {process.env.NEXT_PUBLIC_HOST_URL}/
                 </span>
                 <Input
                   type="text"
@@ -98,14 +98,14 @@ const CreateProfile = () => {
 
               {!loading && !isInputEmpty && available && (
                 <div className="text-sm mt-2 text-center text-green-700">
-                  <span className="font-bold">linkedit.id/{username}</span> is
+                  <span className="font-bold">{process.env.NEXT_PUBLIC_HOST_URL}/{username}</span> is
                   available!
                 </div>
               )}
 
               {!loading && !isInputEmpty && !available && (
                 <div className="text-sm mt-2 text-center text-red-700">
-                  <span className="font-bold">linkedit.id/{username}</span> is
+                  <span className="font-bold">{process.env.NEXT_PUBLIC_HOST_URL}/{username}</span> is
                   not available!
                 </div>
               )}

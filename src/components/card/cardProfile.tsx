@@ -78,7 +78,7 @@ export function CardProfile({ avatar, slug, title, bio, onDeleted }: CardProfile
       <CardContent>
         <p className="text-sm text-gray-600">{bio || "(empty)"}</p>
         <Button asChild className="mt-2">
-          <Link href={`/${slug}`}>linktree.id/{slug}</Link>
+          <Link href={`/${slug}`}>{process.env.NEXT_PUBLIC_HOST_URL}/{slug}</Link>
         </Button>
       </CardContent>
 

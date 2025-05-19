@@ -109,6 +109,7 @@ function ChartTooltipContent({
   payload,
   className,
   indicator = "dot",
+  extraLabel = "",
   hideLabel = false,
   hideIndicator = false,
   label,
@@ -125,6 +126,7 @@ function ChartTooltipContent({
     indicator?: "line" | "dot" | "dashed"
     nameKey?: string
     labelKey?: string
+    extraLabel?: string
   }) {
   const { config } = useChart()
 
@@ -233,8 +235,8 @@ function ChartTooltipContent({
                       </span>
                     </div>
                     {item.value && (
-                      <span className="text-foreground font-mono font-medium tabular-nums">
-                        {item.value.toLocaleString()}
+                      <span className="text-foreground font-mono pl-4 font-medium tabular-nums">
+                        {`${item.value.toLocaleString()} ${extraLabel ?? ""}`} 
                       </span>
                     )}
                   </div>

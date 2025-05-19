@@ -1,5 +1,5 @@
-"use client"
-import { ChevronUp, Home, Inbox, Settings, ChartNoAxesCombined, Users, Link as IconLink } from "lucide-react";
+"use client";
+import { ChevronUp } from "lucide-react";
 
 import {
   Sidebar,
@@ -27,57 +27,9 @@ import { fetchUser, User } from "@/api/admin/useUser";
 import { getCookie } from "@/helper/getCookie";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-
-
-// Menu items.
-const items = [
-  {
-    title: "Home",
-    url: "/dashboard",
-    icon: Home,
-  },
-  {
-    title: "Profile",
-    url: "/dashboard/profile",
-    icon: Inbox,
-  },
-  {
-    title: "Settings",
-    url: "/dashboard/settings",
-    icon: Settings,
-  },
-  {
-    title: "Analytic",
-    url: "/dashboard/analytic",
-    icon: ChartNoAxesCombined,
-  },
-];
-
-const adminItems = [
-  {
-    title: "Home",
-    url: "/admin",
-    icon: Home,
-  },
-  {
-    title: "User",
-    url: "/admin/users",
-    icon: Users,
-  },
-  {
-    title: "Link",
-    url: "/admin/links",
-    icon: IconLink,
-  },
-  {
-    title: "Analytics",
-    url: "/admin/analytics",
-    icon: ChartNoAxesCombined,
-  },
-];
+import { sidebarMenu } from "@/constant/sidebarMenu";
 
 export function AppSidebar() {
-
   const route = useRouter();
 
   const [user, setUser] = useState<User>({
@@ -90,10 +42,10 @@ export function AppSidebar() {
   useEffect(() => {
     const token = getCookie("authToken");
     if (!token) return;
-  
+
     const decoded = decodeJWT(token);
     const userId = decoded?.user_id;
-  
+
     if (userId) {
       fetchUser(userId, token)
         .then(setUser)
@@ -103,7 +55,8 @@ export function AppSidebar() {
 
   const handleSignOut = () => {
     sessionStorage.removeItem("user_id");
-    document.cookie = "authToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+    document.cookie =
+      "authToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
     route.push("/auth/login");
   };
 
@@ -116,17 +69,7 @@ export function AppSidebar() {
           </SidebarGroupLabel>
           <SidebarGroupContent className="mt-6">
             <SidebarMenu>
-              {user.role === "client" && items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <Link href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-              {user.role === "admin" && adminItems.map((item) => (
+              {sidebarMenu[user.role]?.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
                     <Link href={item.url}>
@@ -148,11 +91,15 @@ export function AppSidebar() {
                 <SidebarMenuButton className="py-6 px-2 border-1">
                   <Avatar>
                     <AvatarImage
-                      src={process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + user.avatar}
+                      src={
+                        process.env.NEXT_PUBLIC_BACKEND_API_URL +
+                        "/" +
+                        user.avatar
+                      }
                       alt="@shadcn"
                       loading="lazy"
                     />
-                    
+
                     <AvatarFallback>XY</AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col">

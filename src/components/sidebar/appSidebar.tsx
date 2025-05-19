@@ -60,13 +60,18 @@ const adminItems = [
   },
   {
     title: "User",
-    url: "/admin/user",
+    url: "/admin/users",
     icon: Users,
   },
   {
     title: "Link",
-    url: "/admin/link",
+    url: "/admin/links",
     icon: Link,
+  },
+  {
+    title: "Analytics",
+    url: "/admin/analytics",
+    icon: ChartNoAxesCombined,
   },
 ];
 
@@ -147,7 +152,7 @@ export function AppSidebar() {
                       loading="lazy"
                     />
                     
-                    <AvatarFallback>PF</AvatarFallback>
+                    <AvatarFallback>XY</AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col">
                     <span className="font-bold text-[0.8rem]">{user.name}</span>

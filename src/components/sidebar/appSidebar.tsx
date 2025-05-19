@@ -1,5 +1,5 @@
 "use client"
-import { ChevronUp, Home, Inbox, Settings, ChartNoAxesCombined, Users, Link } from "lucide-react";
+import { ChevronUp, Home, Inbox, Settings, ChartNoAxesCombined, Users, Link as IconLink } from "lucide-react";
 
 import {
   Sidebar,
@@ -26,6 +26,7 @@ import { decodeJWT } from "@/helper/decrypt";
 import { fetchUser, User } from "@/api/admin/useUser";
 import { getCookie } from "@/helper/getCookie";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 
 // Menu items.
@@ -66,7 +67,7 @@ const adminItems = [
   {
     title: "Link",
     url: "/admin/links",
-    icon: Link,
+    icon: IconLink,
   },
   {
     title: "Analytics",
@@ -118,20 +119,20 @@ export function AppSidebar() {
               {user.role === "client" && items.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
               {user.role === "admin" && adminItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <a href={item.url}>
+                    <Link href={item.url}>
                       <item.icon />
                       <span>{item.title}</span>
-                    </a>
+                    </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}

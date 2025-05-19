@@ -17,7 +17,7 @@ export async function fetchUser(id: number, token: string): Promise<User> {
         },
       }
     );
-    console.log(response)
+    // console.log(response)
     if (!response.ok) {
       throw new Error("Failed to fetch user");
     }

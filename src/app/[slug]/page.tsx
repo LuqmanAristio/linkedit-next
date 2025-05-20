@@ -62,7 +62,7 @@ export default function PublicProfile() {
 
   return (
     <div className="w-full h-full">
-      <Card className="text-center rounded-none h-full flex flex-col justify-start relative">
+      <Card className="shadow-none border-none text-center rounded-none h-full flex flex-col justify-start relative">
         <CardHeader className="mt-10">
           <div className="w-[150px] h-[150px] rounded-full overflow-hidden mx-auto object-cover">
             <Image
@@ -73,7 +73,7 @@ export default function PublicProfile() {
               width={150}
               height={150}
               className="w-full h-full object-cover"
-              loading="lazy"
+              priority={true}
             />
           </div>
           <CardTitle className="text-base font-normal">

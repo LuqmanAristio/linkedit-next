@@ -14,6 +14,7 @@ import { handleEditProfile } from "@/api/admin/editProfile";
 import EditProfileImageDialog from "@/components/dialog/editProfileImage";
 import { SkeletonProfileSlug } from "@/components/loading/skeletonLoading";
 import { toast } from "sonner";
+import ProfileDisplay from "@/components/dialog/profileDisplay";
 
 export default function ProfilePage() {
   const { slug } = useParams();
@@ -127,9 +128,7 @@ export default function ProfilePage() {
   return (
     <div className="w-full mx-auto">
       <Card className="relative text-center">
-        {/* <Button className="absolute top-6 right-6 cursor-pointer">
-          Save Changes
-        </Button> */}
+        {profile && <ProfileDisplay profile={profile} />}
         <Button
           className="absolute top-6 left-6 cursor-pointer"
           variant={"outline"}
@@ -186,7 +185,7 @@ export default function ProfilePage() {
               [...activeLinks]
                 .sort((a, b) => {
                   if (a.Order !== b.Order) {
-                    return a.Order - b.Order; 
+                    return a.Order - b.Order;
                   }
                   return a.Title.localeCompare(b.Title);
                 })

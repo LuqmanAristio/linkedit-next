@@ -17,6 +17,15 @@ export interface Profile {
   avatar: string;
   total_link: number;
   links: Link[];
+  style: ProfileStyle;
+}
+
+export interface ProfileStyle {
+  backgroundColor: string;
+  backgroundImage: string;
+  bioColor: string;
+  titleColor: string;
+  font: string;
 }
 
 export async function fetchProfileBySlug(slug: string): Promise<Profile> {
@@ -61,7 +70,16 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
           is_active: link.is_active,
         })
       ),
+      style: {
+        backgroundColor: data.profileStyle?.BackgroundColor || "",
+        backgroundImage: data.profileStyle?.BackgroundImage || "",
+        bioColor: data.profileStyle?.BioColor || "",
+        titleColor: data.profileStyle?.TitleColor || "",
+        font: data.profileStyle?.Font || "",
+      },
     };
+
+    console.log(profile)
 
     return profile;
   } catch (error) {

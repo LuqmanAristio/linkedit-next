@@ -11,7 +11,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useRef, useState } from "react";
-
+import { HexColorPicker } from "react-colorful";
 interface EditFieldDialogProps {
   label: string;
   value: string;
@@ -19,6 +19,7 @@ interface EditFieldDialogProps {
   placeholder?: string;
   contentFontSize?: string;
   titleFontSize?: string;
+  color?: string;
 }
 
 export default function EditFieldDialog({
@@ -28,13 +29,21 @@ export default function EditFieldDialog({
   placeholder = "Enter new value",
   titleFontSize = "text-base",
   contentFontSize = "text-sm",
+  color,
 }: EditFieldDialogProps) {
   const [editedValue, setEditedValue] = useState(value);
+  const [editedColor, setEditedColor] = useState(color);
+  const [showColorPicker, setShowColorPicker] = useState(false); // toggle state
+
+  const toggleColorPicker = () => {
+    setShowColorPicker((prev) => !prev);
+  };
+
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const handleSave = () => {
     onSave(editedValue);
-    closeRef.current?.click(); 
+    closeRef.current?.click();
   };
 
   return (
@@ -42,7 +51,10 @@ export default function EditFieldDialog({
       <DialogTrigger asChild>
         <div className="flex flex-col items-center justify-center w-fit cursor-pointer">
           <span className={`text-${titleFontSize} font-bold`}>{label}</span>
-          <span className={`font-normal mt-1 text-${contentFontSize} border hover:bg-gray-100 rounded-lg px-4 py-1 border-gray-200`}>
+          <span
+            style={{ color }}
+            className={`font-normal mt-1 text-${contentFontSize} border hover:bg-gray-100 rounded-lg px-4 py-1 border-gray-200`}
+          >
             {value || "-"}
           </span>
         </div>
@@ -53,7 +65,10 @@ export default function EditFieldDialog({
           <DialogTitle>Edit {label}</DialogTitle>
         </DialogHeader>
 
-        <p className="text-sm mt-2 ">You need to <span className="font-bold">save</span> your changes to make it permanently updated</p>
+        <p className="text-sm mt-2 ">
+          You need to <span className="font-bold">save</span> your changes to
+          make it permanently updated
+        </p>
 
         <div className="pt-0">
           <Input
@@ -62,6 +77,33 @@ export default function EditFieldDialog({
             onChange={(e) => setEditedValue(e.target.value)}
             placeholder={placeholder}
           />
+        </div>
+
+        <Input
+          type="text"
+          value={editedColor}
+          onChange={(e) => setEditedColor(e.target.value)}
+          placeholder={placeholder}
+          hidden
+        />
+
+        <span className="mt-2 text-sm font-bold">Text Color</span>
+        <div className="w-full flex gap-1 mt-0 justify-between items-center relative">
+          <div
+            className="w-1/2 h-9 font-bold rounded-lg flex items-center justify-center"
+            style={{ color: editedColor || "black" }}
+          >
+            Sample Text
+          </div>
+          <Button className="w-1/2 cursor-pointer" onClick={toggleColorPicker}>
+            {showColorPicker ? "Hide Color Picker" : "Open Color Picker"}
+          </Button>
+
+          {showColorPicker && (
+            <div className="absolute top-10 right-0">
+              <HexColorPicker color={editedColor} onChange={setEditedColor} />
+            </div>
+          )}
         </div>
 
         <div className="flex justify-end gap-2 pt-4">

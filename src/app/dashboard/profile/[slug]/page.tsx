@@ -127,7 +127,12 @@ export default function ProfilePage() {
 
   return (
     <div className="w-full mx-auto">
-      <Card className="relative text-center">
+      <Card
+        className="relative text-center"
+        style={{
+          backgroundColor: profile.style?.backgroundColor || "#ffffff",
+        }}
+      >
         {profile && <ProfileDisplay profile={profile} />}
         <Button
           className="absolute top-6 left-6 cursor-pointer"
@@ -161,6 +166,7 @@ export default function ProfilePage() {
               placeholder="Enter new title"
               titleFontSize="lg"
               contentFontSize="base"
+              color={profile.style.titleColor}
             />
           </CardTitle>
         </CardHeader>
@@ -175,6 +181,7 @@ export default function ProfilePage() {
               placeholder="Enter new bio"
               titleFontSize="base"
               contentFontSize="sm"
+              color={profile.style.bioColor}
             />
           </div>
 

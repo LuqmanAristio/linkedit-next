@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useRef, useState } from "react";
 import { HexColorPicker } from "react-colorful";
+import { X } from "lucide-react";
 interface EditFieldDialogProps {
   label: string;
   value: string;
@@ -33,7 +34,7 @@ export default function EditFieldDialog({
 }: EditFieldDialogProps) {
   const [editedValue, setEditedValue] = useState(value);
   const [editedColor, setEditedColor] = useState(color);
-  const [showColorPicker, setShowColorPicker] = useState(false); // toggle state
+  const [showColorPicker, setShowColorPicker] = useState(false);
 
   const toggleColorPicker = () => {
     setShowColorPicker((prev) => !prev);
@@ -96,11 +97,11 @@ export default function EditFieldDialog({
             Sample Text
           </div>
           <Button className="w-1/2 cursor-pointer" onClick={toggleColorPicker}>
-            {showColorPicker ? "Hide Color Picker" : "Open Color Picker"}
+            {showColorPicker ? <X /> : "Open Color Picker"}
           </Button>
 
           {showColorPicker && (
-            <div className="absolute top-10 right-0">
+            <div className="absolute top-10 right-3.5">
               <HexColorPicker color={editedColor} onChange={setEditedColor} />
             </div>
           )}

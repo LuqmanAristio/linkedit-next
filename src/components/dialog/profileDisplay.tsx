@@ -14,7 +14,7 @@ import { LinkCard } from "../card/cardLink";
 export default function ProfileDisplay({ profile }: { profile: Profile }) {
   return (
     <Dialog>
-      <DialogTrigger className="w-fit bg-black px-4 py-2 rounded-md text-sm font-bold text-white absolute top-6 right-6 cursor-pointer">
+      <DialogTrigger className="w-fit bg-black px-4 py-2 rounded-md text-sm font-bold text-white absolute top-17 right-6 cursor-pointer">
         Mobile Preview
       </DialogTrigger>
       <DialogContent className="max-w-[400px]">

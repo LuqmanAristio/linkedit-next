@@ -16,6 +16,7 @@ import { SkeletonProfileSlug } from "@/components/loading/skeletonLoading";
 import { toast } from "sonner";
 import ProfileDisplay from "@/components/dialog/profileDisplay";
 import { handleEditProfileStyle } from "@/api/admin/editProfileStyle";
+import EditProfileBackgroundDialog from "@/components/dialog/editProfileBackground";
 
 export default function ProfilePage() {
   const { slug } = useParams();
@@ -104,8 +105,8 @@ export default function ProfilePage() {
         profile.style.titleColor,
         profile.style.bioColor,
         profile.style.font,
-        profile.style.backgroundImage,
-      )
+        profile.style.backgroundImage
+      );
 
       if (!success) {
         toast.error(`Failed to update profile style`, {
@@ -124,10 +125,9 @@ export default function ProfilePage() {
       setPrevBio(profile.bio);
     }
 
-    if (isStyleChanged){
-      updateStyleProfile()
+    if (isStyleChanged) {
+      updateStyleProfile();
     }
-
   }, [profile?.title, profile?.bio, profile?.style]);
 
   if (loading) {
@@ -165,6 +165,7 @@ export default function ProfilePage() {
           backgroundColor: profile.style?.backgroundColor || "#ffffff",
         }}
       >
+        {profile && <EditProfileBackgroundDialog color={profile.style.backgroundColor} image={profile.style.backgroundImage} />}
         {profile && <ProfileDisplay profile={profile} />}
         <Button
           className="absolute top-6 left-6 cursor-pointer"
@@ -177,7 +178,7 @@ export default function ProfilePage() {
             slug={profile.slug}
             avatar={profile.avatar}
             setShouldRefetch={setShouldRefetch}
-          ></EditProfileImageDialog>
+          />
           <Button asChild variant="link" className="w-fit mx-auto">
             <Link
               href={`/${profile.slug}`}

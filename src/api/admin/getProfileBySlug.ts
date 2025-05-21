@@ -79,8 +79,6 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
       },
     };
 
-    console.log(profile)
-
     return profile;
   } catch (error) {
     console.error("Fetch profile error:", error);

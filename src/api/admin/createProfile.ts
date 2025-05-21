@@ -22,11 +22,12 @@ export const HandleCreateProfile = async (
 
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/profiles`,
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/api/profiles`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`,
         },
         body: JSON.stringify({
           user_id: userId,

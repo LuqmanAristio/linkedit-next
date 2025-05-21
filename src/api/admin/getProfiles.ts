@@ -21,7 +21,7 @@ export interface Profile {
 export async function fetchProfiles(id: number, token: string): Promise<Profile[]> {
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/profiles/${id}`,
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/api/profiles/${id}`,
       {
         method: "GET",
         headers: {

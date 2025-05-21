@@ -15,7 +15,7 @@ export const HandleDeleteProfile = async (
 
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/profiles/${slug}`,
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/api/profiles/${slug}`,
       {
         method: "DELETE",
         headers: {

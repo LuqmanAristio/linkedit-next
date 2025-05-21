@@ -14,7 +14,7 @@ export const handleEditProfileImage = async (
 
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/profiles/${slug}/avatar`,
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/api/profiles/${slug}/avatar`,
       {
         method: "PUT",
         headers: {

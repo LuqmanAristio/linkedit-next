@@ -15,6 +15,7 @@ import EditProfileImageDialog from "@/components/dialog/editProfileImage";
 import { SkeletonProfileSlug } from "@/components/loading/skeletonLoading";
 import { toast } from "sonner";
 import ProfileDisplay from "@/components/dialog/profileDisplay";
+import { handleEditProfileStyle } from "@/api/admin/editProfileStyle";
 
 export default function ProfilePage() {
   const { slug } = useParams();
@@ -24,6 +25,7 @@ export default function ProfilePage() {
   const [shouldRefetch, setShouldRefetch] = useState(false);
   const [prevTitle, setPrevTitle] = useState<string | null>(null);
   const [prevBio, setPrevBio] = useState<string | null>(null);
+  const [prevStyle, setPrevStyle] = useState(profile?.style);
 
   const isFirstRender = React.useRef(true);
 
@@ -68,8 +70,12 @@ export default function ProfilePage() {
       isFirstRender.current = false;
       setPrevTitle(profile.title);
       setPrevBio(profile.bio);
+      setPrevStyle(profile.style);
       return;
     }
+
+    const isStyleChanged =
+      JSON.stringify(profile.style) !== JSON.stringify(prevStyle);
 
     const updateProfile = async () => {
       const success = await handleEditProfile(
@@ -91,12 +97,38 @@ export default function ProfilePage() {
       });
     };
 
+    const updateStyleProfile = async () => {
+      const success = await handleEditProfileStyle(
+        profile.id,
+        profile.style.backgroundColor,
+        profile.style.titleColor,
+        profile.style.bioColor,
+        profile.style.font,
+        profile.style.backgroundImage,
+      )
+
+      if (!success) {
+        toast.error(`Failed to update profile style`, {
+          position: `top-right`,
+        });
+      }
+
+      toast.success(`Success updating profile style!`, {
+        position: `top-right`,
+      });
+    };
+
     if (profile.title !== prevTitle || profile.bio !== prevBio) {
       updateProfile();
       setPrevTitle(profile.title);
       setPrevBio(profile.bio);
     }
-  }, [profile?.title, profile?.bio]);
+
+    if (isStyleChanged){
+      updateStyleProfile()
+    }
+
+  }, [profile?.title, profile?.bio, profile?.style]);
 
   if (loading) {
     return (
@@ -160,8 +192,15 @@ export default function ProfilePage() {
             <EditFieldDialog
               label="Title"
               value={profile.title || ""}
-              onSave={(newValue: string) => {
-                setProfile({ ...profile, title: newValue });
+              onSave={(newValue: string, newColor?: string) => {
+                setProfile({
+                  ...profile,
+                  title: newValue,
+                  style: {
+                    ...profile.style,
+                    titleColor: newColor || profile.style.titleColor,
+                  },
+                });
               }}
               placeholder="Enter new title"
               titleFontSize="lg"
@@ -175,8 +214,15 @@ export default function ProfilePage() {
             <EditFieldDialog
               label="Bio"
               value={profile.bio || ""}
-              onSave={(newValue: string) => {
-                setProfile({ ...profile, bio: newValue });
+              onSave={(newValue: string, newColor?: string) => {
+                setProfile({
+                  ...profile,
+                  bio: newValue,
+                  style: {
+                    ...profile.style,
+                    bioColor: newColor || profile.style.bioColor,
+                  },
+                });
               }}
               placeholder="Enter new bio"
               titleFontSize="base"

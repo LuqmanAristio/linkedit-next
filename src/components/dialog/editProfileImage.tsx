@@ -69,7 +69,7 @@ export const EditProfileImageDialog: React.FC<EditProfileImageDialogProps> = ({
             width={150}
             height={150}
             className="w-full h-full object-cover"
-            loading="lazy"
+            priority={true}
           />
         </div>
       </DialogTrigger>

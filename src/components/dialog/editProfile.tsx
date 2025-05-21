@@ -15,7 +15,7 @@ import { HexColorPicker } from "react-colorful";
 interface EditFieldDialogProps {
   label: string;
   value: string;
-  onSave: (newValue: string) => void;
+  onSave: (newValue: string, newColor?: string) => void;
   placeholder?: string;
   contentFontSize?: string;
   titleFontSize?: string;
@@ -42,7 +42,7 @@ export default function EditFieldDialog({
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const handleSave = () => {
-    onSave(editedValue);
+    onSave(editedValue, editedColor);
     closeRef.current?.click();
   };
 

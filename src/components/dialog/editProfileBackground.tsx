@@ -7,26 +7,33 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../ui/dialog";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { X } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import Image from "next/image";
 import { Input } from "../ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { toast } from "sonner";
+import { handleEditProfileBackground } from "@/api/admin/editProfileBackground";
 
 interface EditProfileBackgroundDialogProps {
   color?: string;
   image?: string;
+  id: number;
+  setShouldRefetch?: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 export default function EditProfileBackgroundDialog({
   color,
   image,
+  id,
+  setShouldRefetch,
 }: EditProfileBackgroundDialogProps) {
   const [editedColor, setEditedColor] = useState(color);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewAvatar, setPreviewAvatar] = useState<string | null>(null);
   const [showColorPicker, setShowColorPicker] = useState(false);
+  const [activeTab, setActiveTab] = useState("color");
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const toggleColorPicker = () => {
@@ -34,12 +41,54 @@ export default function EditProfileBackgroundDialog({
   };
 
   const handleDelete = (type: string) => {
-    if (type == "image"){
-        setEditedColor(color)
+    if (type == "image") {
+      setEditedColor(color || "#000");
     } else {
-        setPreviewAvatar(null)
+      setPreviewAvatar(null);
     }
-  }
+  };
+
+  const handleChangeBackground = async () => {
+    const formData = new FormData();
+
+    if (activeTab === "color") {
+      if (!editedColor || editedColor === color) {
+        toast.warning("Please pick a new color.");
+        return;
+      }
+      formData.append("background_color", editedColor);
+      setSelectedFile(null); // ensure file is not used
+    } else if (activeTab === "image") {
+      if (!selectedFile) {
+        toast.warning("Please choose a new image.");
+        return;
+      }
+      formData.append("background_image", selectedFile);
+      setEditedColor(""); // ensure color is not used
+    }
+
+    const success = await handleEditProfileBackground(id, formData);
+
+    if (success) {
+      closeRef.current?.click();
+      if (setShouldRefetch) {
+        setShouldRefetch((prev) => !prev);
+      }
+      toast.success("Success updating profile background!", {
+        position: "top-right",
+      });
+    } else {
+      alert("Failed to update profile background.");
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (previewAvatar) {
+        URL.revokeObjectURL(previewAvatar);
+      }
+    };
+  }, [previewAvatar]);
 
   return (
     <Dialog>
@@ -57,10 +106,22 @@ export default function EditProfileBackgroundDialog({
           <DialogTitle>Change Background</DialogTitle>
         </DialogHeader>
 
-        <Tabs defaultValue="background" onValueChange={(value) => handleDelete(value)} className="w-full mt-2">
+        <Tabs
+          defaultValue="background"
+          onValueChange={(value) => {
+            setActiveTab(value);
+            handleDelete(value);
+          }}
+          className="w-full mt-2"
+          value={activeTab}
+        >
           <TabsList className="w-full h-10">
-            <TabsTrigger value="color" className="cursor-pointer">Color</TabsTrigger>
-            <TabsTrigger value="image" className="cursor-pointer">Background</TabsTrigger>
+            <TabsTrigger value="color" className="cursor-pointer">
+              Color
+            </TabsTrigger>
+            <TabsTrigger value="image" className="cursor-pointer">
+              Background
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="color">
             <div className="w-full flex flex-col gap-1 mt-3 justify-between items-center relative">
@@ -86,21 +147,25 @@ export default function EditProfileBackgroundDialog({
             </div>
           </TabsContent>
           <TabsContent value="image" className="text-center mt-4">
-            {!previewAvatar && !image && <span className="text-lg font-bold">Not set</span> }
+            {!previewAvatar && !image && (
+              <span className="text-lg font-bold">Not set</span>
+            )}
 
             <div className="w-full bg-red-500 h-fit rounded-md overflow-hidden mx-auto">
-              {(previewAvatar || image) && <Image
-                src={
-                  previewAvatar
-                    ? previewAvatar
-                    : process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + image
-                }
-                alt="Avatar"
-                width={400}
-                height={200}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />}
+              {(previewAvatar || image) && (
+                <Image
+                  src={
+                    previewAvatar
+                      ? previewAvatar
+                      : process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + image
+                  }
+                  alt="Avatar"
+                  width={400}
+                  height={200}
+                  className="w-full h-full object-cover"
+                  loading="lazy"
+                />
+              )}
             </div>
 
             <Input
@@ -126,7 +191,7 @@ export default function EditProfileBackgroundDialog({
           >
             Cancel
           </DialogPrimitive.Close>
-          <Button>Confirm</Button>
+          <Button onClick={handleChangeBackground}>Confirm</Button>
         </div>
       </DialogContent>
     </Dialog>

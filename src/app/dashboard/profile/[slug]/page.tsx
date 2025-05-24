@@ -128,7 +128,12 @@ export default function ProfilePage() {
     if (isStyleChanged) {
       updateStyleProfile();
     }
-  }, [profile?.title, profile?.bio, profile?.style]);
+  }, [
+    profile?.title,
+    profile?.bio,
+    profile?.style.titleColor,
+    profile?.style.bioColor,
+  ]);
 
   if (loading) {
     return (
@@ -162,10 +167,25 @@ export default function ProfilePage() {
       <Card
         className="relative text-center"
         style={{
-          backgroundColor: profile.style?.backgroundColor || "#ffffff",
+          backgroundColor: profile.style?.backgroundImage
+            ? undefined
+            : profile.style?.backgroundColor || "#ffffff",
+          backgroundImage: profile.style?.backgroundImage
+            ? `url(${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${profile.style.backgroundImage})`
+            : undefined,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
         }}
       >
-        {profile && <EditProfileBackgroundDialog color={profile.style.backgroundColor} image={profile.style.backgroundImage} />}
+        {profile && (
+          <EditProfileBackgroundDialog
+            setShouldRefetch={setShouldRefetch}
+            id={profile.id}
+            color={profile.style.backgroundColor}
+            image={profile.style.backgroundImage}
+          />
+        )}
         {profile && <ProfileDisplay profile={profile} />}
         <Button
           className="absolute top-6 left-6 cursor-pointer"

@@ -105,7 +105,8 @@ export default function ProfilePage() {
         profile.style.titleColor,
         profile.style.bioColor,
         profile.style.font,
-        profile.style.backgroundImage
+        profile.style.backgroundImage,
+        profile.style.slugColor || ""
       );
 
       if (!success) {
@@ -133,6 +134,7 @@ export default function ProfilePage() {
     profile?.bio,
     profile?.style.titleColor,
     profile?.style.bioColor,
+    profile?.style.slugColor,
   ]);
 
   if (loading) {
@@ -199,16 +201,24 @@ export default function ProfilePage() {
             avatar={profile.avatar}
             setShouldRefetch={setShouldRefetch}
           />
-          <Button asChild variant="link" className="w-fit mx-auto">
-            <Link
-              href={`/${profile.slug}`}
-              className="text-lg font-bold text-muted-foreground"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              @{profile.slug}
-            </Link>
-          </Button>
+          <EditFieldDialog
+            label="Slug"
+            value={profile.slug || ""}
+            onSave={(newValue: string, newColor?: string) => {
+              console.log("Saving new slug:", newValue, "with color:", newColor);
+              setProfile({
+                ...profile,
+                slug: newValue,
+                style: {
+                  ...profile.style,
+                  slugColor: newColor || profile.style.slugColor,
+                },
+              });
+            }}
+            titleFontSize="lg"
+            contentFontSize="base"
+            color={profile.style.slugColor}
+          />
           <CardTitle className="text-2xl mx-auto mt-4 w-2/4 relative flex items-center justify-center">
             <EditFieldDialog
               label="Title"

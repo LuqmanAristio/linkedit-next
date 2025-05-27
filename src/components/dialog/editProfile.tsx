@@ -50,15 +50,27 @@ export default function EditFieldDialog({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <div className="flex flex-col items-center justify-center w-fit cursor-pointer">
-          <span className={`text-${titleFontSize} font-bold`}>{label}</span>
-          <span
-            style={{ color }}
-            className={`font-normal mt-1 text-${contentFontSize} border hover:bg-gray-100 rounded-lg px-4 py-1 border-gray-200`}
-          >
-            {value || "-"}
-          </span>
-        </div>
+        {label &&
+          (label === "Slug" ? (
+            <span
+              style={{
+                color: color || "white",
+              }}
+              className="text-lg cursor-pointer font-bold text-muted-foreground"
+            >
+              @{value}
+            </span>
+          ) : (
+            <div className="flex flex-col items-center justify-center w-fit cursor-pointer">
+              <span className={`text-${titleFontSize} font-bold`}>{label}</span>
+              <span
+                style={{ color }}
+                className={`font-normal mt-1 text-${contentFontSize} border hover:bg-gray-100 rounded-lg px-4 py-1 border-gray-200`}
+              >
+                {value || "-"}
+              </span>
+            </div>
+          ))}
       </DialogTrigger>
 
       <DialogContent>
@@ -71,14 +83,16 @@ export default function EditFieldDialog({
           make it permanently updated
         </p>
 
-        <div className="pt-0">
-          <Input
-            type="text"
-            value={editedValue}
-            onChange={(e) => setEditedValue(e.target.value)}
-            placeholder={placeholder}
-          />
-        </div>
+        {label && label != "Slug" && (
+          <div className="pt-0">
+            <Input
+              type="text"
+              value={editedValue}
+              onChange={(e) => setEditedValue(e.target.value)}
+              placeholder={placeholder}
+            />
+          </div>
+        )}
 
         <Input
           type="text"
@@ -92,7 +106,10 @@ export default function EditFieldDialog({
         <div className="w-full flex gap-1 mt-0 justify-between items-center relative">
           <div
             className="w-1/2 h-9 font-bold rounded-lg flex items-center justify-center"
-            style={{ color: editedColor || "black" }}
+            style={{
+              color: editedColor || "white",
+              textShadow: "0px 0px 1px rgba(0, 0, 0, 0.5)",
+            }}
           >
             Sample Text
           </div>

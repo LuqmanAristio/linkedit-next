@@ -43,6 +43,10 @@ export default function PublicProfile() {
     }
   }, [profile?.id]);
 
+  useEffect(() => {
+    console.log(profile);
+  }, [profile]);
+
   if (loading) {
     return (
       <div className="w-full h-full">
@@ -68,8 +72,21 @@ export default function PublicProfile() {
   }
 
   return (
-    <div className="w-full h-full">
-      <Card className="shadow-none border-none text-center rounded-none h-full flex flex-col justify-start relative">
+    <div className="w-full h-[100vh]">
+      <Card
+        style={{
+          backgroundColor: profile.style?.backgroundImage
+            ? undefined
+            : profile.style?.backgroundColor || "#ffffff",
+          backgroundImage: profile.style?.backgroundImage
+            ? `url(${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${profile.style.backgroundImage})`
+            : undefined,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+        }}
+        className="shadow-none border-none text-center rounded-none h-full flex flex-col justify-start relative"
+      >
         <CardHeader className="mt-10">
           <div className="w-[150px] h-[150px] rounded-full overflow-hidden mx-auto object-cover">
             <Image
@@ -86,8 +103,13 @@ export default function PublicProfile() {
           <CardTitle className="text-base font-normal">
             @{profile.slug}
           </CardTitle>
-          <CardTitle className="text-2xl mt-4">{profile.title}</CardTitle>
-          <p>{profile.bio}</p>
+          <CardTitle
+            style={{ color: profile.style?.titleColor || "#000000" }}
+            className="text-2xl mt-4"
+          >
+            {profile.title}
+          </CardTitle>
+          <p style={{ color: profile.style?.bioColor || "#000000" }}>{profile.bio}</p>
         </CardHeader>
         <CardContent className="mb-20">
           <div className="space-y-2 flex lg:w-2/5 w-full mx-auto items-center justify-center flex-col">

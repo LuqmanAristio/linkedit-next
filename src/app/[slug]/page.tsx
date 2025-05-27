@@ -9,6 +9,7 @@ import { LinkCard } from "@/components/card/cardLink";
 import { toast } from "sonner";
 import ShakeButton from "@/components/card/shakeButton";
 import { SkeletonPublicProfile } from "@/components/loading/skeletonLoading";
+import { HandleCreateProfileView } from "@/api/admin/addView";
 
 export default function PublicProfile() {
   const { slug } = useParams();
@@ -35,6 +36,12 @@ export default function PublicProfile() {
       fetchData();
     }
   }, [slug]);
+
+  useEffect(() => {
+    if (profile?.id) {
+      HandleCreateProfileView(profile.id);
+    }
+  }, [profile?.id]);
 
   if (loading) {
     return (

@@ -6,7 +6,8 @@ export const handleEditProfileStyle = async (
   titleColor: string,
   bioColor: string,
   font: string,
-  backgroundImage: string
+  backgroundImage: string,
+  slugColor: string
 ): Promise<boolean> => {
   const token = getCookie("authToken");
   if (!token) return false;
@@ -21,11 +22,12 @@ export const handleEditProfileStyle = async (
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          backgroundColor,
-          titleColor,
-          bioColor,
+          background_color: backgroundColor,
+          title_color: titleColor,
+          bio_color: bioColor,
           font,
-          backgroundImage,
+          background_image: backgroundImage,
+          slug_color: slugColor,
         }),
       }
     );

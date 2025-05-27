@@ -26,6 +26,10 @@ export interface ProfileStyle {
   bioColor: string;
   titleColor: string;
   font: string;
+  slugColor?: string;
+  bioBackgroundColor?: string;
+  titleBackgroundColor?: string;
+  slugBackgroundColor?: string;
 }
 
 export async function fetchProfileBySlug(slug: string): Promise<Profile> {
@@ -71,11 +75,15 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
         })
       ),
       style: {
-        backgroundColor: data.profileStyle?.BackgroundColor || "",
-        backgroundImage: data.profileStyle?.BackgroundImage || "",
-        bioColor: data.profileStyle?.BioColor || "",
-        titleColor: data.profileStyle?.TitleColor || "",
-        font: data.profileStyle?.Font || "",
+        backgroundColor: data.profileStyle?.background_color || "",
+        backgroundImage: data.profileStyle?.background_image || "",
+        bioColor: data.profileStyle?.bio_color || "",
+        titleColor: data.profileStyle?.title_color || "",
+        slugColor: data.profileStyle?.slug_color || "",
+        bioBackgroundColor: data.profileStyle?.bio_backgroundColor || "",
+        titleBackgroundColor: data.profileStyle?.title_backgroundColor || "",
+        slugBackgroundColor: data.profileStyle?.slug_backgroundColor || "",
+        font: data.profileStyle?.font || "",
       },
     };
 

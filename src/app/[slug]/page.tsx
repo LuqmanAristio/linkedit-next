@@ -43,10 +43,6 @@ export default function PublicProfile() {
     }
   }, [profile?.id]);
 
-  useEffect(() => {
-    console.log(profile);
-  }, [profile]);
-
   if (loading) {
     return (
       <div className="w-full h-full">
@@ -100,16 +96,34 @@ export default function PublicProfile() {
               priority={true}
             />
           </div>
-          <CardTitle className="text-base font-normal">
+          <CardTitle
+            style={{
+              color: profile.style.slugColor,
+              backgroundColor: profile.style.slugBackgroundColor,
+            }}
+            className="text-base font-normal"
+          >
             @{profile.slug}
           </CardTitle>
           <CardTitle
-            style={{ color: profile.style?.titleColor || "#000000" }}
-            className="text-2xl mt-4"
+            style={{
+              color: profile.style.titleColor,
+              backgroundColor: profile.style.titleBackgroundColor,
+            }}
+            className="text-xl mt-4 w-fit mx-auto px-4 py-1 rounded-md"
           >
             {profile.title}
           </CardTitle>
-          <p style={{ color: profile.style?.bioColor || "#000000" }}>{profile.bio}</p>
+          <p
+            style={{
+              color: profile.style.bioColor,
+              backgroundColor: profile.style.bioBackgroundColor,
+            }}
+
+            className="w-fit text-sm lg:text-base mx-auto px-4 py-1 rounded-md mt-2"
+          >
+            {profile.bio}
+          </p>
         </CardHeader>
         <CardContent className="mb-20">
           <div className="space-y-2 flex lg:w-2/5 w-full mx-auto items-center justify-center flex-col">

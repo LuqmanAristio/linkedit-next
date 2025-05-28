@@ -21,10 +21,21 @@ export default function ProfileDisplay({ profile }: { profile: Profile }) {
         <DialogHeader>
           <DialogTitle>Display</DialogTitle>
         </DialogHeader>
-        <div className="mx-auto mt-4 w-[390px] h-[844px] rounded-[2rem] border-4 border-black bg-white shadow-xl overflow-hidden relative">
-          <div
-            className="flex flex-col w-full items-center justify-start h-full px-6 text-center"
-          >
+        <div
+          style={{
+            backgroundColor: profile.style?.backgroundImage
+              ? undefined
+              : profile.style?.backgroundColor || "#ffffff",
+            backgroundImage: profile.style?.backgroundImage
+              ? `url(${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${profile.style.backgroundImage})`
+              : undefined,
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+            backgroundRepeat: "no-repeat",
+          }}
+          className="mx-auto mt-4 w-[390px] h-[844px] rounded-[2rem] border-4 border-black bg-white shadow-xl overflow-hidden relative"
+        >
+          <div className="flex flex-col w-full items-center justify-start h-full px-6 text-center">
             <div className="w-[150px] h-[150px] cursor-pointer rounded-full mt-14 overflow-hidden mx-auto">
               <Image
                 src={
@@ -38,15 +49,33 @@ export default function ProfileDisplay({ profile }: { profile: Profile }) {
               />
             </div>
 
-            <span className="text-sm font-normal mt-2">
+            <span
+              style={{
+                color: profile.style.slugColor,
+                backgroundColor: profile.style.slugBackgroundColor,
+              }}
+              className="text-base font-normal mt-2"
+            >
               @{profile?.slug || "No Slug"}
             </span>
 
-            <span className="text-xl mt-4 font-semibold">
+            <span
+              style={{
+                color: profile.style.titleColor,
+                backgroundColor: profile.style.titleBackgroundColor,
+              }}
+              className="text-xl mt-4 px-2 rounded-md py-1 font-semibold"
+            >
               {profile?.title || "No Title"}
             </span>
 
-            <span className="text-md text-secondary-foreground mt-1 opacity-70">
+            <span
+              style={{
+                color: profile.style.bioColor,
+                backgroundColor: profile.style.bioBackgroundColor,
+              }}
+              className="text-sm mt-3 px-2 py-1 rounded-md"
+            >
               {profile?.bio || "No bio provided."}
             </span>
 

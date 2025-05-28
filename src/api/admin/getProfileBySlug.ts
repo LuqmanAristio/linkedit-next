@@ -80,9 +80,9 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
         bioColor: data.profileStyle?.bio_color || "",
         titleColor: data.profileStyle?.title_color || "",
         slugColor: data.profileStyle?.slug_color || "",
-        bioBackgroundColor: data.profileStyle?.bio_backgroundColor || "",
-        titleBackgroundColor: data.profileStyle?.title_backgroundColor || "",
-        slugBackgroundColor: data.profileStyle?.slug_backgroundColor || "",
+        bioBackgroundColor: data.profileStyle?.bio_background_color || "",
+        titleBackgroundColor: data.profileStyle?.title_background_color || "",
+        slugBackgroundColor: data.profileStyle?.slug_background_color || "",
         font: data.profileStyle?.font || "",
       },
     };

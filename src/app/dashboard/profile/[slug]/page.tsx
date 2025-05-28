@@ -106,7 +106,10 @@ export default function ProfilePage() {
         profile.style.bioColor,
         profile.style.font,
         profile.style.backgroundImage,
-        profile.style.slugColor || ""
+        profile.style.slugColor,
+        profile.style.slugBackgroundColor,
+        profile.style.titleBackgroundColor,
+        profile.style.bioBackgroundColor,
       );
 
       if (!success) {
@@ -135,6 +138,9 @@ export default function ProfilePage() {
     profile?.style.titleColor,
     profile?.style.bioColor,
     profile?.style.slugColor,
+    profile?.style.titleBackgroundColor,
+    profile?.style.slugBackgroundColor,
+    profile?.style.bioBackgroundColor,
   ]);
 
   if (loading) {
@@ -201,35 +207,41 @@ export default function ProfilePage() {
             avatar={profile.avatar}
             setShouldRefetch={setShouldRefetch}
           />
-          <EditFieldDialog
-            label="Slug"
-            value={profile.slug || ""}
-            onSave={(newValue: string, newColor?: string) => {
-              console.log("Saving new slug:", newValue, "with color:", newColor);
-              setProfile({
-                ...profile,
-                slug: newValue,
-                style: {
-                  ...profile.style,
-                  slugColor: newColor || profile.style.slugColor,
-                },
-              });
-            }}
-            titleFontSize="lg"
-            contentFontSize="base"
-            color={profile.style.slugColor}
-          />
-          <CardTitle className="text-2xl mx-auto mt-4 w-2/4 relative flex items-center justify-center">
+          <CardTitle className="text-2xl mx-auto mt-2 w-2/4 relative flex items-center justify-center">
+            <EditFieldDialog
+              label="Slug"
+              value={profile.slug || ""}
+              onSave={(newValue: string, newColor?: string, newColorBg?: string) => {
+                setProfile({
+                  ...profile,
+                  slug: newValue,
+                  style: {
+                    ...profile.style,
+                    slugColor: newColor || profile.style.slugColor,
+                    slugBackgroundColor: newColorBg || profile.style.slugBackgroundColor
+                  },
+                });
+              }}
+              titleFontSize="lg"
+              contentFontSize="base"
+              color={profile.style.slugColor}
+              bgcolor={profile.style.slugBackgroundColor}
+            />
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="w-full flex flex-col gap-2 items-center justify-center">
             <EditFieldDialog
               label="Title"
               value={profile.title || ""}
-              onSave={(newValue: string, newColor?: string) => {
+              onSave={(newValue: string, newColor?: string, newColorBg?: string) => {
                 setProfile({
                   ...profile,
                   title: newValue,
                   style: {
                     ...profile.style,
                     titleColor: newColor || profile.style.titleColor,
+                    titleBackgroundColor: newColorBg || profile.style.titleBackgroundColor
                   },
                 });
               }}
@@ -237,21 +249,19 @@ export default function ProfilePage() {
               titleFontSize="lg"
               contentFontSize="base"
               color={profile.style.titleColor}
+              bgcolor={profile.style.titleBackgroundColor}
             />
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="w-full flex items-center justify-center">
             <EditFieldDialog
               label="Bio"
               value={profile.bio || ""}
-              onSave={(newValue: string, newColor?: string) => {
+              onSave={(newValue: string, newColor?: string, newColorBg?: string) => {
                 setProfile({
                   ...profile,
                   bio: newValue,
                   style: {
                     ...profile.style,
                     bioColor: newColor || profile.style.bioColor,
+                    bioBackgroundColor: newColorBg || profile.style.bioBackgroundColor
                   },
                 });
               }}
@@ -259,6 +269,7 @@ export default function ProfilePage() {
               titleFontSize="base"
               contentFontSize="sm"
               color={profile.style.bioColor}
+              bgcolor={profile.style.bioBackgroundColor}
             />
           </div>
 

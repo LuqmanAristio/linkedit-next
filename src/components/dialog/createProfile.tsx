@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { HandleCreateProfile } from "@/api/admin/createProfile";
+import { slugAvailability } from "@/api/admin/slugAvailability";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -8,11 +10,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { slugAvailability } from "@/api/admin/slugAvailability";
-import { HandleCreateProfile } from "@/api/admin/createProfile";
 import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 const CreateProfile = () => {

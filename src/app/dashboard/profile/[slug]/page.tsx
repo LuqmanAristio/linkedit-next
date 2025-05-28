@@ -1,22 +1,22 @@
 "use client";
 
-import * as React from "react";
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
-import Link from "next/link";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { handleEditProfile } from "@/api/admin/editProfile";
+import { handleEditProfileStyle } from "@/api/admin/editProfileStyle";
 import { fetchProfileBySlug, Profile } from "@/api/admin/getProfileBySlug";
+import { LinkCard } from "@/components/card/cardLink";
 import CreateLinkDialog from "@/components/dialog/createLink";
 import EditFieldDialog from "@/components/dialog/editProfile";
-import { LinkCard } from "@/components/card/cardLink";
-import { handleEditProfile } from "@/api/admin/editProfile";
-import EditProfileImageDialog from "@/components/dialog/editProfileImage";
-import { SkeletonProfileSlug } from "@/components/loading/skeletonLoading";
-import { toast } from "sonner";
-import ProfileDisplay from "@/components/dialog/profileDisplay";
-import { handleEditProfileStyle } from "@/api/admin/editProfileStyle";
 import EditProfileBackgroundDialog from "@/components/dialog/editProfileBackground";
+import EditProfileImageDialog from "@/components/dialog/editProfileImage";
+import ProfileDisplay from "@/components/dialog/profileDisplay";
+import { SkeletonProfileSlug } from "@/components/loading/skeletonLoading";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import * as React from "react";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 export default function ProfilePage() {
   const { slug } = useParams();
@@ -212,13 +212,14 @@ export default function ProfilePage() {
               label="Slug"
               value={profile.slug || ""}
               onSave={(newValue: string, newColor?: string, newColorBg?: string) => {
+                console.log(newColor, newColorBg);
                 setProfile({
                   ...profile,
                   slug: newValue,
                   style: {
                     ...profile.style,
-                    slugColor: newColor || profile.style.slugColor,
-                    slugBackgroundColor: newColorBg || profile.style.slugBackgroundColor
+                    slugColor: newColor,
+                    slugBackgroundColor: newColorBg
                   },
                 });
               }}
@@ -240,8 +241,8 @@ export default function ProfilePage() {
                   title: newValue,
                   style: {
                     ...profile.style,
-                    titleColor: newColor || profile.style.titleColor,
-                    titleBackgroundColor: newColorBg || profile.style.titleBackgroundColor
+                    titleColor: newColor || "",
+                    titleBackgroundColor: newColorBg
                   },
                 });
               }}
@@ -260,8 +261,8 @@ export default function ProfilePage() {
                   bio: newValue,
                   style: {
                     ...profile.style,
-                    bioColor: newColor || profile.style.bioColor,
-                    bioBackgroundColor: newColorBg || profile.style.bioBackgroundColor
+                    bioColor: newColor || "",
+                    bioBackgroundColor: newColorBg
                   },
                 });
               }}

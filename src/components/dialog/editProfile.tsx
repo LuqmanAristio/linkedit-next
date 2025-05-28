@@ -1,5 +1,10 @@
 "use client";
 
+import { X } from "lucide-react";
+import { useRef, useState } from "react";
+import { HexColorPicker } from "react-colorful";
+
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -7,12 +12,9 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { useRef, useState } from "react";
-import { HexColorPicker } from "react-colorful";
-import { X } from "lucide-react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+
 interface EditFieldDialogProps {
   label: string;
   value: string;
@@ -38,6 +40,8 @@ export default function EditFieldDialog({
   const [editedColorBg, setEditedColorBg] = useState(bgcolor);
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [showColorPickerBg, setShowColorPickerBg] = useState(false);
+  const [disableColor, setDisableColor] = useState(!color);
+  const [disableBgColor, setDisableBgColor] = useState(!bgcolor);
 
   const toggleColorPicker = (type: string) => {
     if (type == "color") {
@@ -62,7 +66,7 @@ export default function EditFieldDialog({
           (label === "Slug" ? (
             <span
               style={{
-                color: color || "white",
+                color: color || "black",
                 ...(bgcolor && { backgroundColor: bgcolor }),
               }}
               className="text-lg cursor-pointer w-fit mx-auto px-2 rounded-sm mt-1 font-bold text-muted-foreground"
@@ -73,7 +77,7 @@ export default function EditFieldDialog({
             <div className="flex flex-col items-center justify-center w-fit cursor-pointer">
               <span
                 style={{
-                  color: color || "white",
+                  color: color || "black",
                   ...(bgcolor && { backgroundColor: bgcolor }),
                 }}
                 className={`font-normal mt-1 text-${contentFontSize} border  rounded-lg px-4 py-1 border-gray-200`}
@@ -118,7 +122,7 @@ export default function EditFieldDialog({
           <div
             className="w-1/2 h-9 font-bold rounded-lg flex items-center justify-center"
             style={{
-              color: editedColor || "white",
+              color: disableColor ? undefined : editedColor || "white",
               textShadow: "0px 0px 1px rgba(0, 0, 0, 0.5)",
             }}
           >
@@ -126,18 +130,30 @@ export default function EditFieldDialog({
           </div>
           <Button
             className="w-1/2 cursor-pointer"
-            onClick={() => {
-              toggleColorPicker("color");
-            }}
+            onClick={() => toggleColorPicker("color")}
+            disabled={disableColor}
           >
             {showColorPicker ? <X /> : "Open Color Picker"}
           </Button>
 
-          {showColorPicker && (
+          {showColorPicker && !disableColor && (
             <div className="absolute z-50 top-10 right-3.5">
               <HexColorPicker color={editedColor} onChange={setEditedColor} />
             </div>
           )}
+        </div>
+        <div className="flex items-center gap-2 mb-2">
+          <input
+            type="checkbox"
+            checked={disableColor}
+            onChange={() => {
+              const newState = !disableColor;
+              setDisableColor(newState);
+              if (newState) setEditedColor("");
+              else setEditedColor("#000000");
+            }}
+          />
+          <label className="text-sm">No Text Color</label>
         </div>
 
         <span className="mt-2 text-sm font-bold">Background Color</span>
@@ -145,8 +161,10 @@ export default function EditFieldDialog({
           <div
             className="w-1/2 h-9 font-bold rounded-lg flex items-center justify-center"
             style={{
-              color: editedColor || "white",
-              backgroundColor: editedColorBg || "white",
+              color: disableColor ? undefined : editedColor || "white",
+              backgroundColor: disableBgColor
+                ? undefined
+                : editedColorBg || "white",
               textShadow: "0px 0px 1px rgba(0, 0, 0, 0.5)",
             }}
           >
@@ -154,14 +172,13 @@ export default function EditFieldDialog({
           </div>
           <Button
             className="w-1/2 cursor-pointer"
-            onClick={() => {
-              toggleColorPicker("bg");
-            }}
+            onClick={() => toggleColorPicker("bg")}
+            disabled={disableBgColor}
           >
             {showColorPickerBg ? <X /> : "Open Color Picker"}
           </Button>
 
-          {showColorPickerBg && (
+          {showColorPickerBg && !disableBgColor && (
             <div className="absolute z-50 top-10 right-3.5">
               <HexColorPicker
                 color={editedColorBg}
@@ -169,6 +186,19 @@ export default function EditFieldDialog({
               />
             </div>
           )}
+        </div>
+        <div className="flex items-center gap-2 mb-2">
+          <input
+            type="checkbox"
+            checked={disableBgColor}
+            onChange={() => {
+              const newState = !disableBgColor;
+              setDisableBgColor(newState);
+              if (newState) setEditedColorBg("");
+              else setEditedColorBg("#ffffff");
+            }}
+          />
+          <label className="text-sm">No Background Color</label>
         </div>
 
         <div className="flex justify-end gap-2 pt-4">

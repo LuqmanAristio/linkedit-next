@@ -136,7 +136,7 @@ export default function PublicProfile() {
                 return a.Title.localeCompare(b.Title);
               })
               .map((link) => (
-                <LinkCard key={link.id} link={link} showActions={false} />
+                <LinkCard key={link.id} link={link} profileId={profile.id} showActions={false} isPublic={true} />
               ))}
           </div>
         </CardContent>

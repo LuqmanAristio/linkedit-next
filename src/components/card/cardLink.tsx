@@ -1,8 +1,10 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import { HandleCreateLinkClick } from "@/api/admin/addLinkClick";
+import { HandleDeleteLink } from "@/api/admin/deleteLink";
+import { handleEditLink } from "@/api/admin/editLink";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -10,14 +12,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Pencil, Trash2 } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
 import { useRef, useState } from "react";
-import { HandleDeleteLink } from "@/api/admin/deleteLink";
-import { handleEditLink } from "@/api/admin/editLink";
 import { toast } from "sonner";
 
 interface LinkData {
@@ -33,12 +34,16 @@ interface LinkCardProps {
   link: LinkData;
   setShouldRefetch?: React.Dispatch<React.SetStateAction<boolean>>;
   showActions?: boolean;
+  isPublic?: boolean;
+  profileId?: number;
 }
 
 export const LinkCard: React.FC<LinkCardProps> = ({
   link,
   setShouldRefetch,
   showActions = true,
+  isPublic = false,
+  profileId,
 }) => {
   const closeRef = useRef<HTMLButtonElement>(null);
   // const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -93,6 +98,12 @@ export const LinkCard: React.FC<LinkCardProps> = ({
     }
   };
 
+  const handleLinkClick = async() =>{
+    if (link?.id && profileId && isPublic) {
+      HandleCreateLinkClick(profileId, link.id);
+    }
+  }
+
   return (
     <div
       key={link.id}
@@ -102,6 +113,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
         asChild
         className="w-full h-16 shadow-md text-base rounded-3xl"
         variant="outline"
+        onClick={handleLinkClick}
       >
         <Link href={link.URL} target="_blank" rel="noopener noreferrer">
           {link.icon && (

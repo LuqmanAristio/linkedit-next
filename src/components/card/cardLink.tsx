@@ -3,6 +3,8 @@
 import { HandleCreateLinkClick } from "@/api/admin/addLinkClick";
 import { HandleDeleteLink } from "@/api/admin/deleteLink";
 import { handleEditLink } from "@/api/admin/editLink";
+import { handleEditLinkStyle } from "@/api/admin/editLinkStyle";
+import { Link as linkType } from "@/api/admin/getProfileBySlug";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -21,7 +23,6 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { HexColorPicker } from "react-colorful";
 import { toast } from "sonner";
-import { Link as linkType } from "@/api/admin/getProfileBySlug";
 
 interface LinkCardProps {
   link: linkType;
@@ -49,8 +50,6 @@ export const LinkCard: React.FC<LinkCardProps> = ({
   const [showColorPickerBg, setShowColorPickerBg] = useState(false);
   // const [disableColor, setDisableColor] = useState(!textColor);
   // const [disableBgColor, setDisableBgColor] = useState(!backgroundColor);
-
-  console.log(link.linkStyle);
 
   const handleDelete = async (id: number) => {
     const result = await HandleDeleteLink(id, () => {});
@@ -107,13 +106,27 @@ export const LinkCard: React.FC<LinkCardProps> = ({
     }
   };
 
-  const handleStyle = async (
-    e: React.FormEvent<HTMLFormElement>,
-    id: number
-  ) => {
-    // onSave(editedValue, editedColor, editedColorBg);
-    console.log(id, e);
-    closeRef.current?.click();
+  const handleStyle = async () => {
+    const result = await handleEditLinkStyle(
+      link.id,
+      editedColorBg,
+      editedColor,
+      link.linkStyle.font
+    );
+
+    if (result) {
+      closeRef.current?.click();
+      if (setShouldRefetch) {
+        setShouldRefetch((prev) => !prev);
+      }
+      toast.success("Successfully updated link style!", {
+        position: "top-right",
+      });
+    } else {
+      toast.error("Failed to update link style", {
+        position: "top-right",
+      });
+    }
   };
 
   const toggleColorPicker = (type: string) => {
@@ -132,10 +145,16 @@ export const LinkCard: React.FC<LinkCardProps> = ({
     >
       <Button
         asChild
-        style={{ 
-          backgroundColor: link.linkStyle.background_color != "" ? link.linkStyle.background_color : "white",
-          color: link.linkStyle.text_color != "" ? link.linkStyle.text_color : "black",
-         }}
+        style={{
+          backgroundColor:
+            link.linkStyle.background_color != ""
+              ? link.linkStyle.background_color
+              : "white",
+          color:
+            link.linkStyle.text_color != ""
+              ? link.linkStyle.text_color
+              : "black",
+        }}
         className="w-full h-16 shadow-md text-base rounded-3xl"
         variant="outline"
         onClick={handleLinkClick}
@@ -170,95 +189,93 @@ export const LinkCard: React.FC<LinkCardProps> = ({
               </Button>
             </DialogTrigger>
             <DialogContent>
-              <form
-                onSubmit={(e) => handleStyle(e, link.id)}
-                className="space-y-4 mt-4"
-              >
-                <DialogHeader>
-                  <DialogTitle>Edit Link Style</DialogTitle>
-                </DialogHeader>
+              <DialogHeader>
+                <DialogTitle>Edit Link Style</DialogTitle>
+              </DialogHeader>
 
-                <p className="text-sm mt-2 ">
-                  You need to <span className="font-bold">save</span> your
-                  changes to make it permanently updated
-                </p>
+              <p className="text-sm mt-2 ">
+                You need to <span className="font-bold">save</span> your changes
+                to make it permanently updated
+              </p>
 
-                <Input
-                  type="text"
-                  value={editedColor}
-                  onChange={(e) => setEditedColor(e.target.value)}
-                  hidden
-                />
+              <Input
+                type="text"
+                value={editedColor}
+                onChange={(e) => setEditedColor(e.target.value)}
+                hidden
+              />
 
-                <span className="mt-2 text-sm font-bold">Text Color</span>
-                <div className="w-full flex gap-1 mt-0 justify-between items-center relative">
-                  <div
-                    className="w-1/2 h-9 font-bold rounded-lg flex items-center justify-center"
-                    style={{
-                      color: editedColor || "white",
-                      textShadow: "0px 0px 1px rgba(0, 0, 0, 0.5)",
-                    }}
-                  >
-                    Sample Text
+              <span className="mt-2 text-sm font-bold">Text Color</span>
+              <div className="w-full flex gap-1 mt-0 justify-between items-center relative">
+                <div
+                  className="w-1/2 h-9 font-bold rounded-lg flex items-center justify-center"
+                  style={{
+                    color: editedColor || "white",
+                    textShadow: "0px 0px 1px rgba(0, 0, 0, 0.5)",
+                  }}
+                >
+                  Sample Text
+                </div>
+                <Button
+                  className="w-1/2 cursor-pointer"
+                  onClick={() => toggleColorPicker("color")}
+                >
+                  {showColorPicker ? <X /> : "Open Color Picker"}
+                </Button>
+
+                {showColorPicker && (
+                  <div className="absolute z-50 top-10 right-3.5">
+                    <HexColorPicker
+                      color={editedColor}
+                      onChange={setEditedColor}
+                    />
                   </div>
-                  <Button
-                    className="w-1/2 cursor-pointer"
-                    onClick={() => toggleColorPicker("color")}
-                  >
-                    {showColorPicker ? <X /> : "Open Color Picker"}
-                  </Button>
+                )}
+              </div>
 
-                  {showColorPicker && (
-                    <div className="absolute z-50 top-10 right-3.5">
-                      <HexColorPicker
-                        color={editedColor}
-                        onChange={setEditedColor}
-                      />
-                    </div>
-                  )}
+              <span className="mt-2 text-sm font-bold">Background Color</span>
+              <div className="w-full flex gap-1 mt-0 justify-between items-center relative">
+                <div
+                  className="w-1/2 h-9 font-bold rounded-lg flex items-center justify-center"
+                  style={{
+                    color: editedColor || "white",
+                    backgroundColor: editedColorBg || "white",
+                    textShadow: "0px 0px 1px rgba(0, 0, 0, 0.5)",
+                  }}
+                >
+                  Sample Text
                 </div>
+                <Button
+                  className="w-1/2 cursor-pointer"
+                  onClick={() => toggleColorPicker("bg")}
+                >
+                  {showColorPickerBg ? <X /> : "Open Color Picker"}
+                </Button>
 
-                <span className="mt-2 text-sm font-bold">Background Color</span>
-                <div className="w-full flex gap-1 mt-0 justify-between items-center relative">
-                  <div
-                    className="w-1/2 h-9 font-bold rounded-lg flex items-center justify-center"
-                    style={{
-                      color: editedColor || "white",
-                      backgroundColor: editedColorBg || "white",
-                      textShadow: "0px 0px 1px rgba(0, 0, 0, 0.5)",
-                    }}
-                  >
-                    Sample Text
+                {showColorPickerBg && (
+                  <div className="absolute z-50 top-10 right-3.5">
+                    <HexColorPicker
+                      color={editedColorBg}
+                      onChange={setEditedColorBg}
+                    />
                   </div>
-                  <Button
-                    className="w-1/2 cursor-pointer"
-                    onClick={() => toggleColorPicker("bg")}
-                  >
-                    {showColorPickerBg ? <X /> : "Open Color Picker"}
-                  </Button>
+                )}
+              </div>
 
-                  {showColorPickerBg && (
-                    <div className="absolute z-50 top-10 right-3.5">
-                      <HexColorPicker
-                        color={editedColorBg}
-                        onChange={setEditedColorBg}
-                      />
-                    </div>
-                  )}
-                </div>
-
-                <div className="flex justify-end gap-2 pt-4">
-                  <DialogPrimitive.Close
-                    ref={closeRef}
-                    className="cursor-pointer border border-gray-300 rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-                  >
-                    Cancel
-                  </DialogPrimitive.Close>
-                  <Button variant="destructive" type="submit">
-                    Save
-                  </Button>
-                </div>
-              </form>
+              <div className="flex justify-end gap-2 pt-4">
+                <DialogPrimitive.Close
+                  ref={closeRef}
+                  className="cursor-pointer border border-gray-300 rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                >
+                  Cancel
+                </DialogPrimitive.Close>
+                <Button
+                  onClick={handleStyle}
+                  type="submit"
+                >
+                  Save
+                </Button>
+              </div>
             </DialogContent>
           </Dialog>
 

@@ -1,4 +1,4 @@
-interface Link {
+export interface Link {
   id: number;
   profile_id: number;
   Title: string;
@@ -6,6 +6,7 @@ interface Link {
   icon: string;
   Order: number;
   is_active: number;
+  linkStyle: LinkStyle;
 }
 
 export interface Profile {
@@ -32,6 +33,13 @@ export interface ProfileStyle {
   slugBackgroundColor?: string;
 }
 
+export interface LinkStyle {
+  LinkID: number;
+  background_color: string;
+  text_color: string;
+  font: string;
+}
+
 export async function fetchProfileBySlug(slug: string): Promise<Profile> {
   try {
     const response = await fetch(
@@ -46,6 +54,7 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
     }
 
     const data = await response.json();
+    const linkStyles: LinkStyle[] = data.linkStyles || [];
 
     const profile: Profile = {
       id: data.profile.ID,
@@ -55,16 +64,20 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
       title: data.profile.Title || "",
       avatar: data.profile.avatar_url || "",
       total_link: data.profile.links?.length ?? 0,
-      links: (data.profile.links || []).map(
-        (link: {
-          id: number;
-          profile_id: number;
-          Title: string;
-          URL: string;
-          icon: string;
-          Order: number;
-          is_active: number;
-        }) => ({
+      links: (data.profile.links || []).map((link: {
+        id: number;
+        profile_id: number;
+        Title?: string;
+        URL?: string;
+        icon?: string;
+        Order: number;
+        is_active: number;
+      }) => {
+        const matchedStyle = linkStyles.find(
+          (style) => style.LinkID === link.id
+        );
+
+        return {
           id: link.id,
           profile_id: link.profile_id,
           Title: link.Title || "",
@@ -72,8 +85,13 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
           icon: link.icon || "",
           Order: link.Order,
           is_active: link.is_active,
-        })
-      ),
+          linkStyle: matchedStyle || {
+            backgroundColor: "",
+            textColor: "",
+            font: "",
+          },
+        };
+      }),
       style: {
         backgroundColor: data.profileStyle?.background_color || "",
         backgroundImage: data.profileStyle?.background_image || "",

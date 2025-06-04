@@ -34,6 +34,12 @@ export default function EditProfileBackgroundDialog({
   const [previewAvatar, setPreviewAvatar] = useState<string | null>(null);
   const [showColorPicker, setShowColorPicker] = useState(false);
   const [activeTab, setActiveTab] = useState("color");
+  const [gradientStart, setGradientStart] = useState("#000000");
+  const [gradientEnd, setGradientEnd] = useState("#ffffff");
+  const [gradientType, setGradientType] = useState<"linear" | "radial">(
+    "linear"
+  );
+  const [gradientDirection, setGradientDirection] = useState("to right");
   const closeRef = useRef<HTMLButtonElement>(null);
 
   const toggleColorPicker = () => {
@@ -43,8 +49,15 @@ export default function EditProfileBackgroundDialog({
   const handleDelete = (type: string) => {
     if (type == "image") {
       setEditedColor(color || "#000");
-    } else {
-      setPreviewAvatar(null);
+      setGradientStart("#000000");
+      setGradientEnd("#ffffff");
+    } else if (type === "color") {
+      setSelectedFile(null);
+      setGradientStart("#000000");
+      setGradientEnd("#ffffff");
+    } else if (type === "gradient") {
+      setEditedColor("");
+      setSelectedFile(null);
     }
   };
 
@@ -57,14 +70,24 @@ export default function EditProfileBackgroundDialog({
         return;
       }
       formData.append("background_color", editedColor);
-      setSelectedFile(null); // ensure file is not used
     } else if (activeTab === "image") {
       if (!selectedFile) {
         toast.warning("Please choose a new image.");
         return;
       }
       formData.append("background_image", selectedFile);
-      setEditedColor(""); // ensure color is not used
+    } else if (activeTab === "gradient") {
+      if (!gradientStart || !gradientEnd) {
+        toast.warning("Please pick both gradient colors.");
+        return;
+      }
+
+      const gradient =
+        gradientType === "linear"
+          ? `linear-gradient(${gradientDirection}, ${gradientStart}, ${gradientEnd})`
+          : `radial-gradient(circle, ${gradientStart}, ${gradientEnd})`;
+
+      formData.append("background_gradient", gradient);
     }
 
     const success = await handleEditProfileBackground(id, formData);
@@ -122,6 +145,9 @@ export default function EditProfileBackgroundDialog({
             <TabsTrigger value="image" className="cursor-pointer">
               Background
             </TabsTrigger>
+            <TabsTrigger value="gradient" className="cursor-pointer">
+              Gradient
+            </TabsTrigger>
           </TabsList>
           <TabsContent value="color">
             <div className="w-full flex flex-col gap-1 mt-3 justify-between items-center relative">
@@ -144,6 +170,72 @@ export default function EditProfileBackgroundDialog({
                   />
                 </div>
               )}
+            </div>
+          </TabsContent>
+          <TabsContent value="gradient">
+            <div className="w-full flex flex-col gap-3 mt-3 items-center relative">
+              <div
+                className="w-full h-20 font-bold rounded-lg flex items-center justify-center border"
+                style={{
+                  backgroundImage:
+                    gradientType === "linear"
+                      ? `linear-gradient(${gradientDirection}, ${gradientStart}, ${gradientEnd})`
+                      : `radial-gradient(circle, ${gradientStart}, ${gradientEnd})`,
+                }}
+              ></div>
+
+              <div className="w-full flex gap-2">
+                <div className="flex-1">
+                  <label className="block text-sm font-medium mb-1">Type</label>
+                  <select
+                    value={gradientType}
+                    onChange={(e) =>
+                      setGradientType(e.target.value as "linear" | "radial")
+                    }
+                    className="w-full border rounded-md px-2 py-1"
+                  >
+                    <option value="linear">Linear</option>
+                    <option value="radial">Radial</option>
+                  </select>
+                </div>
+
+                {gradientType === "linear" && (
+                  <div className="flex-1">
+                    <label className="block text-sm font-medium mb-1">
+                      Direction
+                    </label>
+                    <select
+                      value={gradientDirection}
+                      onChange={(e) => setGradientDirection(e.target.value)}
+                      className="w-full border rounded-md px-2 py-1"
+                    >
+                      <option value="to right">To Right</option>
+                      <option value="to left">To Left</option>
+                      <option value="to top">To Top</option>
+                      <option value="to bottom">To Bottom</option>
+                      <option value="to top right">To Top Right</option>
+                      <option value="to bottom left">To Bottom Left</option>
+                    </select>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-between w-full gap-2 mt-2">
+                <div className="flex-1 flex flex-col items-center">
+                  <span className="text-sm font-medium mb-1">Start Color</span>
+                  <HexColorPicker
+                    color={gradientStart}
+                    onChange={setGradientStart}
+                  />
+                </div>
+                <div className="flex-1 flex flex-col items-center">
+                  <span className="text-sm font-medium mb-1">End Color</span>
+                  <HexColorPicker
+                    color={gradientEnd}
+                    onChange={setGradientEnd}
+                  />
+                </div>
+              </div>
             </div>
           </TabsContent>
           <TabsContent value="image" className="text-center mt-4">

@@ -4,6 +4,7 @@ export interface Link {
     url: string;
     icon: string;
     is_active: boolean;
+    total_click: number;
   }
 
   export async function fetchLinks(user_id: number, token: string): Promise<Link[]> {

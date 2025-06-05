@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import { Profile } from "@/api/admin/getProfiles"
-import { ColumnDef } from "@tanstack/react-table"
-import { Link as LinkType } from "@/api/admin/getLinks"
-import Link from "next/link"
+import { Profile } from "@/api/admin/getProfiles";
+import { ColumnDef } from "@tanstack/react-table";
+import { Link as LinkType } from "@/api/admin/getLinks";
+import Link from "next/link";
 
 export const columnsProfile: ColumnDef<Profile>[] = [
   {
@@ -26,7 +26,19 @@ export const columnsProfile: ColumnDef<Profile>[] = [
     accessorKey: "total_link",
     header: "Link Total",
   },
-]
+  {
+    accessorKey: "profile_view_count",
+    header: "View",
+    cell: ({ getValue }) => {
+      const count = getValue<number>();
+      return (
+        <span className={`text-white rounded-md px-2 py-1 bg-green-700`}>
+          {count} times
+        </span>
+      );
+    },
+  },
+];
 
 export const columnsLink: ColumnDef<LinkType>[] = [
   {
@@ -41,7 +53,7 @@ export const columnsLink: ColumnDef<LinkType>[] = [
     accessorKey: "URL",
     header: "URL",
     cell: ({ row }) => {
-      const url = row.getValue("URL") as string
+      const url = row.getValue("URL") as string;
       return (
         <Link
           href={url}
@@ -51,14 +63,14 @@ export const columnsLink: ColumnDef<LinkType>[] = [
         >
           Open
         </Link>
-      )
+      );
     },
   },
   {
     accessorKey: "icon",
     header: "Attached Image",
     cell: ({ row }) => {
-      const icon = row.getValue("icon") as string
+      const icon = row.getValue("icon") as string;
       return (
         <Link
           href={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + icon}
@@ -68,19 +80,35 @@ export const columnsLink: ColumnDef<LinkType>[] = [
         >
           Open
         </Link>
-      )
+      );
     },
   },
   {
     accessorKey: "is_active",
     header: "Status",
-    cell: ({ row }) => {  
+    cell: ({ row }) => {
       const isActive = row.getValue("is_active");
       return (
-        <span className={`text-white rounded-md px-2 py-1 ${isActive ? "bg-green-700" : "bg-red-700"}`}>
+        <span
+          className={`text-white rounded-md px-2 py-1 ${
+            isActive ? "bg-green-700" : "bg-red-700"
+          }`}
+        >
           {isActive ? "Active" : "Inactive"}
         </span>
-      )
-    }
+      );
+    },
   },
-]
+  {
+    accessorKey: "total_click",
+    header: "Total Click",
+    cell: ({ getValue }) => {
+      const count = getValue<number>();
+      return (
+        <span className={`text-white rounded-md px-2 py-1 bg-green-700`}>
+          {count} clicks
+        </span>
+      );
+    },
+  },
+];

@@ -27,24 +27,39 @@ import CreateProfile from "@/components/dialog/createProfile";
 import { useRouter } from "next/navigation";
 interface RowData {
   slug: string;
-  // Add other properties of the row object here if needed
 }
 
 interface DataTableProps<TData extends RowData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
+  analytic?: boolean;
 }
 
 export function DataTableProfile<TData extends RowData, TValue>({
   columns,
   data,
+  analytic = false,
 }: DataTableProps<TData, TValue>) {
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
     []
   );
+  const filteredColumns = React.useMemo(() => {
+    if (analytic) {
+      return columns.filter((col) => {
+        const key = (col as { accessorKey?: string }).accessorKey;
+        return key !== "total_link" && key !== "bio";
+      });
+    } else {
+      return columns.filter(
+        (col) =>
+          (col as { accessorKey?: string }).accessorKey !== "profile_view_count"
+      );
+    }
+  }, [columns, analytic]);
+
   const table = useReactTable({
     data,
-    columns,
+    columns: filteredColumns,
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
     getCoreRowModel: getCoreRowModel(),
@@ -60,10 +75,6 @@ export function DataTableProfile<TData extends RowData, TValue>({
   });
 
   const router = useRouter();
-
-  interface RowData {
-    slug: string;
-  }
 
   const handleClick = (row: RowData) => {
     const slug = row.slug;
@@ -82,9 +93,11 @@ export function DataTableProfile<TData extends RowData, TValue>({
           className="max-w-sm"
         />
 
-        <Button className="w-fit" asChild>
-          <CreateProfile />
-        </Button>
+        {!analytic && (
+          <Button className="w-fit" asChild>
+            <CreateProfile />
+          </Button>
+        )}
       </div>
       <div className="rounded-md border">
         <Table>

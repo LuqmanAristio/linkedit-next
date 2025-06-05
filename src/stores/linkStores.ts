@@ -8,6 +8,7 @@ export interface Link {
   url: string;
   icon: string;
   is_active: boolean;
+  total_click: number;
 }
 
 interface LinkState {

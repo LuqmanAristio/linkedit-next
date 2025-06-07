@@ -1,6 +1,7 @@
 "use client";
 
 import { CardDashboard } from "@/components/card/cardDashboard";
+import ProfileClickChart from "@/components/chart/profileClickChart";
 import { SkeletonTable } from "@/components/loading/skeletonLoading";
 import { columnsLink, columnsProfile } from "@/components/table/column";
 import { DataTableLink } from "@/components/table/tableLink";
@@ -48,45 +49,39 @@ export default function Analytic() {
   if (loading) {
     return (
       <div className="w-full h-[88vh] flex flex-col gap-4">
-      <CardDashboard>
-        <div className="flex flex-col items-center justify-center h-full">
-          <h1 className="text-2xl font-bold">Linkedit Analytics</h1>
+        <div className="w-full flex gap-4">
+          <CardDashboard className="w-1/2">
+            <h4 className="font-bold">Profile Click</h4>
+            <div className="mt-6">
+              <SkeletonTable />
+            </div>
+          </CardDashboard>
+          <CardDashboard className="w-1/2">
+            <h4 className="font-bold">Link Click</h4>
+            <div className="mt-6">
+              <SkeletonTable />
+            </div>
+          </CardDashboard>
         </div>
-      </CardDashboard>
-      <div className="w-full flex gap-4">
-        <CardDashboard className="w-1/2">
-          <h4 className="font-bold">Profile Click</h4>
-          <div className="mt-6">
-              <SkeletonTable />
-            </div>
-        </CardDashboard>
-        <CardDashboard className="w-1/2">
-          <h4 className="font-bold">Link Click</h4>
-          <div className="mt-6">
-              <SkeletonTable />
-            </div>
-        </CardDashboard>
+        <div className="w-full flex gap-4">
+          <CardDashboard className="w-1/2"></CardDashboard>
+          <CardDashboard className="w-1/2"></CardDashboard>
+        </div>
       </div>
-      <div className="w-full flex gap-4">
-        <CardDashboard className="w-1/2"></CardDashboard>
-        <CardDashboard className="w-1/2"></CardDashboard>
-      </div>
-    </div>
     );
   }
 
   return (
     <div className="w-full h-[88vh] flex flex-col gap-4">
-      <CardDashboard>
-        <div className="flex flex-col items-center justify-center h-full">
-          <h1 className="text-2xl font-bold">Linkedit Analytics</h1>
-        </div>
-      </CardDashboard>
       <div className="w-full flex gap-4">
         <CardDashboard className="w-1/2">
           <h4 className="font-bold">Profile Click</h4>
           <div className="mt-3">
-            <DataTableProfile columns={columnsProfile} data={profiles} analytic={true} />
+            <DataTableProfile
+              columns={columnsProfile}
+              data={profiles}
+              analytic={true}
+            />
           </div>
         </CardDashboard>
         <CardDashboard className="w-1/2">
@@ -97,8 +92,13 @@ export default function Analytic() {
         </CardDashboard>
       </div>
       <div className="w-full flex gap-4">
-        <CardDashboard className="w-1/2"></CardDashboard>
-        <CardDashboard className="w-1/2"></CardDashboard>
+        <CardDashboard className="w-1/2 h-11/12">
+          <h4 className="font-bold">Profile Click Chart</h4>
+          <ProfileClickChart />
+        </CardDashboard>
+        <CardDashboard className="w-1/2 h-11/12">
+          <h4 className="font-bold">Link Click Chart</h4>
+        </CardDashboard>
       </div>
     </div>
   );

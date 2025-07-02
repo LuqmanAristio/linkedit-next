@@ -11,8 +11,8 @@ export const chartConfig = {
 
 export interface FormattedDataItem {
   month: string;
-  [key: string]: string | number; 
-};
+  [key: string]: string | number;
+}
 export interface ChartData {
   month: string;
   count: number;
@@ -20,6 +20,16 @@ export interface ChartData {
 export interface ChartDataByProfile {
   profileId: number;
   data: ChartData[];
+}
+
+export interface LinkClickData {
+  day: string;
+  count: number;
+}
+
+export interface LinkClickDataByProfile {
+  profileId: number;
+  data: LinkClickData[];
 }
 
 export async function fetchProfileViews(): Promise<ChartDataByProfile[]> {
@@ -117,5 +127,57 @@ export async function fetchProfileViews(): Promise<ChartDataByProfile[]> {
   } catch (error) {
     console.error("Fetch user error:", error);
     throw error;
+  }
+}
+
+export async function fetchLast7DaysLinkClicksByUser(): Promise<
+  LinkClickData[]
+> {
+  const token = getCookie("authToken");
+  if (!token) return [];
+
+  const decoded = decodeJWT(token);
+  const userId = Number(decoded?.user_id);
+  if (!userId) return [];
+
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/api/links/linkclick/7days/${userId}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch last 7 days link clicks");
+    }
+
+    const data: { Timestamp: string }[] = await response.json();
+
+    const today = new Date();
+    const past7Days = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(today);
+      d.setDate(d.getDate() - (6 - i));
+      return d.toISOString().split("T")[0];
+    });
+
+    const grouped: Record<string, number> = {};
+    data.forEach(({ Timestamp }) => {
+      const fixedTimestamp = Timestamp.replace(" ", "T");
+      const date = new Date(fixedTimestamp);
+      const dateStr = date.toISOString().split("T")[0];
+      grouped[dateStr] = (grouped[dateStr] || 0) + 1;
+    });
+
+    return past7Days.map((day) => ({
+      day,
+      count: grouped[day] || 0,
+    }));
+  } catch (error) {
+    console.error("Fetch error:", error);
+    return [];
   }
 }

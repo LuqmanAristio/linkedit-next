@@ -1,6 +1,7 @@
 "use client";
 
 import { CardDashboard } from "@/components/card/cardDashboard";
+import LinkClickChart from "@/components/chart/linkClickChart";
 import ProfileClickChart from "@/components/chart/profileClickChart";
 import { SkeletonTable } from "@/components/loading/skeletonLoading";
 import { columnsLink, columnsProfile } from "@/components/table/column";
@@ -98,6 +99,7 @@ export default function Analytic() {
         </CardDashboard>
         <CardDashboard className="w-1/2 h-11/12">
           <h4 className="font-bold">Link Click Chart</h4>
+          <LinkClickChart />
         </CardDashboard>
       </div>
     </div>

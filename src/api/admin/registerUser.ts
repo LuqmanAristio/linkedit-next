@@ -18,7 +18,7 @@ export const HandleCreateUser = async (
     const data = await response.json();
 
     if (response.ok) {
-      console.log("✅ Profile created successfully:", data);
+      // console.log("✅ Profile created successfully:", data);
       return { success: true, message: "Profile created successfully." };
     } else {
       console.error("❌ Error creating profile:", data.error || "Unknown error");

@@ -212,7 +212,7 @@ export default function ProfilePage() {
               label="Slug"
               value={profile.slug || ""}
               onSave={(newValue: string, newColor?: string, newColorBg?: string) => {
-                console.log(newColor, newColorBg);
+                // console.log(newColor, newColorBg);
                 setProfile({
                   ...profile,
                   slug: newValue,

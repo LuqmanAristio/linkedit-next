@@ -36,7 +36,6 @@ export async function fetchProfiles(id: number, token: string): Promise<Profile[
     }
 
     const data = await response.json();
-    console.log(data);
 
     const profiles: Profile[] = (data.profiles || []).map((profile: {
       ID: number;
@@ -44,7 +43,7 @@ export async function fetchProfiles(id: number, token: string): Promise<Profile[
       Slug: string;
       Theme: string;
       Title: string;
-      avatar_url: string;
+      AvatarURL: string;
       links: Link[];
       ProfileViewCount: number;
     }) => ({
@@ -53,7 +52,7 @@ export async function fetchProfiles(id: number, token: string): Promise<Profile[
       slug: profile.Slug || "",
       theme: profile.Theme || "",
       title: profile.Title || "",
-      avatar: profile.avatar_url || "",
+      avatar: profile.AvatarURL || "",
       total_link: (profile.links?.length ?? 0),
       profile_view_count: profile.ProfileViewCount || 0,
     }));

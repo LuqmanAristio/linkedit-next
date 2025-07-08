@@ -11,6 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { motion, AnimatePresence } from "framer-motion";
 import { Terminal } from "lucide-react";
 import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 interface RegisterForm {
   name: string;
@@ -33,6 +34,8 @@ const Register = () => {
   const [isPasswordValid, setIsPasswordValid] = useState<boolean>(true);
   const [repasswordTouched, setRepasswordTouched] = useState<boolean>(false);
   const [isRepasswordValid, setIsRepasswordValid] = useState<boolean>(true);
+
+  const router = useRouter();
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -77,9 +80,10 @@ const Register = () => {
     if (success) {
       setFormData({ name: "", email: "", password: "", repassword: "" });
       toast.success(`Success registering your account!`, {
-        description: <span className="text-[#1a1a1a]">Go to login page for login</span>,
         position: `top-right`,
       });
+
+      router.push(`/auth/verify?email=${email}`);
     } else {
       toast.error(`Failed register, please try again`, {
         position: `top-right`,

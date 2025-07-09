@@ -15,6 +15,9 @@ import { Profile } from "@/api/admin/getProfileBySlug";
 import { HandleCreateLink } from "@/api/admin/createLink";
 import Image from "next/image";
 import { toast } from "sonner";
+import { useLinkStore } from "@/stores/linkStores";
+import { getCookie } from "@/helper/getCookie";
+import { decodeJWT } from "@/helper/decrypt";
 
 interface CreateLinkDialogProps {
   profile: Profile;
@@ -36,6 +39,8 @@ export default function CreateLinkDialog({
   const [available, setAvailable] = useState(true);
   const [open, setOpen] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+  const { refetchLinks } = useLinkStore();
 
   const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
@@ -81,6 +86,16 @@ export default function CreateLinkDialog({
     );
 
     if (success) {
+      const token = getCookie("authToken");
+      if (!token) return;
+
+      const decoded = decodeJWT(token);
+      const userId = decoded?.user_id;
+
+      if (token && userId) {
+        await refetchLinks(userId, token);
+      }
+
       setOpen(false);
       onSuccess();
       toast.success(`Success add new link!`, {

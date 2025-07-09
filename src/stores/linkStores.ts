@@ -15,6 +15,7 @@ interface LinkState {
   links: Link[];
   setLinks: (links: Link[]) => void;
   fetchAndSetLinks: (userId: number, token: string) => Promise<void>;
+  refetchLinks: (userId: number, token: string) => Promise<void>;
 }
 
 export const useLinkStore = create<LinkState>((set, get) => ({
@@ -22,10 +23,9 @@ export const useLinkStore = create<LinkState>((set, get) => ({
   setLinks: (links) => set({ links }),
 
   fetchAndSetLinks: async (userId, token) => {
-    const currentLinks = get().links;
+    const currentLinks = get().links ?? [];
 
     if (currentLinks.length > 0) {
-      // console.log("✅ Links already fetched, skipping...");
       return;
     }
 
@@ -34,6 +34,15 @@ export const useLinkStore = create<LinkState>((set, get) => ({
       set({ links });
     } catch (error) {
       console.error("❌ Failed to fetch and set links:", error);
+    }
+  },
+
+  refetchLinks: async (userId: number, token: string) => {
+    try {
+      const links = await fetchLinks(userId, token);
+      set({ links });
+    } catch (error) {
+      console.error("❌ Failed to refetch links:", error);
     }
   },
 }));

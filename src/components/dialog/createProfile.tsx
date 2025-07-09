@@ -11,6 +11,9 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { decodeJWT } from "@/helper/decrypt";
+import { getCookie } from "@/helper/getCookie";
+import { useProfileStore } from "@/stores/profileStores";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -20,6 +23,7 @@ const CreateProfile = () => {
   const [available, setAvailable] = useState<boolean>(false);
   const [loading, setLoading] = useState<boolean>(false);
   const [redirecting, setRedirecting] = useState<boolean>(false);
+  const { fetchAndSetProfiles } = useProfileStore();
 
   const router = useRouter();
   const isInputEmpty = username.trim() === "";
@@ -59,6 +63,15 @@ const CreateProfile = () => {
       setAvailable
     );
     if (success) {
+      const token = getCookie("authToken");
+      if (!token) return;
+
+      const decoded = decodeJWT(token);
+      const userId = decoded?.user_id;
+
+      if (token && userId) {
+        await fetchAndSetProfiles(userId, token, true);
+      }
       setRedirecting(true);
       await new Promise((resolve) => setTimeout(resolve, 1000));
       toast.success(`Success creating profile!`, {
@@ -98,15 +111,19 @@ const CreateProfile = () => {
 
               {!loading && !isInputEmpty && available && (
                 <div className="text-sm mt-2 text-center text-green-700">
-                  <span className="font-bold">{process.env.NEXT_PUBLIC_HOST_URL}/{username}</span> is
-                  available!
+                  <span className="font-bold">
+                    {process.env.NEXT_PUBLIC_HOST_URL}/{username}
+                  </span>{" "}
+                  is available!
                 </div>
               )}
 
               {!loading && !isInputEmpty && !available && (
                 <div className="text-sm mt-2 text-center text-red-700">
-                  <span className="font-bold">{process.env.NEXT_PUBLIC_HOST_URL}/{username}</span> is
-                  not available!
+                  <span className="font-bold">
+                    {process.env.NEXT_PUBLIC_HOST_URL}/{username}
+                  </span>{" "}
+                  is not available!
                 </div>
               )}
 

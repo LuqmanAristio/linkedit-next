@@ -56,7 +56,7 @@ export default function ProfileClickChart() {
 
     setFormattedData(mergedData);
   }, [chartData]);
-  
+
   const colors = [
     "#8884d8",
     "#82ca9d",
@@ -67,37 +67,45 @@ export default function ProfileClickChart() {
     "#FF8042",
   ];
   return (
-    <div className="mt-6 w-full h-[90%]">
-      <ChartContainer config={chartConfig} className="h-full w-full">
-        <LineChart data={formattedData}>
-          <CartesianGrid vertical={false} />
-          <XAxis
-            dataKey="month"
-            tickLine={false}
-            tickMargin={10}
-            axisLine={false}
-            tickFormatter={(value) => value.slice(0, 3)}
-          />
-          <YAxis
-            tickLine={false}
-            axisLine={false}
-            allowDecimals={false}
-            domain={["auto", "auto"]}
-          />
-          <ChartTooltip content={<ChartTooltipContent extraLabel="clicks" />} />
-          <ChartLegend content={<ChartLegendContent />} />
-          {chartData.map(({ profileId }, index) => (
-            <Line
-              key={profileId}
-              type="linear"
-              dataKey={convertIDtoSlug(profileId)}
-              stroke={colors[index % colors.length]}
-              strokeWidth={2}
-              dot={{ r: 3 }}
+    <div className="mt-6 w-full h-[90%] flex items-center justify-center">
+      {formattedData.length === 0 ? (
+        <div className="text-center text-gray-500 text-sm">
+          Nothing to show yet.
+        </div>
+      ) : (
+        <ChartContainer config={chartConfig} className="h-full w-full">
+          <LineChart data={formattedData}>
+            <CartesianGrid vertical={false} />
+            <XAxis
+              dataKey="month"
+              tickLine={false}
+              tickMargin={10}
+              axisLine={false}
+              tickFormatter={(value) => value.slice(0, 3)}
             />
-          ))}
-        </LineChart>
-      </ChartContainer>
+            <YAxis
+              tickLine={false}
+              axisLine={false}
+              allowDecimals={false}
+              domain={["auto", "auto"]}
+            />
+            <ChartTooltip
+              content={<ChartTooltipContent extraLabel="clicks" />}
+            />
+            <ChartLegend content={<ChartLegendContent />} />
+            {chartData.map(({ profileId }, index) => (
+              <Line
+                key={profileId}
+                type="linear"
+                dataKey={convertIDtoSlug(profileId)}
+                stroke={colors[index % colors.length]}
+                strokeWidth={2}
+                dot={{ r: 3 }}
+              />
+            ))}
+          </LineChart>
+        </ChartContainer>
+      )}
     </div>
   );
 }

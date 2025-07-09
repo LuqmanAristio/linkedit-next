@@ -46,7 +46,8 @@ export function DataTableLink<TData, TValue>({
       });
     } else {
       return columns.filter(
-        (col) => (col as { accessorKey?: string }).accessorKey !== "total_click"
+        (col) =>
+          (col as { accessorKey?: string }).accessorKey !== "total_click"
       );
     }
   }, [columns, analytic]);
@@ -67,6 +68,8 @@ export function DataTableLink<TData, TValue>({
       },
     },
   });
+
+  const rowCount = table.getRowModel().rows.length;
 
   return (
     <>
@@ -101,7 +104,7 @@ export function DataTableLink<TData, TValue>({
             ))}
           </TableHeader>
           <TableBody>
-            {table.getRowModel.length != 0 ? (
+            {rowCount > 0 ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
@@ -135,7 +138,7 @@ export function DataTableLink<TData, TValue>({
           variant="outline"
           size="sm"
           onClick={() => table.previousPage()}
-          disabled={table.getRowModel.length === 0}
+          disabled={!table.getCanPreviousPage()}
         >
           Previous
         </Button>
@@ -143,7 +146,7 @@ export function DataTableLink<TData, TValue>({
           variant="outline"
           size="sm"
           onClick={() => table.nextPage()}
-          disabled={table.getRowModel.length === 0}
+          disabled={!table.getCanNextPage()}
         >
           Next
         </Button>

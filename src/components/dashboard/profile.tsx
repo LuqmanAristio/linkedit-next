@@ -31,33 +31,37 @@ export default function ProfileComponents() {
   }, [shouldRefetch]);
 
   useEffect(() => {
-    if (profiles.length > 0) {
+    if (profiles.length > 0 || !shouldRefetch) {
       setLoading(false);
     }
-  }, [profiles]);
+  }, [profiles, shouldRefetch]);
 
   return (
     <div className="w-full h-[88vh]">
       <CardDashboard className="w-full h-full">
         <div className="flex justify-between items-center">
           <h1 className="font-bold text-3xl">Profile</h1>
-          <CreateProfile></CreateProfile>
+          <CreateProfile />
         </div>
         <div className="mt-8 gap-2 flex flex-wrap justify-start">
-          {loading
-            ? Array.from({ length: 8 }).map((_, index) => (
-                <SkeletonCardProfile key={index} />
-              ))
-            : profiles.map((profile, index) => (
-                <CardProfile
-                  key={index}
-                  slug={profile.slug}
-                  title={profile.title}
-                  bio={profile.bio}
-                  avatar={profile.avatar}
-                  onDeleted={() => setShouldRefetch((prev) => !prev)}
-                />
-              ))}
+          {loading ? (
+            Array.from({ length: 8 }).map((_, index) => (
+              <SkeletonCardProfile key={index} />
+            ))
+          ) : profiles.length === 0 ? (
+            <p className="text-gray-500 text-lg">No profile found.</p>
+          ) : (
+            profiles.map((profile, index) => (
+              <CardProfile
+                key={index}
+                slug={profile.slug}
+                title={profile.title}
+                bio={profile.bio}
+                avatar={profile.avatar}
+                onDeleted={() => setShouldRefetch((prev) => !prev)}
+              />
+            ))
+          )}
         </div>
       </CardDashboard>
     </div>

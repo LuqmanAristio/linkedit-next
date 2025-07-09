@@ -80,13 +80,13 @@ const DashboardComponents = () => {
         <CardDashboard className="w-1/2 h-full">
           <h1 className="font-bold text-xl">Profile List</h1>
           <div className="mt-3">
-            <DataTableProfile columns={columnsProfile} data={profiles} />
+            <DataTableProfile columns={columnsProfile} data={profiles ?? []} />
           </div>
         </CardDashboard>
         <CardDashboard className="w-1/2 h-full">
           <h1 className="font-bold text-xl">Link List</h1>
           <div className="mt-3">
-            <DataTableLink columns={columnsLink} data={links} />
+            <DataTableLink columns={columnsLink} data={links ?? []} />
           </div>
         </CardDashboard>
       </div>

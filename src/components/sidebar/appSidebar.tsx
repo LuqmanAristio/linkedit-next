@@ -64,17 +64,22 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-xl mt-3">
+          <SidebarGroupLabel className="text-2xl mt-3">
             Linkedit {user.role === "admin" ? "Admin" : ""}
           </SidebarGroupLabel>
           <SidebarGroupContent className="mt-6">
-            <SidebarMenu>
+            <SidebarMenu className="py-6">
               {sidebarMenu[user.role]?.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <Link href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
+                    <Link
+                      href={item.url}
+                      className="flex items-center pr-4 pl-4 py-6 transition-colors group"
+                    >
+                      <item.icon className="w-7 h-7" />
+                      <span className="text-base">
+                        {item.title}
+                      </span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>

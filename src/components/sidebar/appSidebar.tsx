@@ -103,7 +103,11 @@ export function AppSidebar() {
                     <AvatarFallback>XY</AvatarFallback>
                   </Avatar>
                   <div className="flex flex-col">
-                    <span className="font-bold text-[0.8rem]">{user.name}</span>
+                    <span className="font-bold text-[0.8rem]">
+                      {user.name.length > 15
+                        ? `${user.name.slice(0, 15)}...`
+                        : user.name}
+                    </span>
                     <span className="text-[0.6rem]">{user.email}</span>
                   </div>
                   <ChevronUp className="ml-auto" />

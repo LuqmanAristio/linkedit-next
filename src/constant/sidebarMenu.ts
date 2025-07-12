@@ -18,11 +18,11 @@ export const sidebarMenu: Record<string, { title: string; url: string; icon: Luc
       url: "/dashboard/settings",
       icon: Settings,
     },
-    {
-      title: "Analytic",
-      url: "/dashboard/analytic",
-      icon: ChartNoAxesCombined,
-    },
+    // {
+    //   title: "Analytic",
+    //   url: "/dashboard/analytic",
+    //   icon: ChartNoAxesCombined,
+    // },
   ],
   admin: [
     {

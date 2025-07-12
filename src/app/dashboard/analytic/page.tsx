@@ -11,6 +11,7 @@ import { decodeJWT } from "@/helper/decrypt";
 import { getCookie } from "@/helper/getCookie";
 import { useLinkStore } from "@/stores/linkStores";
 import { useProfileStore } from "@/stores/profileStores";
+import { notFound } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -46,6 +47,8 @@ export default function Analytic() {
 
     fetchData();
   }, []);
+
+  if (true) return notFound();
 
   if (loading) {
     return (

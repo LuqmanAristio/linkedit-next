@@ -31,6 +31,7 @@ export interface ProfileStyle {
   bioBackgroundColor?: string;
   titleBackgroundColor?: string;
   slugBackgroundColor?: string;
+  backgroundGradient?: string;
 }
 
 export interface LinkStyle {
@@ -102,6 +103,7 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
         titleBackgroundColor: data.profileStyle?.title_background_color || "",
         slugBackgroundColor: data.profileStyle?.slug_background_color || "",
         font: data.profileStyle?.font || "",
+        backgroundGradient: data.profileStyle?.background_gradient || "",
       },
     };
 

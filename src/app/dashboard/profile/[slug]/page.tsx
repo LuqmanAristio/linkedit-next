@@ -109,7 +109,7 @@ export default function ProfilePage() {
         profile.style.slugColor,
         profile.style.slugBackgroundColor,
         profile.style.titleBackgroundColor,
-        profile.style.bioBackgroundColor,
+        profile.style.bioBackgroundColor
       );
 
       if (!success) {
@@ -175,10 +175,13 @@ export default function ProfilePage() {
       <Card
         className="relative text-center"
         style={{
-          backgroundColor: profile.style?.backgroundImage
-            ? undefined
-            : profile.style?.backgroundColor || "#ffffff",
-          backgroundImage: profile.style?.backgroundImage
+          backgroundColor:
+            profile.style?.backgroundGradient || profile.style?.backgroundImage
+              ? undefined
+              : profile.style?.backgroundColor || "#ffffff",
+          backgroundImage: profile.style?.backgroundGradient
+            ? profile.style.backgroundGradient
+            : profile.style?.backgroundImage
             ? `url(${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${profile.style.backgroundImage})`
             : undefined,
           backgroundSize: "cover",
@@ -211,7 +214,11 @@ export default function ProfilePage() {
             <EditFieldDialog
               label="Slug"
               value={profile.slug || ""}
-              onSave={(newValue: string, newColor?: string, newColorBg?: string) => {
+              onSave={(
+                newValue: string,
+                newColor?: string,
+                newColorBg?: string
+              ) => {
                 // console.log(newColor, newColorBg);
                 setProfile({
                   ...profile,
@@ -219,7 +226,7 @@ export default function ProfilePage() {
                   style: {
                     ...profile.style,
                     slugColor: newColor,
-                    slugBackgroundColor: newColorBg
+                    slugBackgroundColor: newColorBg,
                   },
                 });
               }}
@@ -235,14 +242,18 @@ export default function ProfilePage() {
             <EditFieldDialog
               label="Title"
               value={profile.title || ""}
-              onSave={(newValue: string, newColor?: string, newColorBg?: string) => {
+              onSave={(
+                newValue: string,
+                newColor?: string,
+                newColorBg?: string
+              ) => {
                 setProfile({
                   ...profile,
                   title: newValue,
                   style: {
                     ...profile.style,
                     titleColor: newColor || "",
-                    titleBackgroundColor: newColorBg
+                    titleBackgroundColor: newColorBg,
                   },
                 });
               }}
@@ -255,14 +266,18 @@ export default function ProfilePage() {
             <EditFieldDialog
               label="Bio"
               value={profile.bio || ""}
-              onSave={(newValue: string, newColor?: string, newColorBg?: string) => {
+              onSave={(
+                newValue: string,
+                newColor?: string,
+                newColorBg?: string
+              ) => {
                 setProfile({
                   ...profile,
                   bio: newValue,
                   style: {
                     ...profile.style,
                     bioColor: newColor || "",
-                    bioBackgroundColor: newColorBg
+                    bioBackgroundColor: newColorBg,
                   },
                 });
               }}

@@ -222,14 +222,14 @@ export default function EditProfileBackgroundDialog({
 
               <div className="flex justify-between w-full gap-2 mt-2">
                 <div className="flex-1 flex flex-col items-center">
-                  <span className="text-sm font-medium mb-1">Start Color</span>
+                  <span className="text-sm font-medium mb-1">First Color</span>
                   <HexColorPicker
                     color={gradientStart}
                     onChange={setGradientStart}
                   />
                 </div>
                 <div className="flex-1 flex flex-col items-center">
-                  <span className="text-sm font-medium mb-1">End Color</span>
+                  <span className="text-sm font-medium mb-1">Second Color</span>
                   <HexColorPicker
                     color={gradientEnd}
                     onChange={setGradientEnd}

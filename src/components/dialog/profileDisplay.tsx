@@ -23,10 +23,14 @@ export default function ProfileDisplay({ profile }: { profile: Profile }) {
         </DialogHeader>
         <div
           style={{
-            backgroundColor: profile.style?.backgroundImage
-              ? undefined
-              : profile.style?.backgroundColor || "#ffffff",
-            backgroundImage: profile.style?.backgroundImage
+            backgroundColor:
+              profile.style?.backgroundGradient ||
+              profile.style?.backgroundImage
+                ? undefined
+                : profile.style?.backgroundColor || "#ffffff",
+            backgroundImage: profile.style?.backgroundGradient
+              ? profile.style.backgroundGradient
+              : profile.style?.backgroundImage
               ? `url(${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${profile.style.backgroundImage})`
               : undefined,
             backgroundSize: "cover",

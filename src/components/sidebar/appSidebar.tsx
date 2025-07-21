@@ -77,9 +77,7 @@ export function AppSidebar() {
                       className="flex items-center pr-4 pl-4 py-6 transition-colors group"
                     >
                       <item.icon className="w-7 h-7" />
-                      <span className="text-base">
-                        {item.title}
-                      </span>
+                      <span className="text-base">{item.title}</span>
                     </Link>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -97,9 +95,11 @@ export function AppSidebar() {
                   <Avatar>
                     <AvatarImage
                       src={
-                        process.env.NEXT_PUBLIC_BACKEND_API_URL +
-                        "/" +
-                        user.avatar
+                        user.avatar == null || user.avatar == ""
+                          ? `/images/profil.jpeg`
+                          : process.env.NEXT_PUBLIC_BACKEND_API_URL +
+                            "/" +
+                            user.avatar
                       }
                       alt="@shadcn"
                       loading="lazy"

@@ -55,7 +55,7 @@ export function CardProfile({ avatar, slug, title, bio, onDeleted }: CardProfile
   };
 
   return (
-    <Card className="w-[24%] sm:w-[48%] md:w-[32%] lg:w-[30%] xl:w-[23%] shadow-md">
+    <Card className="w-[100%] sm:w-[48%] md:w-[32%] lg:w-[30%] xl:w-[23%] shadow-md">
       <CardHeader className="flex items-center gap-4">
         <div className="w-[50px] h-[50px] rounded-full overflow-hidden object-cover">
           <Image

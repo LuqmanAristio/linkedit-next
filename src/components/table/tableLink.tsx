@@ -90,13 +90,17 @@ export function DataTableLink<TData, TValue>({
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead key={header.id} className={
+                      [1, 2, 4].includes(header.index)
+                        ? "table-cell"
+                        : "hidden xl:table-cell"
+                    }>
                       {header.isPlaceholder
                         ? null
                         : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
                     </TableHead>
                   );
                 })}
@@ -110,14 +114,25 @@ export function DataTableLink<TData, TValue>({
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
                 >
-                  {row.getVisibleCells().map((cell) => (
+                  {/* {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
                       )}
                     </TableCell>
-                  ))}
+                  ))} */}
+                  {row.getVisibleCells().map((cell, i) => {
+                    const isVisibleOnMobile = [1, 2, 4].includes(i);
+                    return (
+                      <TableCell
+                        key={cell.id}
+                        className={isVisibleOnMobile ? "table-cell" : "hidden xl:table-cell"}
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               ))
             ) : (

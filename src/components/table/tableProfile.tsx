@@ -82,7 +82,7 @@ export function DataTableProfile<TData extends RowData, TValue>({
   };
 
   return (
-    <>
+    <div className="w-full">
       <div className="md:flex items-center justify-between py-4">
         <Input
           placeholder="Filter profile slug..."
@@ -99,20 +99,24 @@ export function DataTableProfile<TData extends RowData, TValue>({
           </Button>
         )}
       </div>
-      <div className="rounded-md border">
+      <div className="rounded-md border w-full">
         <Table>
           <TableHeader className="bg-gray-200">
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id}>
+                    <TableHead key={header.id} className={
+                      [1, 2, 3].includes(header.index)
+                        ? "table-cell"
+                        : "hidden xl:table-cell"
+                    }>
                       {header.isPlaceholder
                         ? null
                         : flexRender(
-                            header.column.columnDef.header,
-                            header.getContext()
-                          )}
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
                     </TableHead>
                   );
                 })}
@@ -129,14 +133,17 @@ export function DataTableProfile<TData extends RowData, TValue>({
                     handleClick(row.original);
                   }}
                 >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id}>
-                      {flexRender(
-                        cell.column.columnDef.cell,
-                        cell.getContext()
-                      )}
-                    </TableCell>
-                  ))}
+                  {row.getVisibleCells().map((cell, i) => {
+                    const isVisibleOnMobile = [1, 2, 3].includes(i);
+                    return (
+                      <TableCell
+                        key={cell.id}
+                        className={isVisibleOnMobile ? "table-cell" : "hidden xl:table-cell"}
+                      >
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    );
+                  })}
                 </TableRow>
               ))
             ) : (
@@ -170,6 +177,6 @@ export function DataTableProfile<TData extends RowData, TValue>({
           Next
         </Button>
       </div>
-    </>
+    </div>
   );
 }

@@ -80,7 +80,7 @@ export function DataTableLink<TData, TValue>({
           onChange={(event) =>
             table.getColumn("Title")?.setFilterValue(event.target.value)
           }
-          className="max-w-sm"
+          className="md:max-w-sm"
         />
       </div>
       <div className="rounded-md border">

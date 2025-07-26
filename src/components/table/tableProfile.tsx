@@ -83,14 +83,14 @@ export function DataTableProfile<TData extends RowData, TValue>({
 
   return (
     <>
-      <div className="flex items-center justify-between py-4">
+      <div className="md:flex items-center justify-between py-4">
         <Input
           placeholder="Filter profile slug..."
           value={(table.getColumn("slug")?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
             table.getColumn("slug")?.setFilterValue(event.target.value)
           }
-          className="max-w-sm"
+          className="md:max-w-sm"
         />
 
         {!analytic && (

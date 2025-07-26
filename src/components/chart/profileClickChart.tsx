@@ -67,13 +67,13 @@ export default function ProfileClickChart() {
     "#FF8042",
   ];
   return (
-    <div className="mt-6 w-full h-[90%] flex items-center justify-center">
+    <div className="mt-6 w-full -ml-6 md:ml-0 h-[90%] flex items-center justify-center">
       {formattedData.length === 0 ? (
         <div className="text-center text-gray-500 text-sm">
           Nothing to show yet.
         </div>
       ) : (
-        <ChartContainer config={chartConfig} className="h-full w-full">
+        <ChartContainer config={chartConfig} className="h-full w-full md:mr-14 mr-0">
           <LineChart data={formattedData}>
             <CartesianGrid vertical={false} />
             <XAxis

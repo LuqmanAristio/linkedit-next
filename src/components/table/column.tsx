@@ -71,6 +71,9 @@ export const columnsLink: ColumnDef<LinkType>[] = [
     header: "Attached Image",
     cell: ({ row }) => {
       const icon = row.getValue("icon") as string;
+      if (!icon) {
+        return <span className="text-gray-500">No Image</span>;
+      }
       return (
         <Link
           href={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + icon}

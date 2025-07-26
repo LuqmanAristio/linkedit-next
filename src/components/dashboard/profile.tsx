@@ -37,7 +37,7 @@ export default function ProfileComponents() {
   }, [profiles, shouldRefetch]);
 
   return (
-    <div className="w-full h-[88vh]">
+    <div className="w-full xl:h-[88vh]">
       <CardDashboard className="w-full h-full">
         <div className="flex justify-between items-center">
           <h1 className="font-bold text-3xl">Profile</h1>

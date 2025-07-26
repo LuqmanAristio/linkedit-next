@@ -87,9 +87,9 @@ const CreateProfile = () => {
   return (
     <div>
       <Dialog>
-        <DialogTrigger className="cursor-pointer">
-          <Button className="w-fit" asChild>
-            <span>Create New Profile</span>
+        <DialogTrigger className="cursor-pointer w-full md:w-fit md:mt-0 mt-2">
+          <Button className="md:w-fit w-full" asChild>
+            <span>New Profile</span>
           </Button>
         </DialogTrigger>
         <DialogContent>

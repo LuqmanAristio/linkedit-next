@@ -66,7 +66,11 @@ export const EditUserImageDialog: React.FC<EditUserImageDialogProps> = ({
       <DialogTrigger className="w-fit mx-auto">
         <div className="w-[150px] h-[150px] cursor-pointer rounded-full overflow-hidden mx-auto">
           <Image
-            src={avatar == null || avatar == "" ? `/images/profil.jpeg` : process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + avatar}
+            src={
+              avatar == null || avatar == ""
+                ? `/images/profil.jpeg`
+                : process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + avatar
+            }
             alt="Avatar"
             width={150}
             height={150}
@@ -85,7 +89,9 @@ export const EditUserImageDialog: React.FC<EditUserImageDialogProps> = ({
             src={
               previewAvatar
                 ? previewAvatar
-                : process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + avatar
+                : avatar
+                  ? process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + avatar
+                  : `/images/profil.jpeg`
             }
             alt="Avatar"
             width={200}

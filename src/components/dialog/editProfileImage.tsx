@@ -64,7 +64,11 @@ export const EditProfileImageDialog: React.FC<EditProfileImageDialogProps> = ({
       <DialogTrigger className="w-fit mx-auto">
         <div className="w-[150px] h-[150px] cursor-pointer rounded-full overflow-hidden mx-auto">
           <Image
-            src={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + avatar}
+            src={
+              avatar == null || avatar == ""
+                ? `/images/profil.jpeg`
+                : process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + avatar
+            }
             alt="Avatar"
             width={150}
             height={150}

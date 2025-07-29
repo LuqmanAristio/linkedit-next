@@ -148,7 +148,7 @@ export default function CreateLinkDialog({
           {imagePreview && (
             <div className="w-[150px] mx-auto h-[150px] rounded-full overflow-hidden">
               <Image
-                src={imagePreview}
+                src={imagePreview || `/images/profil.jpeg`}
                 alt="Avatar"
                 width={150}
                 height={150}

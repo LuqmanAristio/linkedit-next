@@ -31,8 +31,8 @@ export default function ProfileDisplay({ profile }: { profile: Profile }) {
             backgroundImage: profile.style?.backgroundGradient
               ? profile.style.backgroundGradient
               : profile.style?.backgroundImage
-              ? `url(${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${profile.style.backgroundImage})`
-              : undefined,
+                ? `url(${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${profile.style.backgroundImage})`
+                : undefined,
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -43,7 +43,11 @@ export default function ProfileDisplay({ profile }: { profile: Profile }) {
             <div className="w-[150px] h-[150px] cursor-pointer rounded-full mt-14 overflow-hidden mx-auto">
               <Image
                 src={
-                  process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + profile.avatar
+                  profile.avatar == null || profile.avatar == ""
+                    ? `/images/profil.jpeg`
+                    : process.env.NEXT_PUBLIC_BACKEND_API_URL +
+                      `/` +
+                      profile.avatar
                 }
                 alt="Avatar"
                 width={150}

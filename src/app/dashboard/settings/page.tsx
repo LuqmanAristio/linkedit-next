@@ -98,7 +98,7 @@ export default function Settings() {
   }
 
   return (
-    <CardDashboard className="w-2/5 mx-auto">
+    <CardDashboard className="md:w-2/5 mx-auto">
       <form
         onSubmit={handleSave}
         className="max-w-md mx-auto p-6 flex flex-col gap-6"

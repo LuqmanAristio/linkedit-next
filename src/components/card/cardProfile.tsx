@@ -34,13 +34,19 @@ interface CardProfileProps {
   onDeleted?: () => void;
 }
 
-export function CardProfile({ avatar, slug, title, bio, onDeleted }: CardProfileProps) {
+export function CardProfile({
+  avatar,
+  slug,
+  title,
+  bio,
+  onDeleted,
+}: CardProfileProps) {
   const pathname = usePathname();
   const closeRef = React.useRef<HTMLButtonElement>(null);
 
-  const handleDelete = async (slug: string) => {  
+  const handleDelete = async (slug: string) => {
     const result = await HandleDeleteProfile(slug, () => {});
-  
+
     if (!result) {
       alert("❌ Failed to delete profile.");
       return;
@@ -59,7 +65,11 @@ export function CardProfile({ avatar, slug, title, bio, onDeleted }: CardProfile
       <CardHeader className="flex items-center gap-4">
         <div className="w-[50px] h-[50px] rounded-full overflow-hidden object-cover">
           <Image
-            src={process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + avatar}
+            src={
+              avatar == null || avatar == ""
+                ? `/images/profil.jpeg`
+                : process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + avatar
+            }
             alt="Avatar"
             width={50}
             height={50}
@@ -78,7 +88,9 @@ export function CardProfile({ avatar, slug, title, bio, onDeleted }: CardProfile
       <CardContent>
         <p className="text-sm text-gray-600">{bio || "(empty)"}</p>
         <Button asChild className="mt-2">
-          <Link href={`/${slug}`}>{process.env.NEXT_PUBLIC_HOST_URL}/{slug}</Link>
+          <Link href={`/${slug}`}>
+            {process.env.NEXT_PUBLIC_HOST_URL}/{slug}
+          </Link>
         </Button>
       </CardContent>
 

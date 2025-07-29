@@ -249,7 +249,9 @@ export default function EditProfileBackgroundDialog({
                   src={
                     previewAvatar
                       ? previewAvatar
-                      : process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + image
+                      : image
+                        ? process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + image
+                        : `/images/profil.jpeg`
                   }
                   alt="Avatar"
                   width={400}

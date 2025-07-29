@@ -160,18 +160,20 @@ export const LinkCard: React.FC<LinkCardProps> = ({
         onClick={handleLinkClick}
       >
         <Link href={link.URL} target="_blank" rel="noopener noreferrer">
-          {link.icon && (
-            <div className="w-[40px] h-[40px] rounded-full overflow-hidden">
-              <Image
-                src={`${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${link.icon}`}
-                alt="Icon"
-                width={40}
-                height={40}
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-            </div>
-          )}
+          <div className="w-[40px] h-[40px] rounded-full overflow-hidden">
+            <Image
+              src={
+                link.icon == null || link.icon == ""
+                  ? `/images/profil.jpeg`
+                  : `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${link.icon}`
+              }
+              alt="Icon"
+              width={40}
+              height={40}
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+          </div>
           {link.Title}
         </Link>
       </Button>
@@ -269,10 +271,7 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                 >
                   Cancel
                 </DialogPrimitive.Close>
-                <Button
-                  onClick={handleStyle}
-                  type="submit"
-                >
+                <Button onClick={handleStyle} type="submit">
                   Save
                 </Button>
               </div>
@@ -338,7 +337,9 @@ export const LinkCard: React.FC<LinkCardProps> = ({
                             src={
                               previewAvatar
                                 ? previewAvatar
-                                : `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${link.icon}`
+                                : link.icon == null || link.icon == ""
+                                  ? `/images/profil.jpeg`
+                                  : `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${link.icon}`
                             }
                             alt="Current Icon"
                             width={100}

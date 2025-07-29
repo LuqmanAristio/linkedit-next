@@ -78,8 +78,8 @@ export default function PublicProfile() {
           backgroundImage: profile.style?.backgroundGradient
             ? profile.style.backgroundGradient
             : profile.style?.backgroundImage
-            ? `url(${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${profile.style.backgroundImage})`
-            : undefined,
+              ? `url(${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${profile.style.backgroundImage})`
+              : undefined,
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
@@ -90,7 +90,11 @@ export default function PublicProfile() {
           <div className="w-[150px] h-[150px] rounded-full overflow-hidden mx-auto object-cover">
             <Image
               src={
-                process.env.NEXT_PUBLIC_BACKEND_API_URL + `/` + profile.avatar
+                profile.avatar == null || profile.avatar == ""
+                  ? `/images/profil.jpeg`
+                  : process.env.NEXT_PUBLIC_BACKEND_API_URL +
+                    `/` +
+                    profile.avatar
               }
               alt="Avatar"
               width={150}
@@ -122,7 +126,6 @@ export default function PublicProfile() {
               color: profile.style.bioColor,
               backgroundColor: profile.style.bioBackgroundColor,
             }}
-
             className="w-fit text-sm lg:text-base mx-auto px-4 py-1 rounded-md mt-2"
           >
             {profile.bio}
@@ -139,7 +142,13 @@ export default function PublicProfile() {
                 return a.Title.localeCompare(b.Title);
               })
               .map((link) => (
-                <LinkCard key={link.id} link={link} profileId={profile.id} showActions={false} isPublic={true} />
+                <LinkCard
+                  key={link.id}
+                  link={link}
+                  profileId={profile.id}
+                  showActions={false}
+                  isPublic={true}
+                />
               ))}
           </div>
         </CardContent>

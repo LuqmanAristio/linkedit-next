@@ -8,13 +8,14 @@ import {
   DialogTrigger,
 } from "../ui/dialog";
 import { useState, useRef, useEffect } from "react";
-import { X } from "lucide-react";
+import { Pencil, X } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import Image from "next/image";
 import { Input } from "../ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { handleEditProfileBackground } from "@/api/admin/editProfileBackground";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface EditProfileBackgroundDialogProps {
   color?: string;
@@ -113,6 +114,8 @@ export default function EditProfileBackgroundDialog({
     };
   }, [previewAvatar]);
 
+  const isMobile = useIsMobile();
+
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -120,7 +123,7 @@ export default function EditProfileBackgroundDialog({
           className="absolute top-6 right-6 cursor-pointer"
           variant={"outline"}
         >
-          Change Background
+          {!isMobile ? "Change Background" : <Pencil size={18} />}
         </Button>
       </DialogTrigger>
 

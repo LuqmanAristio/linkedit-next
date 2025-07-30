@@ -12,6 +12,8 @@ import ProfileDisplay from "@/components/dialog/profileDisplay";
 import { SkeletonProfileSlug } from "@/components/loading/skeletonLoading";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import * as React from "react";
@@ -29,6 +31,7 @@ export default function ProfilePage() {
   const [prevStyle, setPrevStyle] = useState(profile?.style);
 
   const isFirstRender = React.useRef(true);
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -182,8 +185,8 @@ export default function ProfilePage() {
           backgroundImage: profile.style?.backgroundGradient
             ? profile.style.backgroundGradient
             : profile.style?.backgroundImage
-            ? `url(${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${profile.style.backgroundImage})`
-            : undefined,
+              ? `url(${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${profile.style.backgroundImage})`
+              : undefined,
           backgroundSize: "cover",
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
@@ -197,12 +200,14 @@ export default function ProfilePage() {
             image={profile.style.backgroundImage}
           />
         )}
-        {profile && <ProfileDisplay profile={profile} />}
+        {profile && !isMobile && <ProfileDisplay profile={profile} />}
         <Button
           className="absolute top-6 left-6 cursor-pointer"
           variant={"outline"}
         >
-          <Link href={`/dashboard/profile`}>Back</Link>
+          <Link href={`/dashboard/profile`}>
+            {isMobile ? <ChevronLeft /> : `Back`}
+          </Link>
         </Button>
         <CardHeader>
           <EditProfileImageDialog

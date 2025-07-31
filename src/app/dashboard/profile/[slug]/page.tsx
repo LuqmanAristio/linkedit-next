@@ -112,7 +112,8 @@ export default function ProfilePage() {
         profile.style.slugColor,
         profile.style.slugBackgroundColor,
         profile.style.titleBackgroundColor,
-        profile.style.bioBackgroundColor
+        profile.style.bioBackgroundColor,
+        profile.style.backgroundGradient,
       );
 
       if (!success) {

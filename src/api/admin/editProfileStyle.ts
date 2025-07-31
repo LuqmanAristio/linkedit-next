@@ -11,6 +11,7 @@ export const handleEditProfileStyle = async (
   slugBackgroundColor?: string,
   titleBackgroundColor?: string,
   bioBackgroundColor?: string,
+  backgroundGradient?: string,
 ): Promise<boolean> => {
   const token = getCookie("authToken");
   if (!token) return false;
@@ -34,6 +35,7 @@ export const handleEditProfileStyle = async (
           title_background_color: titleBackgroundColor,
           bio_background_color: bioBackgroundColor,
           slug_background_color: slugBackgroundColor,
+          background_gradient: backgroundGradient,
         }),
       }
     );

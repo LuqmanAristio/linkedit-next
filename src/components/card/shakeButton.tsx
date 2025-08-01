@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
-import { Button } from "@/components/ui/button"; // Sesuaikan dengan struktur project kamu
+import { Button } from "@/components/ui/button";
 
 const ShakeButton = ({ slug }: { slug: string }) => {
   return (

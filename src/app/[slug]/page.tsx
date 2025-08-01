@@ -108,7 +108,7 @@ export default function PublicProfile() {
               color: profile.style.slugColor,
               backgroundColor: profile.style.slugBackgroundColor,
             }}
-            className="text-base font-normal"
+            className="text-lg w-fit mx-auto px-2 py-1 rounded-md mt-2 font-bold"
           >
             @{profile.slug}
           </CardTitle>

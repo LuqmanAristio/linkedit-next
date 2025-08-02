@@ -1,6 +1,9 @@
 "use client";
 
-import { fetchProfileGrowth } from "@/api/superadmin/dashboardLink";
+import {
+  fetchProfileGrowth,
+  fetchUserGrowth,
+} from "@/api/superadmin/dashboardLink";
 import { CardDashboard } from "@/components/card/cardDashboard";
 import { decodeJWT } from "@/helper/decrypt";
 import { getCookie } from "@/helper/getCookie";
@@ -32,7 +35,7 @@ import {
 
 type TimeRange = "day" | "week" | "month";
 
-type ProfileGrowthEntry = {
+type GrowthEntry = {
   total: number;
 } & (
   | { day: string; week?: never; month?: never }
@@ -40,19 +43,21 @@ type ProfileGrowthEntry = {
   | { month: string; day?: never; week?: never }
 );
 
-type ProfileGrowthData = {
+type GrowthData = {
   range: TimeRange;
-  result: ProfileGrowthEntry[];
+  result: GrowthEntry[];
 };
 
 const GrowthAdmin = () => {
   const [range, setRange] = useState<TimeRange>("day");
-  const [dataProfileGrowth, setDataProfileGrowth] = useState<ProfileGrowthData>(
-    {
-      range: "day",
-      result: [],
-    }
-  );
+  const [dataProfileGrowth, setDataProfileGrowth] = useState<GrowthData>({
+    range: "day",
+    result: [],
+  });
+  const [dataUserGrowth, setDataUserGrowth] = useState<GrowthData>({
+    range: "day",
+    result: [],
+  });
 
   useEffect(() => {
     const fetchLink = async () => {
@@ -66,8 +71,11 @@ const GrowthAdmin = () => {
 
         const profileGrowth = await fetchProfileGrowth(token, range);
         if (!profileGrowth) return;
-
         setDataProfileGrowth(profileGrowth);
+
+        const userGrowth = await fetchUserGrowth(token, range);
+        if (!userGrowth) return;
+        setDataUserGrowth(userGrowth);
       } catch (error) {
         console.error("❌ Error fetching link data:", error);
       }
@@ -75,8 +83,6 @@ const GrowthAdmin = () => {
 
     fetchLink();
   }, [range]);
-
-  const xKey = dataProfileGrowth.range;
 
   return (
     <>
@@ -181,9 +187,105 @@ const GrowthAdmin = () => {
           </CardContent>
         </Card>
 
-        <CardDashboard className="w-1/2 h-full">
-          <span className="font-normal text-base">User Growth</span>
-        </CardDashboard>
+        <Card className="w-1/2 h-full">
+          <CardHeader>
+            <CardTitle>User Growth</CardTitle>
+            <CardDescription>
+              Growth of new user linkedit
+            </CardDescription>
+            <CardAction>
+              {/* <Select
+                value={range}
+                onValueChange={(val) => setRange(val as TimeRange)}
+              >
+                <SelectTrigger>
+                  <SelectValue placeholder="Time Range" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="day">Day</SelectItem>
+                  <SelectItem value="week">Week</SelectItem>
+                  <SelectItem value="month">Month</SelectItem>
+                </SelectContent>
+              </Select> */}
+            </CardAction>
+          </CardHeader>
+          <CardContent>
+            <ResponsiveContainer width="100%" height={290}>
+              <AreaChart
+                data={dataUserGrowth.result}
+                margin={{ top: 20, right: 30, left: -20, bottom: 50 }}
+              >
+                <defs>
+                  <linearGradient id="colorArea" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.8} />
+                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0.1} />
+                  </linearGradient>
+                </defs>
+
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+
+                <XAxis
+                  dataKey={
+                    range === "month"
+                      ? "month"
+                      : range === "week"
+                        ? "week"
+                        : "date"
+                  }
+                  tick={{
+                    fontSize: 12,
+                    fill: "#6b7280",
+                    dx: range === "week" ? 25 : 0,
+                  }}
+                  angle={-30}
+                  textAnchor="end"
+                  height={60}
+                  axisLine={{ stroke: "#d1d5db" }}
+                  tickLine={false}
+                  tickFormatter={(value) => {
+                    if (range === "month") {
+                      return value.slice(0, 3);
+                    } else if (range === "week") {
+                      return `${value}`;
+                    } else if (range === "day") {
+                      const date = new Date(value);
+                      return date.toLocaleDateString("id-ID", {
+                        day: "2-digit",
+                        month: "short",
+                      });
+                    }
+                    return value;
+                  }}
+                />
+
+                <YAxis
+                  tick={{ fontSize: 12, fill: "#6b7280" }}
+                  axisLine={{ stroke: "#d1d5db" }}
+                  tickLine={false}
+                />
+
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "#111827",
+                    border: "none",
+                    borderRadius: 8,
+                  }}
+                  labelStyle={{ color: "#f9fafb" }}
+                  itemStyle={{ color: "#93c5fd" }}
+                  cursor={{ stroke: "#3b82f6", strokeWidth: 1 }}
+                />
+
+                <Area
+                  type="monotone"
+                  dataKey="total"
+                  stroke="#3b82f6"
+                  fill="url(#colorArea)"
+                  strokeWidth={3}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </CardContent>
+        </Card>
       </div>
 
       <div className="flex h-2/5 justify-between gap-3 items-center">

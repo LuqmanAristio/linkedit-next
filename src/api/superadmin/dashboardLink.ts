@@ -1,3 +1,18 @@
+type TimeRange = "day" | "week" | "month";
+
+type ProfileGrowthEntry = {
+  total: number;
+} & (
+  | { day: string; week?: never; month?: never }
+  | { week: string; day?: never; month?: never }
+  | { month: string; day?: never; week?: never }
+);
+
+type ProfileGrowthData = {
+  range: TimeRange;
+  result: ProfileGrowthEntry[];
+};
+
 // frontend/api/superadmin/dashboardLink.ts
 export async function fetchActiveLinks(
   token: string
@@ -52,11 +67,12 @@ export async function fetchInactiveLinks(
 }
 
 export async function fetchProfileGrowth(
-  token: string
-): Promise<{ inactive_links_count: number }> {
+  token: string,
+  range: "day" | "week" | "month" = "day"
+): Promise<ProfileGrowthData | null> {
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/profilegrowth?range=month`,
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/profilegrowth?range=${range}`,
       {
         method: "GET",
         headers: {
@@ -73,7 +89,7 @@ export async function fetchProfileGrowth(
     console.log("Profile Growth Data:", data);
     return data;
   } catch (error) {
-    console.error("Fetch count inactive link error:", error);
+    console.error("Fetch profile growth error:", error);
     throw error;
   }
 }

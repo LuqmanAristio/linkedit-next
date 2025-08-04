@@ -60,7 +60,7 @@ const OverviewAdmin = () => {
 
   if (loading) {
     return (
-      <div className="flex h-[17%] justify-between gap-3 items-center">
+      <div className="flex h-34 justify-between gap-3 items-center">
         {Array.from({ length: 4 }).map((_, i) => (
           <CardDashboard key={i} className="w-1/4 h-full flex-row">
             <div className="w-3/4 flex gap-3 flex-col justify-center items-start">
@@ -78,7 +78,7 @@ const OverviewAdmin = () => {
   }
 
   return (
-    <div className="flex h-1/5 justify-between gap-3 items-center">
+    <div className="flex h-34 justify-between gap-3 items-center">
       <CardDashboard className="w-1/4 h-full flex-row">
         <div className="w-3/4 flex gap-3 flex-col justify-center items-start">
           <span className="font-normal text-lg">Active & Inactive Users</span>

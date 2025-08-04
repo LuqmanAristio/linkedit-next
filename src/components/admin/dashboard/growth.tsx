@@ -34,21 +34,8 @@ import {
   CartesianGrid,
 } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
-
-type TimeRange = "day" | "week" | "month";
-
-type GrowthEntry = {
-  total: number;
-} & (
-  | { day: string; week?: never; month?: never }
-  | { week: string; day?: never; month?: never }
-  | { month: string; day?: never; week?: never }
-);
-
-type GrowthData = {
-  range: TimeRange;
-  result: GrowthEntry[];
-};
+import MostClickedLink from "./mostclicked";
+import type { TimeRange, GrowthData } from "@/types/admin";
 
 const GrowthAdmin = () => {
   const [rangeProfile, setRangeProfile] = useState<TimeRange>("day");
@@ -146,12 +133,28 @@ const GrowthAdmin = () => {
             </CardContent>
           </Card>
 
-          <CardDashboard className="w-2/5 h-full flex items-start justify-start p-4">
+          <CardDashboard className="w-2/5 h-full flex flex-col gap-6 py-6">
             <div className="w-full flex flex-col gap-4">
-              <Skeleton className="w-1/2 h-6" />
-              <Skeleton className="w-full h-16 rounded-lg" />
-              <Skeleton className="w-5/6 h-16 rounded-lg" />
-              <Skeleton className="w-3/4 h-16 rounded-lg" />
+              <div className="flex w-full justify-between">
+                <div className="flex w-1/2 flex-col gap-2">
+                  <Skeleton className="w-1/3 h-6 rounded" />
+                  <Skeleton className="w-1/2 h-4 rounded" />
+                </div>
+
+                <Skeleton className="w-10 h-10 rounded" />
+              </div>
+
+              <div className="flex flex-col gap-4">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="flex justify-between items-start">
+                    <div className="flex flex-col gap-2 w-4/5">
+                      <Skeleton className="w-1/5 h-4 rounded" />
+                      <Skeleton className="w-2/5 h-3 rounded" />
+                    </div>
+                    <Skeleton className="w-5 h-4 rounded" />
+                  </div>
+                ))}
+              </div>
             </div>
           </CardDashboard>
         </div>
@@ -461,9 +464,7 @@ const GrowthAdmin = () => {
             </ResponsiveContainer>
           </CardContent>
         </Card>
-        <CardDashboard className="w-2/5 h-full">
-          <span className="font-normal text-base">Most Clicked Link</span>
-        </CardDashboard>
+        <MostClickedLink />
       </div>
     </>
   );

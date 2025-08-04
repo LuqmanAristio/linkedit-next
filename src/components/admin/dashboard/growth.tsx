@@ -33,6 +33,7 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type TimeRange = "day" | "week" | "month";
 
@@ -50,7 +51,10 @@ type GrowthData = {
 };
 
 const GrowthAdmin = () => {
-  const [range, setRange] = useState<TimeRange>("day");
+  const [rangeProfile, setRangeProfile] = useState<TimeRange>("day");
+  const [rangeLink, setRangeLink] = useState<TimeRange>("day");
+  const [rangeUser, setRangeUser] = useState<TimeRange>("day");
+
   const [dataProfileGrowth, setDataProfileGrowth] = useState<GrowthData>({
     range: "day",
     result: [],
@@ -64,6 +68,8 @@ const GrowthAdmin = () => {
     result: [],
   });
 
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     const fetchLink = async () => {
       try {
@@ -74,24 +80,84 @@ const GrowthAdmin = () => {
         const userId = Number(decoded?.user_id);
         if (!userId) return;
 
-        const profileGrowth = await fetchProfileGrowth(token, range);
+        const profileGrowth = await fetchProfileGrowth(token, rangeProfile);
         if (!profileGrowth) return;
         setDataProfileGrowth(profileGrowth);
 
-        const userGrowth = await fetchUserGrowth(token, range);
+        const userGrowth = await fetchUserGrowth(token, rangeUser);
         if (!userGrowth) return;
         setDataUserGrowth(userGrowth);
 
-        const linkGrowth = await fetchLinkGrowth(token, range);
+        const linkGrowth = await fetchLinkGrowth(token, rangeLink);
         if (!linkGrowth) return;
         setDataLinkGrowth(linkGrowth);
+
+        setLoading(false);
       } catch (error) {
         console.error("❌ Error fetching link data:", error);
       }
     };
 
     fetchLink();
-  }, [range]);
+  }, [rangeLink, rangeProfile, rangeUser]);
+
+  if (loading) {
+    return (
+      <>
+        <div className="flex h-2/5 justify-between gap-3 items-center">
+          {[...Array(2)].map((_, i) => (
+            <Card className="w-1/2 h-full" key={i}>
+              <CardHeader>
+                <CardTitle>
+                  <Skeleton className="w-1/3 h-6" /> {/* Simulasi Title */}
+                </CardTitle>
+                <CardDescription>
+                  <Skeleton className="w-2/3 h-4" />{" "}
+                  {/* Simulasi Description */}
+                </CardDescription>
+                <CardAction>
+                  <Skeleton className="w-24 h-8 rounded-md" />{" "}
+                  {/* Simulasi Select */}
+                </CardAction>
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="w-full h-[200px] pb-12 rounded-lg" />{" "}
+                {/* Simulasi Chart */}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+
+        <div className="flex h-2/5 justify-between gap-3 items-center">
+          <Card className="w-3/5 h-full">
+            <CardHeader>
+              <CardTitle>
+                <Skeleton className="w-1/4 h-6" />
+              </CardTitle>
+              <CardDescription>
+                <Skeleton className="w-3/4 h-4" />
+              </CardDescription>
+              <CardAction>
+                <Skeleton className="w-24 h-8 rounded-md" />
+              </CardAction>
+            </CardHeader>
+            <CardContent>
+              <Skeleton className="w-full h-[200px] pb-12 rounded-lg" />
+            </CardContent>
+          </Card>
+
+          <CardDashboard className="w-2/5 h-full flex items-start justify-start p-4">
+            <div className="w-full flex flex-col gap-4">
+              <Skeleton className="w-1/2 h-6" />
+              <Skeleton className="w-full h-16 rounded-lg" />
+              <Skeleton className="w-5/6 h-16 rounded-lg" />
+              <Skeleton className="w-3/4 h-16 rounded-lg" />
+            </div>
+          </CardDashboard>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -104,8 +170,8 @@ const GrowthAdmin = () => {
             </CardDescription>
             <CardAction>
               <Select
-                value={range}
-                onValueChange={(val) => setRange(val as TimeRange)}
+                value={rangeProfile}
+                onValueChange={(val) => setRangeProfile(val as TimeRange)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Time Range" />
@@ -135,16 +201,16 @@ const GrowthAdmin = () => {
 
                 <XAxis
                   dataKey={
-                    range === "month"
+                    rangeProfile === "month"
                       ? "month"
-                      : range === "week"
+                      : rangeProfile === "week"
                         ? "week"
                         : "date"
                   }
                   tick={{
                     fontSize: 12,
                     fill: "#6b7280",
-                    dx: range === "week" ? 25 : 0,
+                    dx: rangeProfile === "week" ? 25 : 0,
                   }}
                   angle={-30}
                   textAnchor="end"
@@ -152,11 +218,11 @@ const GrowthAdmin = () => {
                   axisLine={{ stroke: "#d1d5db" }}
                   tickLine={false}
                   tickFormatter={(value) => {
-                    if (range === "month") {
+                    if (rangeProfile === "month") {
                       return value.slice(0, 3); // ex: Jan, Feb
-                    } else if (range === "week") {
+                    } else if (rangeProfile === "week") {
                       return `${value}`;
-                    } else if (range === "day") {
+                    } else if (rangeProfile === "day") {
                       const date = new Date(value);
                       return date.toLocaleDateString("id-ID", {
                         day: "2-digit",
@@ -202,8 +268,8 @@ const GrowthAdmin = () => {
             <CardDescription>Growth of new user linkedit</CardDescription>
             <CardAction>
               <Select
-                value={range}
-                onValueChange={(val) => setRange(val as TimeRange)}
+                value={rangeUser}
+                onValueChange={(val) => setRangeUser(val as TimeRange)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Time Range" />
@@ -233,16 +299,16 @@ const GrowthAdmin = () => {
 
                 <XAxis
                   dataKey={
-                    range === "month"
+                    rangeUser === "month"
                       ? "month"
-                      : range === "week"
+                      : rangeUser === "week"
                         ? "week"
                         : "date"
                   }
                   tick={{
                     fontSize: 12,
                     fill: "#6b7280",
-                    dx: range === "week" ? 25 : 0,
+                    dx: rangeUser === "week" ? 25 : 0,
                   }}
                   angle={-30}
                   textAnchor="end"
@@ -250,11 +316,11 @@ const GrowthAdmin = () => {
                   axisLine={{ stroke: "#d1d5db" }}
                   tickLine={false}
                   tickFormatter={(value) => {
-                    if (range === "month") {
+                    if (rangeUser === "month") {
                       return value.slice(0, 3);
-                    } else if (range === "week") {
+                    } else if (rangeUser === "week") {
                       return `${value}`;
-                    } else if (range === "day") {
+                    } else if (rangeUser === "day") {
                       const date = new Date(value);
                       return date.toLocaleDateString("id-ID", {
                         day: "2-digit",
@@ -304,8 +370,8 @@ const GrowthAdmin = () => {
             </CardDescription>
             <CardAction>
               <Select
-                value={range}
-                onValueChange={(val) => setRange(val as TimeRange)}
+                value={rangeLink}
+                onValueChange={(val) => setRangeLink(val as TimeRange)}
               >
                 <SelectTrigger>
                   <SelectValue placeholder="Time Range" />
@@ -319,7 +385,7 @@ const GrowthAdmin = () => {
             </CardAction>
           </CardHeader>
           <CardContent>
-            <ResponsiveContainer width="100%" height={290}>
+            <ResponsiveContainer width="100%" height={280}>
               <AreaChart
                 data={dataLinkGrowth.result}
                 margin={{ top: 20, right: 30, left: -20, bottom: 50 }}
@@ -335,16 +401,16 @@ const GrowthAdmin = () => {
 
                 <XAxis
                   dataKey={
-                    range === "month"
+                    rangeLink === "month"
                       ? "month"
-                      : range === "week"
+                      : rangeLink === "week"
                         ? "week"
                         : "date"
                   }
                   tick={{
                     fontSize: 12,
                     fill: "#6b7280",
-                    dx: range === "week" ? 25 : 0,
+                    dx: rangeLink === "week" ? 25 : 0,
                   }}
                   angle={-30}
                   textAnchor="end"
@@ -352,11 +418,11 @@ const GrowthAdmin = () => {
                   axisLine={{ stroke: "#d1d5db" }}
                   tickLine={false}
                   tickFormatter={(value) => {
-                    if (range === "month") {
+                    if (rangeLink === "month") {
                       return value.slice(0, 3); // ex: Jan, Feb
-                    } else if (range === "week") {
+                    } else if (rangeLink === "week") {
                       return `${value}`;
-                    } else if (range === "day") {
+                    } else if (rangeLink === "day") {
                       const date = new Date(value);
                       return date.toLocaleDateString("id-ID", {
                         day: "2-digit",

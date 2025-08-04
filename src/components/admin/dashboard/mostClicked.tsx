@@ -18,25 +18,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { decodeJWT } from "@/helper/decrypt";
 import { getCookie } from "@/helper/getCookie";
 import { useEffect, useState } from "react";
-
-type TimeRange = "day" | "week" | "month";
-
-type MostClick = {
-  title: string;
-  profile: string;
-  total: number;
-};
-
-type MostClickData = {
-  range: TimeRange;
-  data: MostClick[];
-};
+import type { MostClickData, TimeRange } from "@/types/admin";
 
 const MostClickedLink = () => {
   const [mostClicked, setMostClicked] = useState<MostClickData>({
     range: "day",
     data: [],
   });
+  const [range, setRange] = useState<TimeRange>("day");
 
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -50,7 +39,7 @@ const MostClickedLink = () => {
         const userId = Number(decoded?.user_id);
         if (!userId) return;
 
-        const mostClickedData = await fetchMostClickedLink(token);
+        const mostClickedData = await fetchMostClickedLink(token, range);
         if (!mostClickedData) return;
         setMostClicked(mostClickedData);
       } catch (error) {
@@ -60,7 +49,7 @@ const MostClickedLink = () => {
       }
     };
     fetchData();
-  }, []);
+  }, [range]);
 
   return (
     <Card className="w-2/5 h-full">
@@ -68,7 +57,10 @@ const MostClickedLink = () => {
         <CardTitle>Most Clicked Link</CardTitle>
         <CardDescription>Top clicked link by user</CardDescription>
         <CardAction>
-          <Select>
+          <Select
+            value={range}
+            onValueChange={(val) => setRange(val as TimeRange)}
+          >
             <SelectTrigger>
               <SelectValue placeholder="Time Range" />
             </SelectTrigger>

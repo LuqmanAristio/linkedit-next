@@ -34,7 +34,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
-import MostClickedLink from "./mostclicked";
+import MostClickedLink from "./mostClicked";
 import type { TimeRange, GrowthData } from "@/types/admin";
 
 const GrowthAdmin = () => {
@@ -181,8 +181,8 @@ const GrowthAdmin = () => {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="day">Day</SelectItem>
-                  <SelectItem value="week">Week</SelectItem>
                   <SelectItem value="month">Month</SelectItem>
+                  <SelectItem value="year">Year</SelectItem>
                 </SelectContent>
               </Select>
             </CardAction>

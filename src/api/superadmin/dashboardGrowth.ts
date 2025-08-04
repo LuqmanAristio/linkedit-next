@@ -1,17 +1,4 @@
-type TimeRange = "day" | "week" | "month";
-
-type GrowthEntry = {
-  total: number;
-} & (
-  | { day: string; week?: never; month?: never }
-  | { week: string; day?: never; month?: never }
-  | { month: string; day?: never; week?: never }
-);
-
-type GrowthData = {
-  range: TimeRange;
-  result: GrowthEntry[];
-};
+import type { MostClickData, GrowthData } from "@/types/admin";
 
 export async function fetchProfileGrowth(
   token: string,
@@ -90,6 +77,33 @@ export async function fetchLinkGrowth(
     return data;
   } catch (error) {
     console.error("Fetch link growth error:", error);
+    throw error;
+  }
+}
+
+export async function fetchMostClickedLink(
+  token: string,
+  range: "day" | "week" | "month" = "day"
+): Promise<MostClickData | null> {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/mostclickedlink?range=${range}`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch most clicked link data");
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Fetch most clicked link error:", error);
     throw error;
   }
 }

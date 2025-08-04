@@ -60,18 +60,16 @@ const OverviewAdmin = () => {
 
   if (loading) {
     return (
-      <div className="flex h-1/5 justify-between gap-3 items-center">
+      <div className="flex h-[17%] justify-between gap-3 items-center">
         {Array.from({ length: 4 }).map((_, i) => (
-          <CardDashboard
-            key={i}
-            className="w-1/4 h-full flex-row items-center gap-4 p-4"
-          >
-            <div className="w-3/4 flex flex-col gap-3">
-              <Skeleton className="h-5 w-3/4" /> {/* Title */}
-              <Skeleton className="h-10 w-1/2" /> {/* Count */}
+          <CardDashboard key={i} className="w-1/4 h-full flex-row">
+            <div className="w-3/4 flex gap-3 flex-col justify-center items-start">
+              <Skeleton className="h-6 w-3/4" /> {/* Title (match text-lg) */}
+              <Skeleton className="h-9 w-1/2" /> {/* Count (match text-3xl) */}
             </div>
-            <div className="w-1/4 flex justify-center">
-              <Skeleton className="h-10 w-10 rounded-full" /> {/* Icon */}
+            <div className="w-1/4 flex items-center justify-center">
+              <Skeleton className="h-[30px] w-[30px] rounded-full" />{" "}
+              {/* Icon (30px) */}
             </div>
           </CardDashboard>
         ))}
@@ -84,43 +82,43 @@ const OverviewAdmin = () => {
       <CardDashboard className="w-1/4 h-full flex-row">
         <div className="w-3/4 flex gap-3 flex-col justify-center items-start">
           <span className="font-normal text-lg">Active & Inactive Users</span>
-          <h2 className="font-bold text-5xl">
-            {activeUserCount - 1} <span className="font-normal">&</span>{" "}
-            {inactiveUserCount}
+          <h2 className="font-bold text-3xl">
+            {activeUserCount - 1 || 0} <span className="font-normal">&</span>{" "}
+            {inactiveUserCount || 0}
           </h2>
         </div>
         <div className="w-1/4 flex items-center justify-center">
-          <Users size={40} />
+          <Users size={30} />
         </div>
       </CardDashboard>
       <CardDashboard className="w-1/4 h-full flex-row">
         <div className="w-3/4 flex gap-3 flex-col justify-center items-start">
           <span className="font-normal text-lg">Active Profiles</span>
-          <h2 className="font-bold text-5xl">{activeProfileCount}</h2>
+          <h2 className="font-bold text-3xl">{activeProfileCount}</h2>
         </div>
         <div className="w-1/4 flex items-center justify-center">
-          <ExternalLink size={40} />
+          <ExternalLink size={30} />
         </div>
       </CardDashboard>
       <CardDashboard className="w-1/4 h-full flex-row">
         <div className="w-3/4 flex gap-3 flex-col justify-center items-start">
           <span className="font-normal text-lg">Active & Inactive Links</span>
-          <h2 className="font-bold text-5xl">
+          <h2 className="font-bold text-3xl">
             {activeLinkCount} <span className="font-normal">&</span>{" "}
             {inactiveLinkCount}
           </h2>
         </div>
         <div className="w-1/4 flex items-center justify-center">
-          <Link size={40} />
+          <Link size={30} />
         </div>
       </CardDashboard>
       <CardDashboard className="w-1/4 h-full flex-row">
         <div className="w-3/4 flex gap-3 flex-col justify-center items-start">
           <span className="font-normal text-lg">Link Clicked</span>
-          <h2 className="font-bold text-5xl">0</h2>
+          <h2 className="font-bold text-3xl">0</h2>
         </div>
         <div className="w-1/4 flex items-center justify-center">
-          <ChartSpline size={40} />
+          <ChartSpline size={30} />
         </div>
       </CardDashboard>
     </div>

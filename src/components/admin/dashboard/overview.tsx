@@ -3,6 +3,7 @@
 import {
   fetchActiveLinks,
   fetchInactiveLinks,
+  fetchTotalLinkClicked,
 } from "@/api/superadmin/dashboardLink";
 import { fetchActiveProfiles } from "@/api/superadmin/dashboardProfile";
 import {
@@ -22,6 +23,7 @@ const OverviewAdmin = () => {
   const [activeUserCount, setActiveUserCount] = useState<number>(0);
   const [inactiveUserCount, setInactiveUserCount] = useState<number>(0);
   const [activeProfileCount, setActiveProfileCount] = useState<number>(0);
+  const [totalClickLinkCount, setTotalClickLinkCount] = useState<number>(0);
 
   const [loading, setLoading] = useState(true);
 
@@ -37,17 +39,17 @@ const OverviewAdmin = () => {
 
         const activeRes = await fetchActiveLinks(token);
         const inactiveRes = await fetchInactiveLinks(token);
-
         const activeUser = await fetchActiveUsers(token);
         const inactiveUser = await fetchInactiveUsers(token);
-
         const activeProfile = await fetchActiveProfiles(token);
+        const totalClickLink = await fetchTotalLinkClicked(token);
 
         setActiveLinkCount(activeRes.active_links_count);
         setInactiveLinkCount(inactiveRes.inactive_links_count);
         setActiveUserCount(activeUser.active_users_count);
         setInactiveUserCount(inactiveUser.inactive_users_count);
         setActiveProfileCount(activeProfile.active_profiles_count);
+        setTotalClickLinkCount(totalClickLink.total);
 
         setLoading(false);
       } catch (error) {
@@ -115,7 +117,7 @@ const OverviewAdmin = () => {
       <CardDashboard className="w-1/4 h-full flex-row">
         <div className="w-3/4 flex gap-3 flex-col justify-center items-start">
           <span className="font-normal text-lg">Link Clicked</span>
-          <h2 className="font-bold text-3xl">0</h2>
+          <h2 className="font-bold text-3xl">{totalClickLinkCount || 0}</h2>
         </div>
         <div className="w-1/4 flex items-center justify-center">
           <ChartSpline size={30} />

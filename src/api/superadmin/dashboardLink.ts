@@ -50,3 +50,29 @@ export async function fetchInactiveLinks(
     throw error;
   }
 }
+
+export async function fetchTotalLinkClicked(
+  token: string
+): Promise<{ total: number }> {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/totalclickedlink`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch total clicked links");
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Fetch count total clicked link error:", error);
+    throw error;
+  }
+}

@@ -171,20 +171,18 @@ export const LinkCard: React.FC<LinkCardProps> = ({
         onClick={handleLinkClick}
       >
         <Link href={link.URL} target="_blank" rel="noopener noreferrer">
-          <div className="w-[40px] h-[40px] rounded-full overflow-hidden">
-            <Image
-              src={
-                link.icon == null || link.icon == ""
-                  ? `/images/profil.jpeg`
-                  : `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${link.icon}`
-              }
-              alt="Icon"
-              width={40}
-              height={40}
-              className="w-full h-full object-cover"
-              loading="lazy"
-            />
-          </div>
+          {link.icon && link.icon !== "" && (
+            <div className="w-[40px] h-[40px] rounded-full overflow-hidden">
+              <Image
+                src={`${process.env.NEXT_PUBLIC_BACKEND_API_URL}/${link.icon}`}
+                alt="Icon"
+                width={40}
+                height={40}
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          )}
           {link.Title}
         </Link>
       </Button>

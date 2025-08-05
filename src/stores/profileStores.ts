@@ -9,6 +9,7 @@ interface ProfileState {
     token: string,
     forceRefetch?: boolean
   ) => Promise<void>;
+  resetProfiles: () => void;
 }
 
 export const useProfileStore = create<ProfileState>((set) => ({
@@ -29,4 +30,6 @@ export const useProfileStore = create<ProfileState>((set) => ({
       console.error("❌ Failed to fetch and set profiles:", error);
     }
   },
+
+  resetProfiles: () => set({ profiles: [] }),
 }));

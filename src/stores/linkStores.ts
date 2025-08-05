@@ -16,6 +16,7 @@ interface LinkState {
   setLinks: (links: Link[]) => void;
   fetchAndSetLinks: (userId: number, token: string) => Promise<void>;
   refetchLinks: (userId: number, token: string) => Promise<void>;
+  resetLinks: () => void;
 }
 
 export const useLinkStore = create<LinkState>((set, get) => ({
@@ -45,4 +46,6 @@ export const useLinkStore = create<LinkState>((set, get) => ({
       console.error("❌ Failed to refetch links:", error);
     }
   },
+
+  resetLinks: () => set({ links: [] }),
 }));

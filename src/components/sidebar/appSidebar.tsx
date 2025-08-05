@@ -28,6 +28,9 @@ import { getCookie } from "@/helper/getCookie";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { sidebarMenu } from "@/constant/sidebarMenu";
+import { useLinkStore } from "@/stores/linkStores";
+import { useProfileStore } from "@/stores/profileStores";
+import { useUserStore } from "@/stores/userStores";
 
 export function AppSidebar() {
   const route = useRouter();
@@ -55,6 +58,9 @@ export function AppSidebar() {
 
   const handleSignOut = () => {
     sessionStorage.removeItem("user_id");
+    useUserStore.getState().clearUser();
+    useLinkStore.getState().resetLinks();
+    useProfileStore.getState().resetProfiles();
     document.cookie =
       "authToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
     route.push("/auth/login");

@@ -8,7 +8,7 @@ type GrowthEntry = {
   | { month: string; day?: never; week?: never }
 );
 
-type MostClick = {
+export type MostClick = {
   title: string;
   profile: string;
   total: number;

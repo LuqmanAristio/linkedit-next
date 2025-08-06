@@ -14,8 +14,10 @@ export function middleware(request: NextRequest) {
 
     if (token && isAuthPage) {
         const data = decodeJWT(token || "");
-        if (data) {
+        if (data && data.role === `client`) {
             return NextResponse.redirect(new URL("/dashboard", request.url));
+        } else if (data && data.role === `admin`) {
+            return NextResponse.redirect(new URL("/admin", request.url));
         } else {
             return NextResponse.redirect(new URL("/auth/login", request.url));
         }

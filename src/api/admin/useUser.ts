@@ -26,8 +26,8 @@ export async function fetchUser(id: number, token: string): Promise<User> {
     const user = {
       name: data.user.Name,
       email: data.user.Email,
-      avatar: data.user.avatar_user,
-      role: data.user.role,
+      avatar: data.user.Avatar_user,
+      role: data.user.Role,
     };
 
     useUserStore.getState().setUser(user);

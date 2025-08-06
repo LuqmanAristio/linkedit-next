@@ -1,3 +1,5 @@
+import type { User } from "@/types/admin";
+
 export async function fetchActiveUsers(
   token: string
 ): Promise<{ active_users_count: number }> {
@@ -48,6 +50,32 @@ export async function fetchInactiveUsers(
     return data;
   } catch (error) {
     console.error("Fetch count inactive users error:", error);
+    throw error;
+  }
+}
+
+export async function fetchAllUsers(
+  token: string
+): Promise<User | null> {
+  try {
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/allUsers`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to fetch all users");
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Fetch all users error:", error);
     throw error;
   }
 }

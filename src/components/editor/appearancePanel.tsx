@@ -24,7 +24,7 @@ import {
   buildGradient,
   parseGradient,
 } from "@/lib/gradient";
-import { backgroundKind, mediaUrl } from "@/lib/profileStyle";
+import { type BackgroundKind, backgroundKind, mediaUrl } from "@/lib/profileStyle";
 
 import { ColorField } from "./colorField";
 
@@ -52,7 +52,23 @@ export function AppearancePanel({
   backgroundPreview,
   onBackgroundFile,
 }: AppearancePanelProps) {
-  const kind = backgroundKind(style);
+  /*
+    The selected tab cannot be derived from the style alone. Choosing "Photo"
+    clears the colour and gradient but has no image yet, and backgroundKind()
+    reads that empty state as "color" — which snapped the tab straight back and
+    made the photo option impossible to reach. So the tab is local state, and
+    only re-syncs when the style actually carries a background.
+  */
+  const derivedKind = backgroundKind(style);
+  const hasBackground = Boolean(
+    style.backgroundImage || style.backgroundGradient || style.backgroundColor
+  );
+  const [kind, setKind] = useState<BackgroundKind>(derivedKind);
+
+  useEffect(() => {
+    if (hasBackground) setKind(derivedKind);
+  }, [hasBackground, derivedKind]);
+
   const [gradient, setGradient] = useState(() =>
     parseGradient(style.backgroundGradient)
   );
@@ -73,7 +89,10 @@ export function AppearancePanel({
     });
   };
 
-  const handleModeChange = (mode: string) => {
+  const handleModeChange = (value: string) => {
+    const mode = value as BackgroundKind;
+    setKind(mode);
+
     if (mode === "color") {
       onBackgroundFile(null);
       onStyleChange({

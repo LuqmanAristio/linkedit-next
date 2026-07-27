@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { PageHeader } from "@/components/dashboard/pageHeader";
 import { fetchAllUsers } from "@/api/superadmin/dashboardUser";
 import { CardDashboard } from "@/components/card/cardDashboard";
 import { StatCard } from "@/components/card/statCard";
@@ -117,12 +118,10 @@ export default function AdminUsers() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">Users</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Everyone registered on this instance.
-        </p>
-      </div>
+      <PageHeader
+        title="Users"
+        description="Everyone registered on this instance."
+      />
 
       {loading ? (
         <SkeletonStatCards />

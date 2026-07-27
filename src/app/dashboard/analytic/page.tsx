@@ -4,6 +4,7 @@ import { Eye, MousePointerClick } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { PageHeader } from "@/components/dashboard/pageHeader";
 import { CardDashboard } from "@/components/card/cardDashboard";
 import { StatCard } from "@/components/card/statCard";
 import LinkClickChart from "@/components/chart/linkClickChart";
@@ -14,6 +15,7 @@ import {
   SkeletonTable,
 } from "@/components/loading/skeletonLoading";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/emptyState";
 import { useSession } from "@/hooks/useSession";
 import { useLinkStore } from "@/stores/linkStores";
 import { useProfileStore } from "@/stores/profileStores";
@@ -65,17 +67,15 @@ export default function Analytic() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">Analytics</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Where your traffic comes from and what people actually click.
-        </p>
-      </div>
+      <PageHeader
+        title="Analytics"
+        description="Where your traffic comes from and what people actually click."
+      />
 
       {loading ? (
         <SkeletonStatCards count={2} />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="animate-stagger grid gap-4 sm:grid-cols-2">
           <StatCard
             label="Total page views"
             value={totals.views}
@@ -112,11 +112,9 @@ export default function Analytic() {
           {loading ? (
             <SkeletonTable rows={5} />
           ) : rankedProfiles.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
-              No pages yet.
-            </p>
+            <EmptyState size="sm" title="No pages yet" />
           ) : (
-            <ul className="divide-y">
+            <ul className="animate-fade-in divide-y">
               {rankedProfiles.map((profile) => (
                 <li
                   key={profile.id}
@@ -141,11 +139,9 @@ export default function Analytic() {
           {loading ? (
             <SkeletonTable rows={5} />
           ) : rankedLinks.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
-              No links yet.
-            </p>
+            <EmptyState size="sm" title="No links yet" />
           ) : (
-            <ul className="divide-y">
+            <ul className="animate-fade-in divide-y">
               {rankedLinks.map((link, index) => (
                 <li
                   key={`${link.profile_id}-${link.url}-${index}`}

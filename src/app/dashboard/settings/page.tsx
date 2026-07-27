@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { PageHeader } from "@/components/dashboard/pageHeader";
 import { handleEditUser } from "@/api/admin/editUser";
 import { handleEditUserImage } from "@/api/admin/editUserImage";
 import { fetchUser } from "@/api/admin/useUser";
@@ -89,12 +90,10 @@ export default function Settings() {
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">Account</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Your details across every page you own.
-        </p>
-      </div>
+      <PageHeader
+        title="Account"
+        description="Your details across every page you own."
+      />
 
       <CardDashboard>
         <form onSubmit={handleSave} className="flex flex-col gap-6">

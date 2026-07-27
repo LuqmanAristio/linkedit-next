@@ -27,6 +27,7 @@ import { ProfileRenderer } from "@/components/profile/profileRenderer";
 import { ShareDialog } from "@/components/profile/shareDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/emptyState";
 import {
   Dialog,
   DialogContent,
@@ -219,19 +220,23 @@ export function ProfileEditor({ slug }: { slug: string }) {
 
   if (notFound || !profile || !draft || !previewProfile) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-20 text-center">
-        <p className="text-lg font-semibold">Profile not found</p>
-        <p className="text-muted-foreground mt-1 text-sm">
-          <span className="font-mono">@{slug}</span> does not exist or is not
-          yours.
-        </p>
-        <Button variant="outline" className="mt-6" asChild>
-          <Link href="/dashboard/profile">
-            <ArrowLeft className="size-4" />
-            Back to profiles
-          </Link>
-        </Button>
-      </div>
+      <EmptyState
+        title="Profile not found"
+        description={
+          <>
+            <span className="font-mono">@{slug}</span> does not exist or is not
+            yours.
+          </>
+        }
+        action={
+          <Button variant="outline" asChild>
+            <Link href="/dashboard/profile">
+              <ArrowLeft className="size-4" />
+              Back to profiles
+            </Link>
+          </Button>
+        }
+      />
     );
   }
 

@@ -23,6 +23,7 @@ import { toast } from "sonner";
 import type { Link as LinkType } from "@/api/admin/getProfileBySlug";
 import { reorderLinks } from "@/api/admin/reorderLinks";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/emptyState";
 import { sortLinks } from "@/lib/profileStyle";
 
 import { LinkRow } from "./linkRow";
@@ -77,19 +78,17 @@ export function LinkListEditor({
 
   if (ordered.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-xl border border-dashed px-6 py-12 text-center">
-        <div className="bg-accent text-accent-foreground flex size-12 items-center justify-center rounded-full">
-          <Link2 className="size-5" />
-        </div>
-        <p className="mt-4 font-semibold">No links yet</p>
-        <p className="text-muted-foreground mt-1 max-w-xs text-sm">
-          Add your first link and it will appear on your page straight away.
-        </p>
-        <Button className="mt-5" onClick={onAddLink}>
-          <Plus className="size-4" />
-          Add your first link
-        </Button>
-      </div>
+      <EmptyState
+        icon={Link2}
+        title="No links yet"
+        description="Add your first link and it will appear on your page straight away."
+        action={
+          <Button onClick={onAddLink}>
+            <Plus className="size-4" />
+            Add your first link
+          </Button>
+        }
+      />
     );
   }
 

@@ -4,8 +4,10 @@ import { SquareUserRound } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { CardProfile } from "@/components/card/cardProfile";
+import { PageHeader } from "@/components/dashboard/pageHeader";
 import CreateProfile from "@/components/dialog/createProfile";
 import { SkeletonCardProfile } from "@/components/loading/skeletonLoading";
+import { EmptyState } from "@/components/ui/emptyState";
 import { useSession } from "@/hooks/useSession";
 import { useProfileStore } from "@/stores/profileStores";
 
@@ -36,15 +38,11 @@ export default function ProfileComponents() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">My pages</h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            Every bio page you own. Each one has its own handle and links.
-          </p>
-        </div>
-        <CreateProfile />
-      </div>
+      <PageHeader
+        title="My pages"
+        description="Every bio page you own. Each one has its own handle and links."
+        action={<CreateProfile />}
+      />
 
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -53,19 +51,12 @@ export default function ProfileComponents() {
           ))}
         </div>
       ) : profiles.length === 0 ? (
-        <div className="flex flex-col items-center rounded-xl border border-dashed px-6 py-16 text-center">
-          <div className="bg-accent text-accent-foreground flex size-14 items-center justify-center rounded-2xl">
-            <SquareUserRound className="size-6" />
-          </div>
-          <p className="mt-4 text-lg font-semibold">No pages yet</p>
-          <p className="text-muted-foreground mt-1 max-w-sm text-sm">
-            Claim a handle and you&apos;ll get a shareable page you can fill
-            with links.
-          </p>
-          <div className="mt-6">
-            <CreateProfile />
-          </div>
-        </div>
+        <EmptyState
+          icon={SquareUserRound}
+          title="No pages yet"
+          description="Claim a handle and you'll get a shareable page you can fill with links."
+          action={<CreateProfile />}
+        />
       ) : (
         <div className="animate-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {profiles.map((profile) => (

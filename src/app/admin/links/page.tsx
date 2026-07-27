@@ -5,6 +5,7 @@ import { EyeOff, Link2, MousePointerClick } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { PageHeader } from "@/components/dashboard/pageHeader";
 import { fetchMostClickedLink } from "@/api/superadmin/dashboardGrowth";
 import {
   fetchActiveLinks,
@@ -100,12 +101,10 @@ export default function AdminLinks() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold">Links</h1>
-        <p className="text-muted-foreground mt-1 text-sm">
-          Link volume and what people click across every page.
-        </p>
-      </div>
+      <PageHeader
+        title="Links"
+        description="Link volume and what people click across every page."
+      />
 
       {!totals ? (
         <SkeletonStatCards count={3} />

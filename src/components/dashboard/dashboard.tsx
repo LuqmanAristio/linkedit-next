@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { CardDashboard } from "@/components/card/cardDashboard";
+import { PageHeader } from "@/components/dashboard/pageHeader";
 import { StatCard } from "@/components/card/statCard";
 import ProfileAnalyticUser from "@/components/chart/profileAnalyticUser";
 import {
@@ -22,6 +23,7 @@ import {
 } from "@/components/loading/skeletonLoading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/emptyState";
 import { useSession } from "@/hooks/useSession";
 import { useLinkStore } from "@/stores/linkStores";
 import { useProfileStore } from "@/stores/profileStores";
@@ -80,27 +82,23 @@ const DashboardComponents = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">
-            {firstName ? `Welcome back, ${firstName}` : "Overview"}
-          </h1>
-          <p className="text-muted-foreground mt-1 text-sm">
-            How your pages and links are performing.
-          </p>
-        </div>
-        <Button asChild>
-          <Link href="/dashboard/profile">
-            <Plus className="size-4" />
-            Manage pages
-          </Link>
-        </Button>
-      </div>
+      <PageHeader
+        title={firstName ? `Welcome back, ${firstName}` : "Overview"}
+        description="How your pages and links are performing."
+        action={
+          <Button asChild>
+            <Link href="/dashboard/profile">
+              <Plus className="size-4" />
+              Manage pages
+            </Link>
+          </Button>
+        }
+      />
 
       {loading ? (
         <SkeletonStatCards />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="animate-stagger grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             label="Pages"
             value={profiles.length}
@@ -139,8 +137,9 @@ const DashboardComponents = () => {
             <SkeletonTable rows={4} />
           ) : topProfiles.length === 0 ? (
             <EmptyState
-              message="No pages yet"
-              hint="Create your first page to start collecting links."
+              size="sm"
+              title="No pages yet"
+              description="Create your first page to start collecting links."
               action={
                 <Button size="sm" asChild>
                   <Link href="/dashboard/profile">Create a page</Link>
@@ -148,7 +147,7 @@ const DashboardComponents = () => {
               }
             />
           ) : (
-            <ul className="divide-y">
+            <ul className="animate-fade-in divide-y">
               {topProfiles.map((profile) => (
                 <li
                   key={profile.id}
@@ -189,11 +188,12 @@ const DashboardComponents = () => {
             <SkeletonTable rows={4} />
           ) : topLinks.length === 0 ? (
             <EmptyState
-              message="No links yet"
-              hint="Links you add to a page show up here."
+              size="sm"
+              title="No links yet"
+              description="Links you add to a page show up here."
             />
           ) : (
-            <ul className="divide-y">
+            <ul className="animate-fade-in divide-y">
               {topLinks.map((link, index) => (
                 <li
                   key={`${link.profile_id}-${link.url}-${index}`}
@@ -233,22 +233,5 @@ const DashboardComponents = () => {
   );
 };
 
-function EmptyState({
-  message,
-  hint,
-  action,
-}: {
-  message: string;
-  hint: string;
-  action?: React.ReactNode;
-}) {
-  return (
-    <div className="flex flex-col items-center rounded-lg border border-dashed px-4 py-10 text-center">
-      <p className="text-sm font-semibold">{message}</p>
-      <p className="text-muted-foreground mt-1 text-xs">{hint}</p>
-      {action && <div className="mt-4">{action}</div>}
-    </div>
-  );
-}
 
 export default DashboardComponents;

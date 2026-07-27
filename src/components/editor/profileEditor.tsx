@@ -25,7 +25,6 @@ import {
 import { PhonePreview } from "@/components/profile/phonePreview";
 import { ProfileRenderer } from "@/components/profile/profileRenderer";
 import { ShareDialog } from "@/components/profile/shareDialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/emptyState";
 import {
@@ -39,6 +38,7 @@ import { SkeletonProfileEditor } from "@/components/loading/skeletonLoading";
 import { displayProfileUrl, publicProfileUrl } from "@/lib/publicUrl";
 
 import { AppearancePanel } from "./appearancePanel";
+import { SaveStatus } from "./saveStatus";
 import { CreateLinkDialog } from "./createLinkDialog";
 import { LinkListEditor } from "./linkListEditor";
 import { ProfileFieldsPanel } from "./profileFieldsPanel";
@@ -60,7 +60,21 @@ export function ProfileEditor({ slug }: { slug: string }) {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
-  const [saving, setSaving] = useState(false);
+
+  type SaveStatus = "idle" | "saving" | "saved" | "error";
+  const [status, setStatus] = useState<SaveStatus>("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  // Refs so the debounced save always reads the latest values without being
+  // torn down and rescheduled on every keystroke.
+  const savingRef = useRef(false);
+  const queuedRef = useRef(false);
+  const draftRef = useRef<Draft | null>(null);
+  const profileRef = useRef<Profile | null>(null);
+  const avatarFileRef = useRef<File | null>(null);
+  const backgroundFileRef = useRef<File | null>(null);
+  /** Fingerprint of the edit that failed, so a dead server is not retried in a loop. */
+  const failedAtRef = useRef<string | null>(null);
 
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -101,6 +115,118 @@ export function ProfileEditor({ slug }: { slug: string }) {
     load();
   }, [load]);
 
+  /**
+   * Writes whatever currently differs from the server copy.
+   *
+   * Runs behind a single in-flight guard: edits made while a write is in the
+   * air set `queued` instead of starting a second, racing request. That keeps
+   * the ordering below intact, which matters because the background upload
+   * clears style columns server-side and so has to land after the style write.
+   */
+  const save = useCallback(async () => {
+    const current = draftRef.current;
+    const base = profileRef.current;
+    if (!current || !base) return;
+
+    if (savingRef.current) {
+      queuedRef.current = true;
+      return;
+    }
+    savingRef.current = true;
+    setStatus("saving");
+
+    const snapshot = { ...current, style: { ...current.style } };
+    const avatar = avatarFileRef.current;
+    const background = backgroundFileRef.current;
+
+    try {
+      const okProfile = await handleEditProfile(
+        base.slug,
+        snapshot.title,
+        snapshot.bio,
+        base.avatar,
+        base.theme
+      );
+      if (!okProfile) throw new Error("Could not save your profile details");
+
+      // This endpoint replaces every style column, so the current background
+      // values have to ride along or they'd be wiped.
+      const okStyle = await handleEditProfileStyle(
+        base.id,
+        snapshot.style.backgroundColor,
+        snapshot.style.titleColor,
+        snapshot.style.bioColor,
+        snapshot.style.font,
+        snapshot.style.backgroundImage,
+        snapshot.style.slugColor,
+        snapshot.style.slugBackgroundColor,
+        snapshot.style.titleBackgroundColor,
+        snapshot.style.bioBackgroundColor,
+        snapshot.style.backgroundGradient
+      );
+      if (!okStyle) throw new Error("Could not save your appearance");
+
+      if (avatar) {
+        const formData = new FormData();
+        formData.append("avatar", avatar);
+        const ok = await handleEditProfileImage(base.slug, formData);
+        if (!ok) throw new Error("Could not upload your profile picture");
+        setAvatarFile((f) => (f === avatar ? null : f));
+      }
+
+      if (background) {
+        const formData = new FormData();
+        formData.append("background_image", background);
+        const ok = await handleEditProfileBackground(base.id, formData);
+        if (!ok) throw new Error("Could not upload your background");
+        setBackgroundFile((f) => (f === background ? null : f));
+      }
+
+      // Advance the baseline to exactly what was written, so anything typed
+      // during the request still reads as unsaved and schedules another pass.
+      setProfile((p) =>
+        p
+          ? {
+              ...p,
+              title: snapshot.title,
+              bio: snapshot.bio,
+              style: snapshot.style,
+            }
+          : p
+      );
+
+      if (avatar || background) {
+        const fresh = await fetchProfileBySlug(base.slug);
+        setProfile(fresh);
+        // Uploading a background clears the colour and gradient columns
+        // server-side. The draft has to adopt that, or the next autosave
+        // would write the old colours back and undo the upload — on repeat.
+        setDraft((d) => (d ? { ...d, style: { ...fresh.style } } : d));
+        setAvatarPreview(null);
+        setBackgroundPreview(null);
+      }
+
+      failedAtRef.current = null;
+      setStatus("saved");
+      setError(null);
+    } catch (err) {
+      // The server keeps whatever landed before the failure, so refetch rather
+      // than leaving the screen showing state that was never written.
+      failedAtRef.current = JSON.stringify(snapshot);
+      setStatus("error");
+      setError(
+        err instanceof Error ? err.message : "Something went wrong saving"
+      );
+      await load({ keepDraft: true });
+    } finally {
+      savingRef.current = false;
+      if (queuedRef.current) {
+        queuedRef.current = false;
+        void save();
+      }
+    }
+  }, [load]);
+
   const dirty = useMemo(() => {
     if (!profile || !draft) return false;
     return (
@@ -112,13 +238,37 @@ export function ProfileEditor({ slug }: { slug: string }) {
     );
   }, [profile, draft, avatarFile, backgroundFile]);
 
-  // Warn before losing unsaved edits on a reload or tab close.
+  useEffect(() => {
+    draftRef.current = draft;
+    profileRef.current = profile;
+    avatarFileRef.current = avatarFile;
+    backgroundFileRef.current = backgroundFile;
+  }, [draft, profile, avatarFile, backgroundFile]);
+
+  // Autosave. Typing restarts the timer; picking an image writes immediately,
+  // since that is a deliberate one-off action rather than a stream of edits.
   useEffect(() => {
     if (!dirty) return;
+    // Do not re-send an edit that just failed; wait for a change or a retry.
+    if (draft && failedAtRef.current === JSON.stringify(draft)) return;
+
+    const immediate = avatarFile !== null || backgroundFile !== null;
+    if (immediate) {
+      void save();
+      return;
+    }
+
+    const timer = setTimeout(() => void save(), 800);
+    return () => clearTimeout(timer);
+  }, [dirty, draft, avatarFile, backgroundFile, save]);
+
+  // A write may still be in flight or queued when the tab closes.
+  useEffect(() => {
+    if (!dirty && status !== "saving") return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, status]);
 
   const previewProfile: Profile | null = useMemo(() => {
     if (!profile || !draft) return null;
@@ -144,67 +294,6 @@ export function ProfileEditor({ slug }: { slug: string }) {
     return url;
   };
 
-  const handleSave = async () => {
-    if (!profile || !draft) return;
-
-    setSaving(true);
-    try {
-      const okProfile = await handleEditProfile(
-        profile.slug,
-        draft.title,
-        draft.bio,
-        profile.avatar,
-        profile.theme
-      );
-      if (!okProfile) throw new Error("Failed to save profile details");
-
-      // This endpoint replaces every style column, so the current background
-      // values have to ride along or they'd be wiped.
-      const okStyle = await handleEditProfileStyle(
-        profile.id,
-        draft.style.backgroundColor,
-        draft.style.titleColor,
-        draft.style.bioColor,
-        draft.style.font,
-        draft.style.backgroundImage,
-        draft.style.slugColor,
-        draft.style.slugBackgroundColor,
-        draft.style.titleBackgroundColor,
-        draft.style.bioBackgroundColor,
-        draft.style.backgroundGradient
-      );
-      if (!okStyle) throw new Error("Failed to save appearance");
-
-      if (avatarFile) {
-        const formData = new FormData();
-        formData.append("avatar", avatarFile);
-        const ok = await handleEditProfileImage(profile.slug, formData);
-        if (!ok) throw new Error("Failed to upload profile picture");
-      }
-
-      // Runs last: uploading a background clears the colour and gradient
-      // columns server-side, so it must win over the style write above.
-      if (backgroundFile) {
-        const formData = new FormData();
-        formData.append("background_image", backgroundFile);
-        const ok = await handleEditProfileBackground(profile.id, formData);
-        if (!ok) throw new Error("Failed to upload background");
-      }
-
-      setAvatarFile(null);
-      setAvatarPreview(null);
-      setBackgroundFile(null);
-      setBackgroundPreview(null);
-      await load();
-      toast.success("Page saved");
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Something went wrong saving"
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
 
   const handleCopy = async () => {
     try {
@@ -255,11 +344,15 @@ export function ProfileEditor({ slug }: { slug: string }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <h1 className="truncate text-base font-bold">@{profile.slug}</h1>
-            {dirty && (
-              <Badge variant="warning" className="shrink-0">
-                Unsaved
-              </Badge>
-            )}
+            <SaveStatus
+              status={status}
+              dirty={dirty}
+              error={error}
+              onRetry={() => {
+                failedAtRef.current = null;
+                void save();
+              }}
+            />
           </div>
           <button
             type="button"
@@ -304,9 +397,6 @@ export function ProfileEditor({ slug }: { slug: string }) {
             <a href={`/${profile.slug}`} target="_blank" rel="noreferrer">
               <ExternalLink className="size-4" />
             </a>
-          </Button>
-          <Button onClick={handleSave} disabled={!dirty || saving}>
-            {saving ? <span className="loader" /> : "Save"}
           </Button>
         </div>
       </div>
@@ -359,7 +449,7 @@ export function ProfileEditor({ slug }: { slug: string }) {
                     </span>
                   </h2>
                   <p className="text-muted-foreground mt-0.5 text-xs">
-                    Drag the handle to reorder. Order saves automatically.
+                    Drag the handle to reorder.
                   </p>
                 </div>
                 <Button size="sm" onClick={() => setAddingLink(true)}>
@@ -393,13 +483,10 @@ export function ProfileEditor({ slug }: { slug: string }) {
 
         {/* Live preview — always in view on large screens. */}
         <aside className="sticky top-24 hidden lg:block">
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3">
             <p className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
               Live preview
             </p>
-            {dirty && (
-              <span className="text-muted-foreground text-xs">not saved yet</span>
-            )}
           </div>
           <PhonePreview>
             <ProfileRenderer

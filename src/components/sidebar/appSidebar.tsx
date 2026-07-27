@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { fetchUser } from "@/api/admin/useUser";
+import { Wordmark } from "@/components/brand/wordmark";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -86,12 +87,7 @@ export function AppSidebar() {
                   {appName.charAt(0).toLowerCase()}
                 </span>
                 <span className="grid flex-1 text-left">
-                  <span className="truncate text-sm lowercase">
-                    <span className="font-semibold tracking-tight">
-                      {appName}
-                    </span>
-                    <span className="text-brand">.</span>
-                  </span>
+                  <Wordmark className="truncate text-sm" />
                 </span>
               </Link>
             </SidebarMenuButton>

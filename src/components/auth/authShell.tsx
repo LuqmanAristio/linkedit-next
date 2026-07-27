@@ -2,10 +2,9 @@ import { Quote } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Wordmark } from "@/components/brand/wordmark";
 import { HeroPreview } from "@/components/landing/heroPreview";
 import { ThemeToggle } from "@/components/theme/themeToggle";
-
-const appName = process.env.NEXT_PUBLIC_NAME || "Linkedit";
 
 interface AuthShellProps {
   title: string;
@@ -29,17 +28,14 @@ export function AuthShell({
     <div className="grid min-h-dvh lg:grid-cols-2">
       <div className="flex flex-col px-5 py-6 sm:px-10">
         <div className="flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-bold">
-            <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg">
-              {appName.charAt(0).toUpperCase()}
-            </span>
-            <span className="capitalize">{appName}</span>
+          <Link href="/">
+            <Wordmark className="text-base" />
           </Link>
-          <ThemeToggle />
+          <ThemeToggle className="text-muted-foreground hover:text-foreground size-7" />
         </div>
 
         <div className="flex flex-1 items-center justify-center py-10">
-          <div className="w-full max-w-sm">
+          <div className="animate-fade-up w-full max-w-sm">
             <h1 className="text-2xl font-bold">{title}</h1>
             {description && (
               <p className="text-muted-foreground mt-1.5 text-sm">

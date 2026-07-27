@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+import { Wordmark } from "@/components/brand/wordmark";
 import { ClaimHandle } from "@/components/landing/claimHandle";
 import { HeroPreview } from "@/components/landing/heroPreview";
 import { ThemeToggle } from "@/components/theme/themeToggle";
@@ -67,30 +68,36 @@ const STEPS = [
 export default function Home() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="bg-background/80 sticky top-0 z-40 border-b backdrop-blur-md">
-        <nav className="mx-auto flex h-16 w-full max-w-6xl items-center gap-4 px-5">
-          <Link href="/" className="flex items-center gap-2 font-bold">
-            <span className="bg-primary text-primary-foreground flex size-8 items-center justify-center rounded-lg">
-              {appName.charAt(0).toUpperCase()}
-            </span>
-            <span className="capitalize">{appName}</span>
+      <header className="bg-background sticky top-0 z-40 border-b">
+        <nav className="mx-auto flex h-14 w-full max-w-6xl items-center px-5">
+          {/* The wordmark is the mark — same lowercase treatment as the
+              app sidebar, so the two surfaces read as one product. */}
+          <Link href="/">
+            <Wordmark className="text-base" />
           </Link>
 
-          <div className="text-muted-foreground ml-6 hidden items-center gap-6 text-sm font-medium md:flex">
-            <a href="#features" className="hover:text-foreground transition-colors">
-              Features
-            </a>
-            <a href="#how" className="hover:text-foreground transition-colors">
-              How it works
-            </a>
-          </div>
+          {/* Section links and sign-in share one micro-label voice, which
+              leaves a single solid button as the only call to action. */}
+          <div className="ml-auto flex items-center gap-1">
+            <div className="text-muted-foreground hidden items-center gap-6 pr-5 text-[11px] tracking-[0.16em] uppercase md:flex">
+              <a href="#features" className="hover:text-foreground transition-colors">
+                Features
+              </a>
+              <a href="#how" className="hover:text-foreground transition-colors">
+                How it works
+              </a>
+            </div>
 
-          <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle />
-            <Button variant="ghost" asChild>
-              <Link href="/auth/login">Sign in</Link>
-            </Button>
-            <Button variant="brand" asChild>
+            <ThemeToggle className="text-muted-foreground hover:text-foreground size-7" />
+
+            <Link
+              href="/auth/login"
+              className="text-muted-foreground hover:text-foreground px-3 text-[11px] tracking-[0.16em] uppercase transition-colors"
+            >
+              Sign in
+            </Link>
+
+            <Button variant="brand" size="sm" asChild>
               <Link href="/auth/register">Get started</Link>
             </Button>
           </div>

@@ -2,24 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Fragment } from "react";
 
 import { ThemeToggle } from "@/components/theme/themeToggle";
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
-import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
+import { cn } from "@/lib/utils";
 
 function labelFor(segment: string) {
-  return segment
-    .replaceAll("-", " ")
-    .replace(/^./, (char) => char.toUpperCase());
+  return segment.replaceAll("-", " ");
 }
 
 export function Topbar() {
@@ -27,39 +16,61 @@ export function Topbar() {
   const segments = pathname.split("/").filter(Boolean);
 
   return (
-    <header className="bg-background/85 sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b px-4 backdrop-blur-md">
-      <SidebarTrigger className="-ml-1" />
-      <Separator orientation="vertical" className="mr-1 h-4" />
+    <header className="bg-background sticky top-0 z-40 flex h-12 shrink-0 items-center gap-2 border-b px-3 sm:px-4">
+      <SidebarTrigger className="text-muted-foreground hover:text-foreground -ml-1 size-7" />
 
-      <Breadcrumb className="min-w-0 flex-1">
-        <BreadcrumbList>
+      {/*
+        Every page already carries an <h1> naming the screen, so this is a
+        quiet path rather than a second heading: lowercase, slash-separated,
+        sized to sit under the page title rather than compete with it.
+      */}
+      <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
+        <ol className="flex items-center text-[13px] lowercase">
           {segments.map((segment, index) => {
             const href = "/" + segments.slice(0, index + 1).join("/");
             const isLast = index === segments.length - 1;
 
             return (
-              // The separator is its own <li>, so it has to sit beside the
-              // item rather than inside it.
-              <Fragment key={href}>
-                <BreadcrumbItem className="min-w-0">
-                  {isLast ? (
-                    <BreadcrumbPage className="truncate">
+              <li
+                key={href}
+                className={cn(
+                  "flex min-w-0 items-center",
+                  // Ancestors are dropped on narrow screens, where the last
+                  // segment is the only one worth the space. The separator
+                  // lives inside the item so it disappears with it.
+                  !isLast && "hidden sm:flex"
+                )}
+              >
+                {isLast ? (
+                  <span
+                    aria-current="page"
+                    className="text-foreground truncate font-medium"
+                  >
+                    {labelFor(segment)}
+                  </span>
+                ) : (
+                  <>
+                    <Link
+                      href={href}
+                      className="text-muted-foreground hover:text-foreground truncate transition-colors"
+                    >
                       {labelFor(segment)}
-                    </BreadcrumbPage>
-                  ) : (
-                    <BreadcrumbLink asChild>
-                      <Link href={href}>{labelFor(segment)}</Link>
-                    </BreadcrumbLink>
-                  )}
-                </BreadcrumbItem>
-                {!isLast && <BreadcrumbSeparator />}
-              </Fragment>
+                    </Link>
+                    <span
+                      aria-hidden
+                      className="text-muted-foreground/40 px-1.5 select-none"
+                    >
+                      /
+                    </span>
+                  </>
+                )}
+              </li>
             );
           })}
-        </BreadcrumbList>
-      </Breadcrumb>
+        </ol>
+      </nav>
 
-      <ThemeToggle />
+      <ThemeToggle className="text-muted-foreground hover:text-foreground size-7" />
     </header>
   );
 }

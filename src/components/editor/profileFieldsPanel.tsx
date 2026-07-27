@@ -1,12 +1,10 @@
 "use client";
 
 import { Camera } from "lucide-react";
-import Image from "next/image";
-
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { avatarUrl } from "@/lib/profileStyle";
+import { ProfileAvatar } from "@/components/profile/profileAvatar";
 
 const TITLE_LIMIT = 60;
 const BIO_LIMIT = 180;
@@ -35,17 +33,15 @@ export function ProfileFieldsPanel({
       <div className="flex items-center gap-4">
         <Label
           htmlFor="avatar-file"
-          className="group relative size-20 shrink-0 cursor-pointer overflow-hidden rounded-full ring-2 ring-border"
+          className="group ring-border relative cursor-pointer rounded-full ring-2"
         >
-          <Image
-            src={avatarPreview ?? avatarUrl(avatar)}
-            alt="Profile picture"
-            fill
+          <ProfileAvatar
+            src={avatarPreview ?? avatar}
+            name={title}
             sizes="80px"
-            className="object-cover"
-            unoptimized
+            className="size-20"
           />
-          <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
+          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
             <Camera className="size-5" />
           </span>
         </Label>
@@ -62,7 +58,9 @@ export function ProfileFieldsPanel({
         <div>
           <p className="text-sm font-medium">Profile picture</p>
           <p className="text-muted-foreground text-xs">
-            Click the photo to upload a square image.
+            {avatar || avatarPreview
+              ? "Click the photo to replace it."
+              : "Click to upload. Until then your initials are shown."}
           </p>
         </div>
       </div>

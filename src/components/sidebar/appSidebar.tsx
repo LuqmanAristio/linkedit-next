@@ -7,7 +7,7 @@ import { useEffect } from "react";
 
 import { fetchUser } from "@/api/admin/useUser";
 import { Wordmark } from "@/components/brand/wordmark";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ProfileAvatar } from "@/components/profile/profileAvatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -30,7 +30,6 @@ import {
 } from "@/components/ui/sidebar";
 import { sidebarMenu } from "@/constant/sidebarMenu";
 import { useSession } from "@/hooks/useSession";
-import { avatarUrl } from "@/lib/profileStyle";
 import { cn } from "@/lib/utils";
 import { useLinkStore } from "@/stores/linkStores";
 import { useProfileStore } from "@/stores/profileStores";
@@ -63,13 +62,6 @@ export function AppSidebar() {
     router.push("/auth/login");
   };
 
-  const initials = (user?.name ?? "")
-    .split(" ")
-    .map((part) => part[0])
-    .filter(Boolean)
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
   return (
     <Sidebar collapsible="icon">
@@ -152,15 +144,12 @@ export function AppSidebar() {
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton className="hover:bg-sidebar-accent/50 data-[state=open]:bg-sidebar-accent/50 h-9 gap-3 group-data-[collapsible=icon]:p-1.5!">
-                  <Avatar className="size-5 shrink-0">
-                    <AvatarImage
-                      src={avatarUrl(user?.avatar)}
-                      alt={user?.name ?? "Account"}
-                    />
-                    <AvatarFallback className="text-[10px]">
-                      {initials || "··"}
-                    </AvatarFallback>
-                  </Avatar>
+                  <ProfileAvatar
+                    src={user?.avatar}
+                    name={user?.name}
+                    sizes="20px"
+                    className="size-5"
+                  />
                   {/* One line only — the email lives in the menu below. */}
                   <span className="flex-1 truncate text-left text-sm font-normal">
                     {user?.name ?? "Loading…"}

@@ -2,10 +2,10 @@
 
 import { ColumnDef } from "@tanstack/react-table";
 import { ShieldCheck, UserPlus, UserRoundX, Users } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { ProfileAvatar } from "@/components/profile/profileAvatar";
 import { PageHeader } from "@/components/dashboard/pageHeader";
 import { fetchAllUsers } from "@/api/superadmin/dashboardUser";
 import { CardDashboard } from "@/components/card/cardDashboard";
@@ -17,7 +17,6 @@ import {
 import { DataTable } from "@/components/table/dataTable";
 import { Badge } from "@/components/ui/badge";
 import { useSession } from "@/hooks/useSession";
-import { avatarUrl } from "@/lib/profileStyle";
 import type { User } from "@/types/admin";
 
 const columns: ColumnDef<User>[] = [
@@ -26,16 +25,12 @@ const columns: ColumnDef<User>[] = [
     header: "User",
     cell: ({ row }) => (
       <div className="flex items-center gap-3">
-        <div className="ring-border relative size-8 shrink-0 overflow-hidden rounded-full ring-1">
-          <Image
-            src={avatarUrl(row.original.Avatar_user)}
-            alt=""
-            fill
-            sizes="32px"
-            className="object-cover"
-            unoptimized
-          />
-        </div>
+        <ProfileAvatar
+          src={row.original.Avatar_user}
+          name={row.original.Name}
+          sizes="32px"
+          className="ring-border size-8 ring-1"
+        />
         <div className="min-w-0">
           <p className="truncate font-medium">{row.original.Name}</p>
           <p className="text-muted-foreground truncate text-xs">

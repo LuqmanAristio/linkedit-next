@@ -1,10 +1,10 @@
 "use client";
 
 import { Camera } from "lucide-react";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { ProfileAvatar } from "@/components/profile/profileAvatar";
 import { PageHeader } from "@/components/dashboard/pageHeader";
 import { handleEditUser } from "@/api/admin/editUser";
 import { handleEditUserImage } from "@/api/admin/editUserImage";
@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useSession } from "@/hooks/useSession";
-import { avatarUrl } from "@/lib/profileStyle";
 import { useUserStore } from "@/stores/userStores";
 
 export default function Settings() {
@@ -100,17 +99,15 @@ export default function Settings() {
           <div className="flex items-center gap-4">
             <Label
               htmlFor="user-avatar"
-              className="group ring-border relative size-20 shrink-0 cursor-pointer overflow-hidden rounded-full ring-2"
+              className="group ring-border relative cursor-pointer rounded-full ring-2"
             >
-              <Image
-                src={avatarPreview ?? avatarUrl(user.avatar)}
-                alt="Your profile picture"
-                fill
+              <ProfileAvatar
+                src={avatarPreview ?? user.avatar}
+                name={user.name}
                 sizes="80px"
-                className="object-cover"
-                unoptimized
+                className="size-20"
               />
-              <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
+              <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
                 <Camera className="size-5" />
               </span>
             </Label>

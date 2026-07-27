@@ -1,12 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import type { ReactNode } from "react";
 
+import { ProfileAvatar } from "@/components/profile/profileAvatar";
 import type { Profile } from "@/api/admin/getProfileBySlug";
 import {
   activeLinks,
-  avatarUrl,
   backgroundKind,
   prefersLightText,
   surfaceStyle,
@@ -62,23 +61,17 @@ export function ProfileRenderer({
           compact ? "max-w-full px-4 pt-10 pb-8" : "max-w-lg px-5 pt-14 pb-16"
         )}
       >
-        <div
+        <ProfileAvatar
+          src={profile.avatar}
+          name={profile.title || profile.slug}
+          sizes="128px"
+          priority={!compact}
           className={cn(
-            "relative overflow-hidden rounded-full ring-4 shadow-xl",
+            "ring-4 shadow-xl",
             light ? "ring-white/40" : "ring-black/10",
             compact ? "size-20" : "size-32"
           )}
-        >
-          <Image
-            src={avatarUrl(profile.avatar)}
-            alt={profile.title ? `${profile.title} avatar` : "Profile avatar"}
-            fill
-            sizes="128px"
-            className="object-cover"
-            priority={!compact}
-            unoptimized
-          />
-        </div>
+        />
 
         <p
           style={textPillStyle(

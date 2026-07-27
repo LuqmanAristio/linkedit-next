@@ -10,11 +10,11 @@ import {
   Share2,
   Trash2,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { ProfileAvatar } from "@/components/profile/profileAvatar";
 import { HandleDeleteProfile } from "@/api/admin/deleteProfile";
 import { ConfirmDialog } from "@/components/dialog/confirmDialog";
 import { ShareDialog } from "@/components/profile/shareDialog";
@@ -26,7 +26,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { avatarUrl } from "@/lib/profileStyle";
 import { displayProfileUrl, publicProfileUrl } from "@/lib/publicUrl";
 
 interface CardProfileProps {
@@ -76,16 +75,12 @@ export function CardProfile({
     <>
       <div className="bg-card group flex flex-col rounded-xl border p-5 shadow-xs transition-shadow hover:shadow-md">
         <div className="flex items-start gap-3">
-          <div className="relative size-12 shrink-0 overflow-hidden rounded-full ring-1 ring-border">
-            <Image
-              src={avatarUrl(avatar)}
-              alt=""
-              fill
-              sizes="48px"
-              className="object-cover"
-              unoptimized
-            />
-          </div>
+          <ProfileAvatar
+            src={avatar}
+            name={title || slug}
+            sizes="48px"
+            className="ring-border size-12 ring-1"
+          />
 
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{title || `@${slug}`}</p>

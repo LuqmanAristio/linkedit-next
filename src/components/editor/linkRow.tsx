@@ -2,7 +2,14 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Link2, Palette, Pencil, Trash2 } from "lucide-react";
+import {
+  GripVertical,
+  Link2,
+  MoreHorizontal,
+  Palette,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -13,6 +20,13 @@ import type { Link as LinkType } from "@/api/admin/getProfileBySlug";
 import { ConfirmDialog } from "@/components/dialog/confirmDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { ToggleSwitch } from "@/components/ui/toggleSwitch";
 import { mediaUrl } from "@/lib/profileStyle";
 import { cn } from "@/lib/utils";
@@ -56,7 +70,6 @@ export function LinkRow({ link, onChanged }: LinkRowProps) {
     try {
       await handleEditLink(link.id, formData);
       onChanged();
-      toast.success(next ? "Link is now visible" : "Link hidden from page");
     } catch {
       toast.error("Could not change visibility");
     } finally {
@@ -133,34 +146,40 @@ export function LinkRow({ link, onChanged }: LinkRowProps) {
           label={`${isActive ? "Hide" : "Show"} ${link.Title}`}
         />
 
-        {/* Actions stay visible on touch, and lift on hover for pointers. */}
-        <div className="flex items-center gap-0.5">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Style ${link.Title}`}
-            onClick={() => setStyling(true)}
-          >
-            <Palette className="size-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Edit ${link.Title}`}
-            onClick={() => setEditing(true)}
-          >
-            <Pencil className="size-4" />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label={`Delete ${link.Title}`}
-            className="text-muted-foreground hover:text-destructive"
-            onClick={() => setDeleting(true)}
-          >
-            <Trash2 className="size-4" />
-          </Button>
-        </div>
+        {/*
+          Visibility stays inline because it is the one control used often
+          enough to earn the space; the rest live behind the overflow menu,
+          matching how the page cards on the list screen behave.
+        */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`More actions for ${link.Title || link.URL}`}
+            >
+              <MoreHorizontal className="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={() => setEditing(true)}>
+              <Pencil className="size-4" />
+              Edit link
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setStyling(true)}>
+              <Palette className="size-4" />
+              Style
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onClick={() => setDeleting(true)}
+            >
+              <Trash2 className="size-4" />
+              Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <EditLinkDialog

@@ -1,60 +1,56 @@
 "use client";
-import { ChevronUp } from "lucide-react";
 
+import { LogOut, MoreHorizontal, Settings } from "lucide-react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
+
+import { fetchUser } from "@/api/admin/useUser";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
+  SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarFooter,
 } from "@/components/ui/sidebar";
-
-import {
-  DropdownMenu,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-} from "@/components/ui/dropdown-menu";
-
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { useEffect, useState } from "react";
-import { decodeJWT } from "@/helper/decrypt";
-import { fetchUser, User } from "@/api/admin/useUser";
-import { getCookie } from "@/helper/getCookie";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { sidebarMenu } from "@/constant/sidebarMenu";
+import { useSession } from "@/hooks/useSession";
+import { avatarUrl } from "@/lib/profileStyle";
+import { cn } from "@/lib/utils";
 import { useLinkStore } from "@/stores/linkStores";
 import { useProfileStore } from "@/stores/profileStores";
 import { useUserStore } from "@/stores/userStores";
 
-export function AppSidebar() {
-  const route = useRouter();
+const appName = process.env.NEXT_PUBLIC_NAME || "Linkedit";
 
-  const [user, setUser] = useState<User>({
-    name: "Loading...",
-    email: "",
-    avatar: "",
-    role: "",
-  });
+export function AppSidebar() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { session } = useSession();
+  const user = useUserStore((state) => state.user);
 
   useEffect(() => {
-    const token = getCookie("authToken");
-    if (!token) return;
+    if (!session) return;
+    // fetchUser writes straight into the store, which other pages read from.
+    fetchUser(session.userId, session.token).catch(() => {});
+  }, [session]);
 
-    const decoded = decodeJWT(token);
-    const userId = decoded?.user_id;
-
-    if (userId) {
-      fetchUser(userId, token)
-        .then(setUser)
-        .catch((err) => console.error("Failed to load user:", err));
-    }
-  }, []);
+  const role = user?.role ?? session?.role ?? "client";
+  const menu = sidebarMenu[role] ?? sidebarMenu.client;
 
   const handleSignOut = () => {
     sessionStorage.removeItem("user_id");
@@ -63,73 +59,138 @@ export function AppSidebar() {
     useProfileStore.getState().resetProfiles();
     document.cookie =
       "authToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
-    route.push("/auth/login");
+    router.push("/auth/login");
   };
 
+  const initials = (user?.name ?? "")
+    .split(" ")
+    .map((part) => part[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
   return (
-    <Sidebar>
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="pt-3 pb-1">
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              className="hover:text-foreground h-9 gap-3 hover:bg-transparent active:bg-transparent"
+            >
+              <Link href={role === "admin" ? "/admin" : "/dashboard"}>
+                {/* A plain letterform rather than a filled tile — the wordmark
+                    carries the brand, the mark just holds the icon column. */}
+                <span className="text-brand w-4 shrink-0 text-center text-lg leading-none font-bold">
+                  {appName.charAt(0).toLowerCase()}
+                </span>
+                <span className="grid flex-1 text-left">
+                  <span className="truncate text-sm lowercase">
+                    <span className="font-semibold tracking-tight">
+                      {appName}
+                    </span>
+                    <span className="text-brand">.</span>
+                  </span>
+                </span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarHeader>
+
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel className="text-2xl mt-3">
-            Linkedit {user.role === "admin" ? "Admin" : ""}
+          <SidebarGroupLabel className="text-muted-foreground/70 h-6 px-2 text-[10px] font-medium tracking-[0.18em] uppercase">
+            {role === "admin" ? "Console" : "Workspace"}
           </SidebarGroupLabel>
-          <SidebarGroupContent className="mt-6">
-            <SidebarMenu className="py-6">
-              {sidebarMenu[user.role]?.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild>
-                    <Link
-                      href={item.url}
-                      className="flex items-center pr-4 pl-4 py-6 transition-colors group"
+          <SidebarGroupContent>
+            <SidebarMenu>
+              {menu.map((item) => {
+                // Exact match for the root entry, prefix match for the rest.
+                const isRoot =
+                  item.url === "/dashboard" || item.url === "/admin";
+                const active = isRoot
+                  ? pathname === item.url
+                  : pathname.startsWith(item.url);
+
+                return (
+                  <SidebarMenuItem key={item.title}>
+                    {/* The active marker is a rail against the sidebar edge,
+                        which is why it sits outside the row's own padding. */}
+                    {active && (
+                      <span
+                        aria-hidden
+                        className="bg-brand absolute top-1/2 -left-2 h-5 w-[2px] -translate-y-1/2 rounded-r-full"
+                      />
+                    )}
+                    <SidebarMenuButton
+                      asChild
+                      isActive={active}
+                      tooltip={item.title}
+                      className={cn(
+                        "h-9 gap-3 font-normal",
+                        "[&>svg]:text-muted-foreground [&>svg]:transition-colors",
+                        "hover:text-foreground hover:bg-sidebar-accent/50 hover:[&>svg]:text-foreground",
+                        // No filled pill on the active row; colour does the work.
+                        "data-[active=true]:bg-transparent data-[active=true]:font-medium data-[active=true]:text-foreground",
+                        "data-[active=true]:[&>svg]:text-brand"
+                      )}
                     >
-                      <item.icon className="w-7 h-7" />
-                      <span className="text-base">{item.title}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
+                      <Link href={item.url}>
+                        <item.icon />
+                        <span>{item.title}</span>
+                      </Link>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
+                );
+              })}
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter>
+
+      <SidebarFooter className="border-sidebar-border border-t">
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
-              <DropdownMenuTrigger className="mb-2 rounded-md" asChild>
-                <SidebarMenuButton className="py-6 px-2 border-1">
-                  <Avatar>
+              <DropdownMenuTrigger asChild>
+                <SidebarMenuButton className="hover:bg-sidebar-accent/50 data-[state=open]:bg-sidebar-accent/50 h-9 gap-3 group-data-[collapsible=icon]:p-1.5!">
+                  <Avatar className="size-5 shrink-0">
                     <AvatarImage
-                      src={
-                        user.avatar == null || user.avatar == ""
-                          ? `/images/profil.jpeg`
-                          : process.env.NEXT_PUBLIC_BACKEND_API_URL +
-                            "/" +
-                            user.avatar
-                      }
-                      alt="@shadcn"
-                      loading="lazy"
+                      src={avatarUrl(user?.avatar)}
+                      alt={user?.name ?? "Account"}
                     />
-
-                    <AvatarFallback>XY</AvatarFallback>
+                    <AvatarFallback className="text-[10px]">
+                      {initials || "··"}
+                    </AvatarFallback>
                   </Avatar>
-                  <div className="flex flex-col">
-                    <span className="font-bold text-[0.8rem]">
-                      {user.name.length > 15
-                        ? `${user.name.slice(0, 15)}...`
-                        : user.name}
-                    </span>
-                    <span className="text-[0.6rem]">{user.email}</span>
-                  </div>
-                  <ChevronUp className="ml-auto" />
+                  {/* One line only — the email lives in the menu below. */}
+                  <span className="flex-1 truncate text-left text-sm font-normal">
+                    {user?.name ?? "Loading…"}
+                  </span>
+                  <MoreHorizontal className="text-muted-foreground ml-auto size-4" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
-              <DropdownMenuContent
-                side="top"
-                className="w-[--radix-popper-anchor-width]"
-              >
-                <DropdownMenuItem onClick={handleSignOut}>
-                  <span>Sign out</span>
+
+              <DropdownMenuContent side="top" align="end" className="min-w-56">
+                <DropdownMenuLabel className="text-muted-foreground text-xs font-normal">
+                  {user?.email ?? "Signed in"}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard/settings">
+                    <Settings className="size-4" />
+                    Account settings
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={handleSignOut}
+                  variant="destructive"
+                >
+                  <LogOut className="size-4" />
+                  Sign out
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

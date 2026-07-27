@@ -1,6 +1,7 @@
 import { ChartConfig } from "@/components/ui/chart";
 import { decodeJWT } from "@/helper/decrypt";
 import { getCookie } from "@/helper/getCookie";
+import { asArray, readJson } from "@/lib/safe";
 
 export const chartConfig = {
   count: {
@@ -55,9 +56,14 @@ export async function fetchProfileViews(): Promise<ChartDataByProfile[]> {
       throw new Error("Failed to fetch views");
     }
 
-    const data = await response.json();
-    const views: { ProfileID: number; Timestamp: string }[] =
-      data.profile_views;
+    const data = (await readJson(response)) as {
+      profile_views?: unknown;
+    } | null;
+
+    // `profile_views` is null when no page has been viewed yet.
+    const views = asArray<{ ProfileID: number; Timestamp: string }>(
+      data?.profile_views
+    );
 
     const monthNames = [
       "January",
@@ -155,7 +161,8 @@ export async function fetchLast7DaysLinkClicksByUser(): Promise<
       throw new Error("Failed to fetch last 7 days link clicks");
     }
 
-    const data: { Timestamp: string }[] = await response.json();
+    // This endpoint returns a bare array, which is null when there are no clicks.
+    const data = asArray<{ Timestamp?: string }>(await readJson(response));
 
     const today = new Date();
     const past7Days = Array.from({ length: 7 }, (_, i) => {
@@ -166,8 +173,12 @@ export async function fetchLast7DaysLinkClicksByUser(): Promise<
 
     const grouped: Record<string, number> = {};
     data.forEach(({ Timestamp }) => {
-      const fixedTimestamp = Timestamp.replace(" ", "T");
-      const date = new Date(fixedTimestamp);
+      if (!Timestamp) return;
+
+      const date = new Date(Timestamp.replace(" ", "T"));
+      // toISOString() throws on an unparseable timestamp, so skip those rows.
+      if (Number.isNaN(date.getTime())) return;
+
       const dateStr = date.toISOString().split("T")[0];
       grouped[dateStr] = (grouped[dateStr] || 0) + 1;
     });

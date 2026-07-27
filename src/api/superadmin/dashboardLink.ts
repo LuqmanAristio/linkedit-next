@@ -1,78 +1,35 @@
 // frontend/api/superadmin/dashboardLink.ts
-export async function fetchActiveLinks(
+import { fetchCount } from "./fetchCount";
+
+export function fetchActiveLinks(
   token: string
 ): Promise<{ active_links_count: number }> {
-  try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/activelinks`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch count active links");
-    }
-
-    const data = await response.json();
-    return data; // data = { active_links_count: number }
-  } catch (error) {
-    console.error("Fetch count active error:", error);
-    throw error;
-  }
+  return fetchCount(
+    "activelinks",
+    token,
+    "active_links_count",
+    "Failed to fetch count active links"
+  );
 }
 
-export async function fetchInactiveLinks(
+export function fetchInactiveLinks(
   token: string
 ): Promise<{ inactive_links_count: number }> {
-  try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/inactivelinks`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch count inactive links");
-    }
-
-    const data = await response.json();
-    return data; // data = { inactive_links_count: number }
-  } catch (error) {
-    console.error("Fetch count inactive link error:", error);
-    throw error;
-  }
+  return fetchCount(
+    "inactivelinks",
+    token,
+    "inactive_links_count",
+    "Failed to fetch count inactive links"
+  );
 }
 
-export async function fetchTotalLinkClicked(
+export function fetchTotalLinkClicked(
   token: string
 ): Promise<{ total: number }> {
-  try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/totalclickedlink`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch total clicked links");
-    }
-
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Fetch count total clicked link error:", error);
-    throw error;
-  }
+  return fetchCount(
+    "totalclickedlink",
+    token,
+    "total",
+    "Failed to fetch total clicked links"
+  );
 }

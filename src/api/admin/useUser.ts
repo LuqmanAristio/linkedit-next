@@ -1,4 +1,6 @@
+import { asString, readJson } from "@/lib/safe";
 import { useUserStore } from "@/stores/userStores";
+
 export interface User {
   name: string;
   email: string;
@@ -21,13 +23,24 @@ export async function fetchUser(id: number, token: string): Promise<User> {
     if (!response.ok) {
       throw new Error("Failed to fetch user");
     }
-    const data = await response.json();
+    const data = (await readJson(response)) as {
+      user?: {
+        Name?: string;
+        Email?: string;
+        Avatar_user?: string;
+        Role?: string;
+      } | null;
+    } | null;
 
-    const user = {
-      name: data.user.Name,
-      email: data.user.Email,
-      avatar: data.user.Avatar_user,
-      role: data.user.Role,
+    if (!data?.user) {
+      throw new Error("User response contained no user");
+    }
+
+    const user: User = {
+      name: asString(data.user.Name),
+      email: asString(data.user.Email),
+      avatar: asString(data.user.Avatar_user),
+      role: asString(data.user.Role),
     };
 
     useUserStore.getState().setUser(user);

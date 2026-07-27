@@ -62,13 +62,16 @@ const useLogin = (): UseLoginResponse => {
         return { success: false, status, message };
       }
 
-      const data = await response.json();
+      const data = (await response.json().catch(() => null)) as {
+        token?: string;
+      } | null;
 
-      if (data.token) {
+      if (data?.token) {
         setAuthTokenCookie(data.token);
         const decoded = decodeJWT(data.token);
 
-        if(decoded.role === "admin"){
+        // decodeJWT returns null for a malformed token.
+        if (decoded?.role === "admin") {
           router.push("/admin");
         } else {
           router.push("/dashboard");

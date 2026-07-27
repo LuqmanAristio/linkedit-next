@@ -46,14 +46,17 @@ export const columnsLink: ColumnDef<LinkType>[] = [
     header: "ID Profile",
   },
   {
-    accessorKey: "Title",
+    accessorKey: "title",
     header: "Title",
   },
   {
-    accessorKey: "URL",
+    accessorKey: "url",
     header: "URL",
     cell: ({ row }) => {
-      const url = row.getValue("URL") as string;
+      const url = row.getValue("url") as string;
+      if (!url) {
+        return <span className="text-gray-500">No URL</span>;
+      }
       return (
         <Link
           href={url}

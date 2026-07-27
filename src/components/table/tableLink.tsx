@@ -76,9 +76,9 @@ export function DataTableLink<TData, TValue>({
       <div className="flex items-center justify-between py-4">
         <Input
           placeholder="Filter link title..."
-          value={(table.getColumn("Title")?.getFilterValue() as string) ?? ""}
+          value={(table.getColumn("title")?.getFilterValue() as string) ?? ""}
           onChange={(event) =>
-            table.getColumn("Title")?.setFilterValue(event.target.value)
+            table.getColumn("title")?.setFilterValue(event.target.value)
           }
           className="md:max-w-sm"
         />

@@ -28,11 +28,6 @@ export interface LinkClickData {
   count: number;
 }
 
-export interface LinkClickDataByProfile {
-  profileId: number;
-  data: LinkClickData[];
-}
-
 export async function fetchProfileViews(): Promise<ChartDataByProfile[]> {
   const token = getCookie("authToken");
   if (!token) return [];

@@ -4,21 +4,18 @@ import type { Link, LinkStyle, ProfileStyle } from "@/api/admin/getProfileBySlug
 
 const API_BASE = process.env.NEXT_PUBLIC_BACKEND_API_URL ?? "";
 
-export const FALLBACK_AVATAR = "/images/profil.jpeg";
-
 /**
  * The Go API returns upload paths relative to its own root
  * (e.g. `uploads/profile/abc.png`). Turn one into something <Image /> can load.
+ *
+ * Returns null when there is nothing to show; callers decide what to render
+ * in that case. ProfileAvatar draws initials rather than a stock photo.
  */
 export function mediaUrl(path?: string | null): string | null {
   if (!path) return null;
   // Absolute URLs, data URLs and local object URLs (upload previews) pass through.
   if (/^(https?:)?\/\//.test(path) || /^(data|blob):/.test(path)) return path;
   return `${API_BASE}/${path.replace(/^\/+/, "")}`;
-}
-
-export function avatarUrl(path?: string | null): string {
-  return mediaUrl(path) ?? FALLBACK_AVATAR;
 }
 
 /** Which of the three mutually exclusive background modes a profile is using. */

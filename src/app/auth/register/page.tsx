@@ -4,10 +4,10 @@ import { Check, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
 
 import { HandleCreateUser } from "@/api/admin/registerUser";
 import { AuthShell } from "@/components/auth/authShell";
+import { FormError } from "@/components/auth/formError";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,6 +27,7 @@ const Register = () => {
   const [repassword, setRepassword] = useState("");
   const [touched, setTouched] = useState({ password: false, repassword: false });
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const router = useRouter();
 
@@ -40,21 +41,22 @@ const Register = () => {
     if (!canSubmit) return;
 
     setLoading(true);
+    setError(null);
+
     const { success, message } = await HandleCreateUser(
       name.trim(),
       email.trim(),
       password
     );
-    setLoading(false);
 
     if (!success) {
-      toast.error("Could not create your account", { description: message });
+      setError(message || "Please try again.");
+      setLoading(false);
       return;
     }
 
-    toast.success("Account created", {
-      description: "Check your inbox to verify your email.",
-    });
+    // The verify screen says everything the success toast used to. Loading
+    // stays on so the button carries through to it rather than going idle.
     router.push(`/auth/verify?email=${encodeURIComponent(email.trim())}`);
   };
 
@@ -153,6 +155,8 @@ const Register = () => {
           )}
         </div>
 
+        <FormError message={error} />
+
         <Button
           type="submit"
           variant="brand"
@@ -160,7 +164,14 @@ const Register = () => {
           className="mt-2 w-full"
           disabled={loading || !canSubmit}
         >
-          {loading ? <span className="loader" /> : "Create account"}
+          {loading ? (
+            <>
+              <span className="loader" />
+              Creating your account…
+            </>
+          ) : (
+            "Create account"
+          )}
         </Button>
       </form>
     </AuthShell>

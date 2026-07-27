@@ -53,12 +53,14 @@ const useLogin = (): UseLoginResponse => {
       if (status === 404) {
         const message = "User not found.";
         setError(message);
+        setLoading(false);
         return { success: false, status, message };
       }
 
       if (!response.ok) {
         const message = "Invalid email or password.";
         setError(message);
+        setLoading(false);
         return { success: false, status, message };
       }
 
@@ -77,6 +79,8 @@ const useLogin = (): UseLoginResponse => {
           router.push("/dashboard");
         }
 
+        // Deliberately leaves loading set: the button stays busy until the
+        // route actually changes, instead of going idle during the push.
         return {
           success: true,
           status: 200,
@@ -86,15 +90,15 @@ const useLogin = (): UseLoginResponse => {
       } else {
         const message = "Login failed, no token received.";
         setError(message);
+        setLoading(false);
         return { success: false, status: 500, message };
       }
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : "An unknown error occurred.";
       setError(message);
-      return { success: false, status: 500, message };
-    } finally {
       setLoading(false);
+      return { success: false, status: 500, message };
     }
   };
 

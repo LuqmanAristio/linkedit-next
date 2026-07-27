@@ -86,7 +86,11 @@ const Verify = () => {
 
   return (
     <AuthShell title={content.title} description={content.body}>
-      <div className="flex flex-col items-center gap-6">
+      {/* Keyed on state so each step fades in rather than swapping instantly. */}
+      <div
+        key={state}
+        className="animate-fade-in flex flex-col items-center gap-6"
+      >
         {content.icon}
         {content.action}
       </div>

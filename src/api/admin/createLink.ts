@@ -3,6 +3,14 @@ import { getCookie } from "@/helper/getCookie";
 
 type SetLoading = (loading: boolean) => void;
 
+export interface CreatedLink {
+  id: number;
+  Title: string;
+  URL: string;
+  Order: number;
+  is_active: boolean;
+}
+
 export const HandleCreateLink = async (
   linkData: {
     Title: string;
@@ -11,15 +19,15 @@ export const HandleCreateLink = async (
     Icon: File | null;
   },
   setLoading: SetLoading
-): Promise<boolean | undefined> => {
-  if (!linkData.URL.trim()) return;
+): Promise<CreatedLink | null> => {
+  if (!linkData.URL.trim()) return null;
 
   const token = getCookie("authToken");
-  if (!token) return;
+  if (!token) return null;
 
   const decoded = decodeJWT(token);
   const userId = Number(decoded?.user_id);
-  if (!userId) return;
+  if (!userId) return null;
 
   setLoading(true);
 
@@ -46,15 +54,23 @@ export const HandleCreateLink = async (
 
     const data = await response.json();
 
-    if (response.ok) {
-      return true;
-    } else {
+    if (!response.ok) {
       console.error("Error during link submission:", data.error || data);
-      return false;
+      return null;
     }
+
+    // The API echoes the saved row, which callers need to fix up its order.
+    const link = data.link;
+    return {
+      id: link.id,
+      Title: link.Title ?? linkData.Title,
+      URL: link.URL ?? linkData.URL,
+      Order: link.Order ?? 1,
+      is_active: Boolean(link.is_active ?? true),
+    };
   } catch (error) {
     console.error("Error submitting link:", error);
-    return false;
+    return null;
   } finally {
     setLoading(false);
   }

@@ -1,8 +1,8 @@
+import { Topbar } from "@/components/dashboard/topbar";
 import { AppSidebar } from "@/components/sidebar/appSidebar";
-import { SidebarProvider } from "@/components/ui/sidebar";
-import BreadcrumbText from "@/components/dashboard/breadcrumb";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
-export default function DashboardLayout({
+export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
@@ -10,14 +10,12 @@ export default function DashboardLayout({
   return (
     <SidebarProvider>
       <AppSidebar />
-      <main className="flex flex-col flex-1 bg-[#eeefef]">
-        <div className="p-4 w-full h-full">
-          {/* Trigger + Breadcrumb sebaris */}
-          <BreadcrumbText />
-          {/* Children Page */}
+      <SidebarInset className="bg-muted/40">
+        <Topbar />
+        <div className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6">
           {children}
         </div>
-      </main>
+      </SidebarInset>
     </SidebarProvider>
   );
 }

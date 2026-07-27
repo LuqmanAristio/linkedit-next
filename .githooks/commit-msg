@@ -1,0 +1,25 @@
+#!/bin/sh
+#
+# Strips AI attribution trailers from commit messages.
+#
+# Assistants are configured to append "Co-Authored-By: Claude ...",
+# "Claude-Session: ..." and "Generated with Claude Code" footers. This repo
+# does not want them, so they are removed here rather than relying on anyone
+# remembering to leave them out.
+#
+# Enabled via: git config core.hooksPath .githooks
+
+msg_file="$1"
+tmp_file="$msg_file.stripped"
+
+grep -viE '^[[:space:]]*(Co-Authored-By:[[:space:]]*(Claude|Anthropic)|Claude-Session:|Co-Authored-By:.*(claude|anthropic)\.(ai|com))' "$msg_file" \
+  | grep -viE '^[[:space:]]*.?[[:space:]]*Generated with \[?Claude Code' \
+  | grep -viE '^[[:space:]]*https://claude\.ai/' \
+  > "$tmp_file" || true
+
+# Drop any blank lines the removal left at the end of the message.
+awk 'BEGIN { blanks = 0 }
+     /^[[:space:]]*$/ { blanks++; next }
+     { while (blanks-- > 0) print ""; blanks = 0; print }' "$tmp_file" > "$msg_file"
+
+rm -f "$tmp_file"

@@ -1,3 +1,5 @@
+import { asArray, asNumber, readJson } from "@/lib/safe";
+
 export interface Link {
   id: number;
   profile_id: number;
@@ -5,7 +7,7 @@ export interface Link {
   URL: string;
   icon: string;
   Order: number;
-  is_active: number;
+  is_active: boolean;
   linkStyle: LinkStyle;
 }
 
@@ -54,41 +56,66 @@ export async function fetchProfileBySlug(slug: string): Promise<Profile> {
       throw new Error("Failed to fetch profile");
     }
 
-    const data = await response.json();
-    const linkStyles: LinkStyle[] = data.linkStyles || [];
+    interface RawLink {
+      id?: number;
+      profile_id?: number;
+      Title?: string;
+      URL?: string;
+      icon?: string;
+      Order?: number;
+      is_active?: boolean;
+    }
+
+    const data = (await readJson(response)) as {
+      profile?: Record<string, unknown> | null;
+      linkStyles?: unknown;
+      profileStyle?: Record<string, string | undefined> | null;
+    } | null;
+
+    // A 200 with no profile body means the slug resolved to nothing usable;
+    // fail loudly here rather than letting `undefined` reach the renderer.
+    if (!data?.profile) {
+      throw new Error(`Profile "${slug}" returned no data`);
+    }
+
+    const raw = data.profile as {
+      ID?: number;
+      Bio?: string;
+      Slug?: string;
+      Theme?: string;
+      Title?: string;
+      avatar_url?: string;
+      links?: unknown;
+    };
+    const linkStyles = asArray<LinkStyle>(data.linkStyles);
 
     const profile: Profile = {
-      id: data.profile.ID,
-      bio: data.profile.Bio || "",
-      slug: data.profile.Slug || "",
-      theme: data.profile.Theme || "",
-      title: data.profile.Title || "",
-      avatar: data.profile.avatar_url || "",
-      total_link: data.profile.links?.length ?? 0,
-      links: (data.profile.links || []).map((link: {
-        id: number;
-        profile_id: number;
-        Title?: string;
-        URL?: string;
-        icon?: string;
-        Order: number;
-        is_active: number;
-      }) => {
+      id: asNumber(raw.ID),
+      bio: raw.Bio || "",
+      slug: raw.Slug || "",
+      theme: raw.Theme || "",
+      title: raw.Title || "",
+      avatar: raw.avatar_url || "",
+      // `links` is null for a page with no links yet.
+      total_link: asArray(raw.links).length,
+      links: asArray<RawLink>(raw.links).map((link) => {
         const matchedStyle = linkStyles.find(
           (style) => style.LinkID === link.id
         );
 
         return {
-          id: link.id,
-          profile_id: link.profile_id,
+          id: asNumber(link.id),
+          profile_id: asNumber(link.profile_id),
           Title: link.Title || "",
           URL: link.URL || "",
           icon: link.icon || "",
-          Order: link.Order,
-          is_active: link.is_active,
-          linkStyle: matchedStyle || {
-            backgroundColor: "",
-            textColor: "",
+          Order: asNumber(link.Order),
+          is_active: Boolean(link.is_active),
+          // Links created before a style row existed still need the full shape.
+          linkStyle: matchedStyle ?? {
+            LinkID: asNumber(link.id),
+            background_color: "",
+            text_color: "",
             font: "",
           },
         };

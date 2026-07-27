@@ -1,49 +1,54 @@
-import { Home, Inbox, Settings, ChartNoAxesCombined, Users, Link as IconLink } from "lucide-react";
-import { LucideIcon } from "lucide-react";
+import {
+  ChartNoAxesCombined,
+  LayoutDashboard,
+  Link as IconLink,
+  LucideIcon,
+  Settings,
+  SquareUserRound,
+  Users,
+} from "lucide-react";
 
-export const sidebarMenu: Record<string, { title: string; url: string; icon: LucideIcon }[]> = {
+export const sidebarMenu: Record<
+  string,
+  { title: string; url: string; icon: LucideIcon }[]
+> = {
   client: [
     {
-      title: "Home",
+      title: "Overview",
       url: "/dashboard",
-      icon: Home,
+      icon: LayoutDashboard,
     },
     {
-      title: "Profile",
+      title: "My pages",
       url: "/dashboard/profile",
-      icon: Inbox,
+      icon: SquareUserRound,
+    },
+    {
+      title: "Analytics",
+      url: "/dashboard/analytic",
+      icon: ChartNoAxesCombined,
     },
     {
       title: "Settings",
       url: "/dashboard/settings",
       icon: Settings,
     },
-    // {
-    //   title: "Analytic",
-    //   url: "/dashboard/analytic",
-    //   icon: ChartNoAxesCombined,
-    // },
   ],
   admin: [
     {
-      title: "Home",
+      title: "Overview",
       url: "/admin",
-      icon: Home,
+      icon: LayoutDashboard,
     },
     {
-      title: "User",
+      title: "Users",
       url: "/admin/users",
       icon: Users,
     },
     {
-      title: "Link",
+      title: "Links",
       url: "/admin/links",
       icon: IconLink,
-    },
-    {
-      title: "Analytics",
-      url: "/admin/analytics",
-      icon: ChartNoAxesCombined,
     },
   ],
 };

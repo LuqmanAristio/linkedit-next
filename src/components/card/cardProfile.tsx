@@ -1,36 +1,40 @@
-import * as React from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+"use client";
 
+import {
+  Check,
+  Copy,
+  Eye,
+  Link2,
+  MoreHorizontal,
+  Pencil,
+  Share2,
+  Trash2,
+} from "lucide-react";
+import Link from "next/link";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { ProfileAvatar } from "@/components/profile/profileAvatar";
+import { HandleDeleteProfile } from "@/api/admin/deleteProfile";
+import { ConfirmDialog } from "@/components/dialog/confirmDialog";
+import { ShareDialog } from "@/components/profile/shareDialog";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-
-import { HandleDeleteProfile } from "@/api/admin/deleteProfile";
-import { toast } from "sonner";
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { displayProfileUrl, publicProfileUrl } from "@/lib/publicUrl";
 
 interface CardProfileProps {
   slug: string;
   title: string;
   bio: string;
   avatar: string;
+  views?: number;
+  linkCount?: number;
   onDeleted?: () => void;
 }
 
@@ -39,99 +43,143 @@ export function CardProfile({
   slug,
   title,
   bio,
+  views = 0,
+  linkCount = 0,
   onDeleted,
 }: CardProfileProps) {
-  const pathname = usePathname();
-  const closeRef = React.useRef<HTMLButtonElement>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [sharing, setSharing] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const handleDelete = async (slug: string) => {
-    const result = await HandleDeleteProfile(slug, () => {});
-
-    if (!result) {
-      alert("❌ Failed to delete profile.");
-      return;
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(publicProfileUrl(slug));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      toast.error("Could not copy the link");
     }
+  };
 
-    toast.success(`Success deleting profile!`, {
-      position: `top-right`,
-    });
-
-    closeRef.current?.click();
+  const handleDelete = async () => {
+    const success = await HandleDeleteProfile(slug, () => {});
+    if (!success) {
+      toast.error("Could not delete this page");
+      throw new Error("delete failed");
+    }
+    toast.success("Page deleted");
     onDeleted?.();
   };
 
   return (
-    <Card className="w-[100%] sm:w-[48%] md:w-[32%] lg:w-[30%] xl:w-[23%] shadow-md">
-      <CardHeader className="flex items-center gap-4">
-        <div className="w-[50px] h-[50px] rounded-full overflow-hidden object-cover">
-          <Image
-            src={
-              avatar == null || avatar == ""
-                ? `/images/profil.jpeg`
-                : process.env.NEXT_PUBLIC_BACKEND_API_URL + "/" + avatar
-            }
-            alt="Avatar"
-            width={50}
-            height={50}
-            className="w-full h-full object-cover"
-            loading="lazy"
+    <>
+      <div className="bg-card group flex flex-col rounded-xl border p-5 shadow-xs transition-shadow hover:shadow-md">
+        <div className="flex items-start gap-3">
+          <ProfileAvatar
+            src={avatar}
+            name={title || slug}
+            sizes="48px"
+            className="ring-border size-12 ring-1"
           />
-        </div>
-        <div>
-          <CardTitle className="text-lg">{title || "(empty)"}</CardTitle>
-          <CardDescription className="text-muted-foreground text-sm">
-            @{slug}
-          </CardDescription>
-        </div>
-      </CardHeader>
 
-      <CardContent>
-        <p className="text-sm text-gray-600">{bio || "(empty)"}</p>
-        <Button asChild className="mt-2">
-          <Link href={`/${slug}`}>
-            {process.env.NEXT_PUBLIC_HOST_URL}/{slug}
-          </Link>
-        </Button>
-      </CardContent>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold">{title || `@${slug}`}</p>
+            <p className="text-muted-foreground truncate text-xs">@{slug}</p>
+          </div>
 
-      <CardFooter className="flex justify-end gap-2">
-        <Button variant="outline" asChild>
-          <Link href={`${pathname}/${slug}`}>Edit</Link>
-        </Button>
-
-        {/* Dialog Delete */}
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button variant="destructive" className="cursor-pointer">
-              Delete
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Are you sure you want to delete?</DialogTitle>
-            </DialogHeader>
-            <div className="text-sm text-gray-500">
-              This action cannot be undone. This will permanently delete{" "}
-              <strong>{slug}</strong> profile.
-            </div>
-            <div className="flex justify-end gap-2 pt-4">
-              <DialogPrimitive.Close
-                ref={closeRef}
-                className="cursor-pointer border border-gray-300 rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-              >
-                Cancel
-              </DialogPrimitive.Close>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
               <Button
-                variant="destructive"
-                className="cursor-pointer"
-                onClick={() => handleDelete(slug)}
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`More actions for ${slug}`}
               >
-                Yes, delete
+                <MoreHorizontal className="size-4" />
               </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
-      </CardFooter>
-    </Card>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem asChild>
+                <Link href={`/dashboard/profile/${slug}`}>
+                  <Pencil className="size-4" />
+                  Edit page
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setSharing(true)}>
+                <Share2 className="size-4" />
+                Share
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                onClick={() => setDeleting(true)}
+              >
+                <Trash2 className="size-4" />
+                Delete
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <p className="text-muted-foreground mt-3 line-clamp-2 min-h-9 text-sm">
+          {bio || "No bio yet."}
+        </p>
+
+        <div className="text-muted-foreground mt-3 flex items-center gap-4 text-xs">
+          <span className="flex items-center gap-1.5">
+            <Eye className="size-3.5" />
+            {views.toLocaleString()} views
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Link2 className="size-3.5" />
+            {linkCount} links
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="bg-muted/60 hover:bg-accent mt-4 flex cursor-pointer items-center justify-between gap-2 rounded-lg px-3 py-2 text-left transition-colors"
+        >
+          <span className="text-muted-foreground truncate font-mono text-xs">
+            {displayProfileUrl(slug)}
+          </span>
+          {copied ? (
+            <Check className="text-success size-3.5 shrink-0" />
+          ) : (
+            <Copy className="size-3.5 shrink-0 opacity-60" />
+          )}
+        </button>
+
+        <div className="mt-4 flex gap-2">
+          <Button className="flex-1" asChild>
+            <Link href={`/dashboard/profile/${slug}`}>
+              <Pencil className="size-4" />
+              Edit
+            </Link>
+          </Button>
+          <Button variant="outline" className="flex-1" asChild>
+            <a href={`/${slug}`} target="_blank" rel="noreferrer">
+              Visit
+            </a>
+          </Button>
+        </div>
+      </div>
+
+      <ConfirmDialog
+        open={deleting}
+        onOpenChange={setDeleting}
+        title="Delete this page?"
+        description={
+          <>
+            <strong>@{slug}</strong> and all of its links will be permanently
+            removed. Anyone visiting the link will see a 404.
+          </>
+        }
+        confirmLabel="Delete page"
+        onConfirm={handleDelete}
+      />
+
+      <ShareDialog slug={slug} open={sharing} onOpenChange={setSharing} />
+    </>
   );
 }

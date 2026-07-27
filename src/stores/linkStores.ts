@@ -1,15 +1,9 @@
 // linkStores.ts
 import { create } from "zustand";
-import { fetchLinks } from "@/api/admin/getLinks";
+import { fetchLinks, type Link } from "@/api/admin/getLinks";
+import { asArray } from "@/lib/safe";
 
-export interface Link {
-  profile_id: number;
-  title: string;
-  url: string;
-  icon: string;
-  is_active: boolean;
-  total_click: number;
-}
+export type { Link };
 
 interface LinkState {
   links: Link[];
@@ -21,10 +15,12 @@ interface LinkState {
 
 export const useLinkStore = create<LinkState>((set, get) => ({
   links: [],
-  setLinks: (links) => set({ links }),
+
+  // Coerced on every write so `links` is never null, whatever a caller passes.
+  setLinks: (links) => set({ links: asArray<Link>(links) }),
 
   fetchAndSetLinks: async (userId, token) => {
-    const currentLinks = get().links ?? [];
+    const currentLinks = asArray<Link>(get().links);
 
     if (currentLinks.length > 0) {
       return;
@@ -32,16 +28,17 @@ export const useLinkStore = create<LinkState>((set, get) => ({
 
     try {
       const links = await fetchLinks(userId, token);
-      set({ links });
+      set({ links: asArray<Link>(links) });
     } catch (error) {
       console.error("❌ Failed to fetch and set links:", error);
+      set({ links: [] });
     }
   },
 
   refetchLinks: async (userId: number, token: string) => {
     try {
       const links = await fetchLinks(userId, token);
-      set({ links });
+      set({ links: asArray<Link>(links) });
     } catch (error) {
       console.error("❌ Failed to refetch links:", error);
     }

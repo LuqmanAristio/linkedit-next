@@ -67,21 +67,20 @@ const GrowthAdmin = () => {
         const userId = Number(decoded?.user_id);
         if (!userId) return;
 
-        const profileGrowth = await fetchProfileGrowth(token, rangeProfile);
-        if (!profileGrowth) return;
+        const [profileGrowth, userGrowth, linkGrowth] = await Promise.all([
+          fetchProfileGrowth(token, rangeProfile),
+          fetchUserGrowth(token, rangeUser),
+          fetchLinkGrowth(token, rangeLink),
+        ]);
+
         setDataProfileGrowth(profileGrowth);
-
-        const userGrowth = await fetchUserGrowth(token, rangeUser);
-        if (!userGrowth) return;
         setDataUserGrowth(userGrowth);
-
-        const linkGrowth = await fetchLinkGrowth(token, rangeLink);
-        if (!linkGrowth) return;
         setDataLinkGrowth(linkGrowth);
-
-        setLoading(false);
       } catch (error) {
         console.error("❌ Error fetching link data:", error);
+      } finally {
+        // Without this the skeleton never clears when a request fails.
+        setLoading(false);
       }
     };
 

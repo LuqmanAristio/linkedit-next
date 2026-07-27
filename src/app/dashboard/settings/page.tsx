@@ -1,146 +1,161 @@
 "use client";
 
+import { Camera } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { ProfileAvatar } from "@/components/profile/profileAvatar";
+import { PageHeader } from "@/components/dashboard/pageHeader";
+import { handleEditUser } from "@/api/admin/editUser";
+import { handleEditUserImage } from "@/api/admin/editUserImage";
+import { fetchUser } from "@/api/admin/useUser";
 import { CardDashboard } from "@/components/card/cardDashboard";
+import { SkeletonSettings } from "@/components/loading/skeletonLoading";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
+import { useSession } from "@/hooks/useSession";
 import { useUserStore } from "@/stores/userStores";
-import EditUserImageDialog from "@/components/dialog/editUserImage";
-import { handleEditUser } from "@/api/admin/editUser";
-import { fetchUser } from "@/api/admin/useUser";
-import { decodeJWT } from "@/helper/decrypt";
-import { getCookie } from "@/helper/getCookie";
-import { SkeletonSettings } from "@/components/loading/skeletonLoading";
-import { toast } from "sonner";
 
 export default function Settings() {
   const { user, setUser } = useUserStore();
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    avatar: "",
-  });
-  const [shouldRefetch, setShouldRefetch] = useState(false);
+  const { session, ready } = useSession();
 
-  // const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [name, setName] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // The sidebar normally fills the store, but a direct visit needs its own fetch.
+  useEffect(() => {
+    if (!ready || !session || user) return;
+    fetchUser(session.userId, session.token).catch(() =>
+      toast.error("Could not load your account")
+    );
+  }, [ready, session, user]);
 
   useEffect(() => {
-    if (user) {
-      setForm({
-        name: user.name,
-        email: user.email,
-        avatar: user.avatar || "",
-      });
-      // setPreviewUrl(user.avatar || null);
-    }
+    if (user) setName(user.name);
   }, [user]);
 
   useEffect(() => {
-    const refetchUser = async () => {
-      const token = getCookie("authToken");
-      if (!token) return;
-
-      const decoded = decodeJWT(token);
-      const userId = decoded?.user_id;
-
-      if (userId) {
-        fetchUser(userId, token)
-          .then(setUser)
-          .catch((err) => {
-            toast.error(`Failed to fetch user data: ${err}`, {
-              position: `top-right`,
-            });
-          });
-      }
+    return () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
     };
+  }, [avatarPreview]);
 
-    if (shouldRefetch) {
-      refetchUser();
-    }
-  }, [shouldRefetch]);
+  const dirty = Boolean(user && (name !== user.name || avatarFile));
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
+  const handleSave = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!user || !dirty) return;
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!user) return;
-
-    const formData = new FormData();
-    formData.append("name", form.name);
-    formData.append("email", form.email);
-
+    setSaving(true);
     try {
-      const success = await handleEditUser(formData);
-      if (success) {
-        setUser({
-          ...user,
-          name: form.name,
-          email: form.email,
-        });
-
-        toast.success(`Success updating user info!`, {
-          position: `top-right`,
-        });
+      if (name !== user.name) {
+        const formData = new FormData();
+        formData.append("name", name);
+        formData.append("email", user.email);
+        const ok = await handleEditUser(formData);
+        if (!ok) throw new Error("Failed to save your name");
       }
+
+      if (avatarFile) {
+        const formData = new FormData();
+        formData.append("avatar", avatarFile);
+        const ok = await handleEditUserImage(user.email, formData);
+        if (!ok) throw new Error("Failed to upload your picture");
+      }
+
+      if (session) {
+        await fetchUser(session.userId, session.token);
+      } else {
+        setUser({ ...user, name });
+      }
+
+      setAvatarFile(null);
+      setAvatarPreview(null);
+      toast.success("Account updated");
     } catch (error) {
-      toast.error(`Failed updating user info: ${error}`, {
-        position: `top-right`,
-      });
+      toast.error(
+        error instanceof Error ? error.message : "Could not save changes"
+      );
+    } finally {
+      setSaving(false);
     }
   };
 
-  if (!user) {
-    return <SkeletonSettings />;
-  }
+  if (!user) return <SkeletonSettings />;
 
   return (
-    <CardDashboard className="md:w-2/5 mx-auto">
-      <form
-        onSubmit={handleSave}
-        className="max-w-md mx-auto p-6 flex flex-col gap-6"
-      >
-        <div className="flex flex-col items-center gap-2">
-          <EditUserImageDialog
-            email={user.email}
-            avatar={user.avatar || ""}
-            setShouldRefetch={setShouldRefetch}
-          />
-          <p className="text-sm text-gray-500">Click image to change</p>
-        </div>
+    <div className="mx-auto flex w-full max-w-xl flex-col gap-6">
+      <PageHeader
+        title="Account"
+        description="Your details across every page you own."
+      />
 
-        <div>
-          <Label htmlFor="name">Name</Label>
-          <Input
-            id="name"
-            name="name"
-            value={form.name}
-            onChange={handleChange}
-            required
-            className="mt-2"
-          />
-        </div>
+      <CardDashboard>
+        <form onSubmit={handleSave} className="flex flex-col gap-6">
+          <div className="flex items-center gap-4">
+            <Label
+              htmlFor="user-avatar"
+              className="group ring-border relative cursor-pointer rounded-full ring-2"
+            >
+              <ProfileAvatar
+                src={avatarPreview ?? user.avatar}
+                name={user.name}
+                sizes="80px"
+                className="size-20"
+              />
+              <span className="absolute inset-0 flex items-center justify-center rounded-full bg-black/45 text-white opacity-0 transition-opacity group-hover:opacity-100">
+                <Camera className="size-5" />
+              </span>
+            </Label>
+            <input
+              id="user-avatar"
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                setAvatarFile(file);
+                setAvatarPreview(URL.createObjectURL(file));
+              }}
+            />
+            <div>
+              <p className="text-sm font-medium">Profile picture</p>
+              <p className="text-muted-foreground text-xs">
+                Click the photo to choose a new one.
+              </p>
+            </div>
+          </div>
 
-        <div>
-          <Label htmlFor="email">Email</Label>
-          <Input
-            id="email"
-            name="email"
-            type="email"
-            value={form.email}
-            onChange={handleChange}
-            className="mt-2"
-            disabled
-          />
-        </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="user-name">Name</Label>
+            <Input
+              id="user-name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+            />
+          </div>
 
-        <Button type="submit" className="w-full">
-          Save
-        </Button>
-      </form>
-    </CardDashboard>
+          <div className="grid gap-1.5">
+            <Label htmlFor="user-email">Email</Label>
+            <Input id="user-email" value={user.email} disabled />
+            <p className="text-muted-foreground text-xs">
+              Email is used to sign in and cannot be changed here.
+            </p>
+          </div>
+
+          <div className="flex justify-end">
+            <Button type="submit" disabled={!dirty || saving}>
+              {saving ? <span className="loader" /> : "Save changes"}
+            </Button>
+          </div>
+        </form>
+      </CardDashboard>
+    </div>
   );
 }

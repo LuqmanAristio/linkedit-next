@@ -1,3 +1,5 @@
+import { readJson } from "@/lib/safe";
+
 export async function slugAvailability(
   slug: string
 ): Promise<boolean> {
@@ -12,10 +14,10 @@ export async function slugAvailability(
     if (!response.ok) {
       throw new Error("Failed to fetch links");
     }
-    const data = await response.json();
-    return data.available;
+    const data = (await readJson(response)) as { available?: boolean } | null;
+    return Boolean(data?.available);
   } catch (error) {
-    console.error("Fetch user error:", error);
+    console.error("Slug availability error:", error);
     throw error;
   }
 }

@@ -1,3 +1,5 @@
+import { asArray, asNumber, asString, readJson } from "@/lib/safe";
+
 interface Link {
   id: number;
   profile_id: number;
@@ -19,7 +21,21 @@ export interface Profile {
   profile_view_count: number;
 }
 
-export async function fetchProfiles(id: number, token: string): Promise<Profile[]> {
+interface RawProfile {
+  ID?: number;
+  Bio?: string;
+  Slug?: string;
+  Theme?: string;
+  Title?: string;
+  AvatarURL?: string;
+  links?: Link[] | null;
+  ProfileViewCount?: number;
+}
+
+export async function fetchProfiles(
+  id: number,
+  token: string
+): Promise<Profile[]> {
   try {
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/api/profiles/${id}`,
@@ -35,31 +51,23 @@ export async function fetchProfiles(id: number, token: string): Promise<Profile[
       throw new Error("Failed to fetch profile");
     }
 
-    const data = await response.json();
+    const data = (await readJson(response)) as { profiles?: unknown } | null;
 
-    const profiles: Profile[] = (data.profiles || []).map((profile: {
-      ID: number;
-      Bio: string;
-      Slug: string;
-      Theme: string;
-      Title: string;
-      AvatarURL: string;
-      links: Link[];
-      ProfileViewCount: number;
-    }) => ({
-      id: profile.ID,
-      bio: profile.Bio || "",
-      slug: profile.Slug || "",
-      theme: profile.Theme || "",
-      title: profile.Title || "",
-      avatar: profile.AvatarURL || "",
-      total_link: (profile.links?.length ?? 0),
-      profile_view_count: profile.ProfileViewCount || 0,
-    }));
-
-    return profiles;
+    // `profiles` is null for a user with no pages yet.
+    return asArray<RawProfile | null>(data?.profiles)
+      .filter((profile): profile is RawProfile => Boolean(profile))
+      .map((profile) => ({
+        id: asNumber(profile.ID),
+        bio: asString(profile.Bio),
+        slug: asString(profile.Slug),
+        theme: asString(profile.Theme),
+        title: asString(profile.Title),
+        avatar: asString(profile.AvatarURL),
+        total_link: asArray<Link>(profile.links).length,
+        profile_view_count: asNumber(profile.ProfileViewCount),
+      }));
   } catch (error) {
-    console.error("Fetch user error:", error);
+    console.error("Fetch profiles error:", error);
     throw error;
   }
 }

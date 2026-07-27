@@ -1,108 +1,167 @@
 "use client";
 
+import { Eye, MousePointerClick } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
+
+import { PageHeader } from "@/components/dashboard/pageHeader";
 import { CardDashboard } from "@/components/card/cardDashboard";
+import { StatCard } from "@/components/card/statCard";
 import LinkClickChart from "@/components/chart/linkClickChart";
 import ProfileClickChart from "@/components/chart/profileClickChart";
-import { SkeletonTable } from "@/components/loading/skeletonLoading";
-import { columnsLink, columnsProfile } from "@/components/table/column";
-import { DataTableLink } from "@/components/table/tableLink";
-import { DataTableProfile } from "@/components/table/tableProfile";
-import { decodeJWT } from "@/helper/decrypt";
-import { getCookie } from "@/helper/getCookie";
+import {
+  SkeletonAnalytic,
+  SkeletonStatCards,
+  SkeletonTable,
+} from "@/components/loading/skeletonLoading";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/emptyState";
+import { useSession } from "@/hooks/useSession";
 import { useLinkStore } from "@/stores/linkStores";
 import { useProfileStore } from "@/stores/profileStores";
-import { notFound } from "next/navigation";
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
 export default function Analytic() {
   const [loading, setLoading] = useState(true);
+  const { session, ready } = useSession();
   const { profiles, fetchAndSetProfiles } = useProfileStore();
   const { links, fetchAndSetLinks } = useLinkStore();
 
   useEffect(() => {
-    const fetchData = async () => {
-      const token = getCookie("authToken");
-      if (!token) return;
+    if (!ready) return;
+    if (!session) {
+      setLoading(false);
+      return;
+    }
 
-      const decoded = decodeJWT(token);
-      const userId = decoded?.user_id;
-      if (!userId) return;
+    Promise.all([
+      fetchAndSetProfiles(session.userId, session.token),
+      fetchAndSetLinks(session.userId, session.token),
+    ])
+      .catch((error) => toast.error(`Could not load analytics: ${error}`))
+      .finally(() => setLoading(false));
+  }, [ready, session, fetchAndSetProfiles, fetchAndSetLinks]);
 
-      sessionStorage.setItem("user_id", userId);
+  const totals = useMemo(
+    () => ({
+      views: profiles.reduce(
+        (sum, profile) => sum + (profile.profile_view_count ?? 0),
+        0
+      ),
+      clicks: links.reduce((sum, link) => sum + (link.total_click ?? 0), 0),
+    }),
+    [profiles, links]
+  );
 
-      try {
-        await Promise.all([
-          fetchAndSetProfiles(userId, token),
-          fetchAndSetLinks(userId, token),
-        ]);
-      } catch (err) {
-        toast.error(`Failed to fetch main data: ${err}`, {
-          position: `top-right`,
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
+  const rankedProfiles = useMemo(
+    () =>
+      [...profiles].sort(
+        (a, b) => b.profile_view_count - a.profile_view_count
+      ),
+    [profiles]
+  );
 
-    fetchData();
-  }, []);
-
-  if (true) return notFound();
-
-  if (loading) {
-    return (
-      <div className="w-full h-[88vh] flex flex-col gap-4">
-        <div className="w-full flex gap-4">
-          <CardDashboard className="w-1/2">
-            <h4 className="font-bold">Profile Click</h4>
-            <div className="mt-6">
-              <SkeletonTable />
-            </div>
-          </CardDashboard>
-          <CardDashboard className="w-1/2">
-            <h4 className="font-bold">Link Click</h4>
-            <div className="mt-6">
-              <SkeletonTable />
-            </div>
-          </CardDashboard>
-        </div>
-        <div className="w-full flex gap-4">
-          <CardDashboard className="w-1/2"></CardDashboard>
-          <CardDashboard className="w-1/2"></CardDashboard>
-        </div>
-      </div>
-    );
-  }
+  const rankedLinks = useMemo(
+    () => [...links].sort((a, b) => b.total_click - a.total_click),
+    [links]
+  );
 
   return (
-    <div className="w-full h-[88vh] flex flex-col gap-4">
-      <div className="w-full flex gap-4">
-        <CardDashboard className="w-1/2">
-          <h4 className="font-bold">Profile Click</h4>
-          <div className="mt-3">
-            <DataTableProfile
-              columns={columnsProfile}
-              data={profiles}
-              analytic={true}
-            />
-          </div>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Analytics"
+        description="Where your traffic comes from and what people actually click."
+      />
+
+      {loading ? (
+        <SkeletonStatCards count={2} />
+      ) : (
+        <div className="animate-stagger grid gap-4 sm:grid-cols-2">
+          <StatCard
+            label="Total page views"
+            value={totals.views}
+            icon={Eye}
+            hint={`${profiles.length} pages`}
+          />
+          <StatCard
+            label="Total link clicks"
+            value={totals.clicks}
+            icon={MousePointerClick}
+            hint={`${links.length} links`}
+          />
+        </div>
+      )}
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <CardDashboard
+          title="Views by month"
+          description="Per page, last 5 months."
+        >
+          {loading ? <SkeletonAnalytic /> : <ProfileClickChart />}
         </CardDashboard>
-        <CardDashboard className="w-1/2">
-          <h4 className="font-bold">Link Click</h4>
-          <div className="mt-3">
-            <DataTableLink columns={columnsLink} data={links} analytic={true} />
-          </div>
+
+        <CardDashboard
+          title="Clicks by day"
+          description="All links, last 7 days."
+        >
+          {loading ? <SkeletonAnalytic /> : <LinkClickChart />}
         </CardDashboard>
       </div>
-      <div className="w-full flex gap-4">
-        <CardDashboard className="w-1/2 h-11/12">
-          <h4 className="font-bold">Profile Click Chart</h4>
-          <ProfileClickChart />
+
+      <div className="grid gap-6 xl:grid-cols-2">
+        <CardDashboard title="Pages by views">
+          {loading ? (
+            <SkeletonTable rows={5} />
+          ) : rankedProfiles.length === 0 ? (
+            <EmptyState size="sm" title="No pages yet" />
+          ) : (
+            <ul className="animate-fade-in divide-y">
+              {rankedProfiles.map((profile) => (
+                <li
+                  key={profile.id}
+                  className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
+                >
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                    @{profile.slug}
+                  </span>
+                  <span className="text-muted-foreground shrink-0 text-xs">
+                    {profile.total_link} links
+                  </span>
+                  <Badge variant="brand" className="shrink-0 tabular-nums">
+                    {profile.profile_view_count.toLocaleString()}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          )}
         </CardDashboard>
-        <CardDashboard className="w-1/2 h-11/12">
-          <h4 className="font-bold">Link Click Chart</h4>
-          <LinkClickChart />
+
+        <CardDashboard title="Links by clicks">
+          {loading ? (
+            <SkeletonTable rows={5} />
+          ) : rankedLinks.length === 0 ? (
+            <EmptyState size="sm" title="No links yet" />
+          ) : (
+            <ul className="animate-fade-in divide-y">
+              {rankedLinks.map((link, index) => (
+                <li
+                  key={`${link.profile_id}-${link.url}-${index}`}
+                  className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">
+                      {link.title || "Untitled link"}
+                    </p>
+                    <p className="text-muted-foreground truncate text-xs">
+                      {link.url}
+                    </p>
+                  </div>
+                  <Badge variant="brand" className="shrink-0 tabular-nums">
+                    {link.total_click.toLocaleString()}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          )}
         </CardDashboard>
       </div>
     </div>

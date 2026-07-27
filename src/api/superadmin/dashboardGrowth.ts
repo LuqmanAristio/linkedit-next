@@ -1,12 +1,19 @@
-import type { MostClickData, GrowthData } from "@/types/admin";
+import { asArray, readJson } from "@/lib/safe";
+import type { MostClickData, GrowthData, TimeRange } from "@/types/admin";
 
-export async function fetchProfileGrowth(
+/**
+ * The growth endpoints return `{ range, result }` with `result` null whenever
+ * the window is empty, so it is narrowed before consumers map over it.
+ */
+async function fetchGrowth(
+  endpoint: string,
   token: string,
-  range: "day" | "week" | "month" = "day"
-): Promise<GrowthData | null> {
+  range: TimeRange,
+  errorMessage: string
+): Promise<GrowthData> {
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/profilegrowth?range=${range}`,
+      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/${endpoint}?range=${range}`,
       {
         method: "GET",
         headers: {
@@ -16,75 +23,61 @@ export async function fetchProfileGrowth(
     );
 
     if (!response.ok) {
-      throw new Error("Failed to fetch profile growth data");
+      throw new Error(errorMessage);
     }
 
-    const data = await response.json();
-    return data;
+    const data = (await readJson(response)) as Partial<GrowthData> | null;
+
+    return {
+      range: data?.range ?? range,
+      result: asArray<GrowthData["result"][number]>(data?.result),
+    };
   } catch (error) {
-    console.error("Fetch profile growth error:", error);
+    console.error(`${errorMessage}:`, error);
     throw error;
   }
 }
 
-export async function fetchUserGrowth(
+export function fetchProfileGrowth(
   token: string,
-  range: "day" | "week" | "month" = "day"
-): Promise<GrowthData | null> {
-  try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/usergrowth?range=${range}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch user growth data");
-    }
-
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Fetch user growth error:", error);
-    throw error;
-  }
+  range: TimeRange = "day"
+): Promise<GrowthData> {
+  return fetchGrowth(
+    "profilegrowth",
+    token,
+    range,
+    "Failed to fetch profile growth data"
+  );
 }
 
-export async function fetchLinkGrowth(
+export function fetchUserGrowth(
   token: string,
-  range: "day" | "week" | "month" = "day"
-): Promise<GrowthData | null> {
-  try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/linkgrowth?range=${range}`,
-      {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
+  range: TimeRange = "day"
+): Promise<GrowthData> {
+  return fetchGrowth(
+    "usergrowth",
+    token,
+    range,
+    "Failed to fetch user growth data"
+  );
+}
 
-    if (!response.ok) {
-      throw new Error("Failed to fetch link growth data");
-    }
-
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Fetch link growth error:", error);
-    throw error;
-  }
+export function fetchLinkGrowth(
+  token: string,
+  range: TimeRange = "day"
+): Promise<GrowthData> {
+  return fetchGrowth(
+    "linkgrowth",
+    token,
+    range,
+    "Failed to fetch link growth data"
+  );
 }
 
 export async function fetchMostClickedLink(
   token: string,
-  range: "day" | "week" | "month" = "day"
-): Promise<MostClickData | null> {
+  range: TimeRange = "day"
+): Promise<MostClickData> {
   try {
     const response = await fetch(
       `${process.env.NEXT_PUBLIC_BACKEND_API_URL}/admin/dashboard/mostclickedlink?range=${range}`,
@@ -100,8 +93,13 @@ export async function fetchMostClickedLink(
       throw new Error("Failed to fetch most clicked link data");
     }
 
-    const data = await response.json();
-    return data;
+    const data = (await readJson(response)) as Partial<MostClickData> | null;
+
+    // `data` is null when nothing was clicked in the window.
+    return {
+      range: data?.range ?? range,
+      data: asArray<MostClickData["data"][number]>(data?.data),
+    };
   } catch (error) {
     console.error("Fetch most clicked link error:", error);
     throw error;

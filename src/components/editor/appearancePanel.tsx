@@ -14,7 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   DEFAULT_GRADIENT,
@@ -300,55 +299,6 @@ export function AppearancePanel({
             </p>
           </TabsContent>
         </Tabs>
-      </section>
-
-      <Separator />
-
-      <section className="flex flex-col gap-3">
-        <div>
-          <h3 className="text-sm font-semibold">Text</h3>
-          <p className="text-muted-foreground mt-0.5 text-xs">
-            Leave a background empty for plain text with no pill behind it.
-          </p>
-        </div>
-
-        <ColorField
-          label="Handle"
-          description="The @your-name line"
-          value={style.slugColor}
-          onChange={(next) => onStyleChange({ slugColor: next })}
-        />
-        <ColorField
-          label="Handle background"
-          value={style.slugBackgroundColor}
-          onChange={(next) => onStyleChange({ slugBackgroundColor: next })}
-        />
-
-        <Separator className="my-1" />
-
-        <ColorField
-          label="Title"
-          value={style.titleColor}
-          onChange={(next) => onStyleChange({ titleColor: next })}
-        />
-        <ColorField
-          label="Title background"
-          value={style.titleBackgroundColor}
-          onChange={(next) => onStyleChange({ titleBackgroundColor: next })}
-        />
-
-        <Separator className="my-1" />
-
-        <ColorField
-          label="Bio"
-          value={style.bioColor}
-          onChange={(next) => onStyleChange({ bioColor: next })}
-        />
-        <ColorField
-          label="Bio background"
-          value={style.bioBackgroundColor}
-          onChange={(next) => onStyleChange({ bioBackgroundColor: next })}
-        />
       </section>
     </div>
   );

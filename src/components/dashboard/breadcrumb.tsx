@@ -11,6 +11,7 @@ import {
 import { SidebarTrigger } from "../ui/sidebar";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { Fragment } from "react";
 
 function capitalize(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -31,7 +32,9 @@ export default function BreadcrumbText() {
             const isLast = index === segments.length - 1;
 
             return (
-              <span key={href} className="flex items-center">
+              // BreadcrumbList is an <ol>, so only <li> children are valid —
+              // no wrapper element around the item and its separator.
+              <Fragment key={href}>
                 <BreadcrumbItem>
                   {isLast ? (
                     <BreadcrumbPage>{label}</BreadcrumbPage>
@@ -42,7 +45,7 @@ export default function BreadcrumbText() {
                   )}
                 </BreadcrumbItem>
                 {!isLast && <BreadcrumbSeparator />}
-              </span>
+              </Fragment>
             );
           })}
         </BreadcrumbList>

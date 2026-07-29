@@ -23,9 +23,18 @@ export function Topbar() {
         Every page already carries an <h1> naming the screen, so this is a
         quiet path rather than a second heading: lowercase, slash-separated,
         sized to sit under the page title rather than compete with it.
+
+        At the root there is no path to trace — a lone "dashboard" crumb links
+        nowhere and just restates the heading below it — so the trail only
+        appears once there is somewhere to go back to.
       */}
       <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
-        <ol className="flex items-center text-[13px] lowercase">
+        <ol
+          className={cn(
+            "flex items-center text-[13px] lowercase",
+            segments.length < 2 && "hidden"
+          )}
+        >
           {segments.map((segment, index) => {
             const href = "/" + segments.slice(0, index + 1).join("/");
             const isLast = index === segments.length - 1;

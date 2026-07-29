@@ -1,4 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 export function SkeletonTable({ rows = 5 }: { rows?: number }) {
   return (
@@ -16,7 +17,14 @@ export function SkeletonAnalytic() {
 
 export function SkeletonStatCards({ count = 4 }: { count?: number }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    // Matches the column count of the row it stands in for, so the layout
+    // doesn't reflow when the real cards arrive.
+    <div
+      className={cn(
+        "grid gap-4 sm:grid-cols-2",
+        count === 3 ? "xl:grid-cols-3" : count >= 4 && "xl:grid-cols-4"
+      )}
+    >
       {Array.from({ length: count }).map((_, index) => (
         <Skeleton key={index} className="h-28 w-full rounded-xl" />
       ))}

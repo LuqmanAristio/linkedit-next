@@ -31,6 +31,7 @@ import {
 import { sidebarMenu } from "@/constant/sidebarMenu";
 import { useSession } from "@/hooks/useSession";
 import { cn } from "@/lib/utils";
+import { useAnalyticsStore } from "@/stores/analyticsStores";
 import { useLinkStore } from "@/stores/linkStores";
 import { useProfileStore } from "@/stores/profileStores";
 import { useUserStore } from "@/stores/userStores";
@@ -53,10 +54,10 @@ export function AppSidebar() {
   const menu = sidebarMenu[role] ?? sidebarMenu.client;
 
   const handleSignOut = () => {
-    sessionStorage.removeItem("user_id");
     useUserStore.getState().clearUser();
     useLinkStore.getState().resetLinks();
     useProfileStore.getState().resetProfiles();
+    useAnalyticsStore.getState().resetAnalytics();
     document.cookie =
       "authToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
     router.push("/auth/login");

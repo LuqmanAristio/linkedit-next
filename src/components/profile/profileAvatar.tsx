@@ -64,14 +64,26 @@ export function ProfileAvatar({
           unoptimized
         />
       ) : initials ? (
-        <span
+        // Drawn as SVG text so it scales with the box. A percentage font-size
+        // would resolve against the inherited font size, not the avatar,
+        // leaving the initials tiny at every size above the default.
+        <svg
           aria-hidden
-          className="absolute inset-0 flex items-center justify-center leading-none font-semibold"
-          // Scales with the box so one component covers size-8 through size-32.
-          style={{ fontSize: "38%" }}
+          viewBox="0 0 100 100"
+          className="absolute inset-0 size-full"
         >
-          {initials}
-        </span>
+          <text
+            x="50"
+            y="52"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontSize="38"
+            fontWeight="600"
+            fill="currentColor"
+          >
+            {initials}
+          </text>
+        </svg>
       ) : (
         <User className="absolute inset-0 m-auto size-[42%] opacity-70" />
       )}

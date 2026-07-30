@@ -9,13 +9,25 @@ import {
 import Link from "next/link";
 
 import { Wordmark } from "@/components/brand/wordmark";
+import { BeforeAfter } from "@/components/landing/beforeAfter";
 import { ClaimHandle } from "@/components/landing/claimHandle";
+import { Faq } from "@/components/landing/faq";
 import { HeroPreview } from "@/components/landing/heroPreview";
 import { ThemeToggle } from "@/components/theme/themeToggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 const appName = process.env.NEXT_PUBLIC_NAME || "Linkedit";
+
+const NAV = [
+  { href: "#why", label: "Why" },
+  { href: "#features", label: "Features" },
+  { href: "#how", label: "How it works" },
+  { href: "#faq", label: "FAQ" },
+];
+
+/** Set directly under the hero form — answers "what does this cost me?" */
+const REASSURANCES = ["Free while in beta", "No card needed", "Ready in 2 minutes"];
 
 const FEATURES = [
   {
@@ -65,40 +77,59 @@ const STEPS = [
   },
 ];
 
+/**
+ * A short label above each section heading. Cheap orientation for someone
+ * scrolling fast — they can tell where they are without reading the h2.
+ */
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="text-brand text-xs font-semibold tracking-[0.14em] uppercase">
+      {children}
+    </span>
+  );
+}
+
 export default function Home() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="bg-background sticky top-0 z-40 border-b">
+      <header className="bg-background/85 sticky top-0 z-40 border-b backdrop-blur-md">
         <nav className="mx-auto flex h-14 w-full max-w-6xl items-center px-5">
           {/* The wordmark is the mark — same lowercase treatment as the
               app sidebar, so the two surfaces read as one product. */}
-          <Link href="/">
+          <Link
+            href="/"
+            className="-ml-2 rounded-md px-2 py-2"
+            aria-label={`${appName} home`}
+          >
             <Wordmark className="text-base" />
           </Link>
 
-          {/* Section links and sign-in share one micro-label voice, which
-              leaves a single solid button as the only call to action. */}
-          <div className="ml-auto flex items-center gap-1">
-            <div className="text-muted-foreground hidden items-center gap-6 pr-5 text-[11px] tracking-[0.16em] uppercase md:flex">
-              <a href="#features" className="hover:text-foreground transition-colors">
-                Features
+          {/* Sentence case at 14px: the previous 11px uppercase with wide
+              tracking read as decoration rather than as links you could use. */}
+          <div className="text-muted-foreground mx-auto hidden items-center gap-1 text-sm md:flex">
+            {NAV.map(({ href, label }) => (
+              <a
+                key={href}
+                href={href}
+                className="hover:text-foreground hover:bg-muted rounded-md px-3 py-2 transition-colors"
+              >
+                {label}
               </a>
-              <a href="#how" className="hover:text-foreground transition-colors">
-                How it works
-              </a>
-            </div>
+            ))}
+          </div>
 
-            <ThemeToggle className="text-muted-foreground hover:text-foreground size-7" />
+          <div className="ml-auto flex items-center gap-1 md:ml-0">
+            <ThemeToggle className="text-muted-foreground hover:text-foreground size-9" />
 
             <Link
               href="/auth/login"
-              className="text-muted-foreground hover:text-foreground px-3 text-[11px] tracking-[0.16em] uppercase transition-colors"
+              className="text-muted-foreground hover:text-foreground hidden rounded-md px-3 py-2 text-sm transition-colors sm:block"
             >
               Sign in
             </Link>
 
-            <Button variant="brand" size="sm" asChild>
-              <Link href="/auth/register">Get started</Link>
+            <Button variant="brand" asChild>
+              <Link href="/auth/register">Get started free</Link>
             </Button>
           </div>
         </nav>
@@ -126,30 +157,65 @@ export default function Home() {
                 make.
               </h1>
 
+              {/* Says plainly what the product is before saying why it's good —
+                  "link page" is the term people already search for. */}
               <p className="text-muted-foreground mt-5 max-w-lg text-lg leading-relaxed">
-                {appName} turns your scattered links into one page that actually
-                looks like you — and tells you what your audience clicks.
+                {appName} gives you one link page for all your links. Put its
+                address in every bio you have, and see exactly what your
+                audience clicks.
               </p>
 
               <div className="mt-8">
                 <ClaimHandle />
-                <p className="text-muted-foreground mt-2.5 text-xs">
-                  No card needed. Change your handle any time.
-                </p>
+
+                <ul className="text-muted-foreground mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+                  {REASSURANCES.map((item) => (
+                    <li key={item} className="flex items-center gap-1.5">
+                      <Check className="text-success size-4 shrink-0" aria-hidden />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 
-            <div className="flex justify-center lg:justify-end">
+            <div className="flex flex-col items-center gap-4 lg:items-end">
               <HeroPreview />
+              {/* Names the thing being shown; without it the mockup is just
+                  decoration and people miss that it's the actual output. */}
+              <p className="text-muted-foreground text-center text-sm lg:text-right">
+                A real {appName} page. Yours can look nothing like it.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Why — the problem this removes, before any feature talk */}
+        <section id="why" className="scroll-mt-14 border-t">
+          <div className="mx-auto w-full max-w-6xl px-5 py-16 lg:py-24">
+            <div className="max-w-2xl">
+              <Eyebrow>The problem</Eyebrow>
+              <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
+                Every bio gives you one link. You have more than one thing.
+              </h2>
+              <p className="text-muted-foreground mt-3 text-lg">
+                A link page fixes that: the bio points at your page, and your
+                page points at everything else.
+              </p>
+            </div>
+
+            <div className="mt-12">
+              <BeforeAfter />
             </div>
           </div>
         </section>
 
         {/* Features */}
-        <section id="features" className="border-t">
+        <section id="features" className="bg-muted/40 scroll-mt-14 border-t">
           <div className="mx-auto w-full max-w-6xl px-5 py-16 lg:py-24">
             <div className="max-w-2xl">
-              <h2 className="text-3xl font-bold sm:text-4xl">
+              <Eyebrow>Features</Eyebrow>
+              <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
                 Everything you need, nothing you don&apos;t
               </h2>
               <p className="text-muted-foreground mt-3 text-lg">
@@ -165,9 +231,9 @@ export default function Home() {
                   className="bg-card rounded-xl border p-6 shadow-xs transition-shadow hover:shadow-md"
                 >
                   <span className="bg-accent text-accent-foreground flex size-10 items-center justify-center rounded-lg">
-                    <Icon className="size-5" />
+                    <Icon className="size-5" aria-hidden />
                   </span>
-                  <h3 className="mt-4 font-semibold">{title}</h3>
+                  <h3 className="mt-4 text-base font-semibold">{title}</h3>
                   <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
                     {body}
                   </p>
@@ -178,16 +244,30 @@ export default function Home() {
         </section>
 
         {/* How it works */}
-        <section id="how" className="bg-muted/40 border-t">
+        <section id="how" className="scroll-mt-14 border-t">
           <div className="mx-auto w-full max-w-6xl px-5 py-16 lg:py-24">
-            <h2 className="text-3xl font-bold sm:text-4xl">
-              Live in three steps
-            </h2>
+            <div className="max-w-2xl">
+              <Eyebrow>How it works</Eyebrow>
+              <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
+                Live in three steps
+              </h2>
+              <p className="text-muted-foreground mt-3 text-lg">
+                From nothing to a shareable page in about two minutes.
+              </p>
+            </div>
 
             <ol className="mt-12 grid gap-8 sm:grid-cols-3">
               {STEPS.map((step, index) => (
-                <li key={step.title}>
-                  <span className="bg-primary text-primary-foreground flex size-9 items-center justify-center rounded-full font-bold">
+                <li key={step.title} className="relative">
+                  {/* A rule between the numbers so the three read as a
+                      sequence rather than three unrelated columns. */}
+                  {index < STEPS.length - 1 && (
+                    <span
+                      className="bg-border absolute top-[1.125rem] left-11 hidden h-px w-[calc(100%-1.75rem)] sm:block"
+                      aria-hidden
+                    />
+                  )}
+                  <span className="bg-primary text-primary-foreground relative flex size-9 items-center justify-center rounded-full font-bold">
                     {index + 1}
                   </span>
                   <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
@@ -197,6 +277,22 @@ export default function Home() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        {/* FAQ */}
+        <section id="faq" className="bg-muted/40 scroll-mt-14 border-t">
+          <div className="mx-auto w-full max-w-3xl px-5 py-16 lg:py-24">
+            <div>
+              <Eyebrow>Questions</Eyebrow>
+              <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
+                Before you sign up
+              </h2>
+            </div>
+
+            <div className="mt-10">
+              <Faq />
+            </div>
           </div>
         </section>
 
@@ -213,11 +309,11 @@ export default function Home() {
                 Your handle is probably still free
               </h2>
               <p className="mx-auto mt-3 max-w-md opacity-90">
-                Take two minutes, claim it, and paste one link everywhere from
+                Claim it, add your links, and paste one address everywhere from
                 now on.
               </p>
               <Button size="xl" variant="secondary" className="mt-8" asChild>
-                <Link href="/auth/register">Create my page</Link>
+                <Link href="/auth/register">Create my page — it&apos;s free</Link>
               </Button>
             </div>
           </div>
@@ -225,17 +321,28 @@ export default function Home() {
       </main>
 
       <footer className="border-t">
-        <div className="text-muted-foreground mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm">
-          <p className="capitalize">
-            © {new Date().getFullYear()} {appName}
+        <div className="text-muted-foreground mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-6 text-sm">
+          <p className="py-2">
+            © {new Date().getFullYear()} <Wordmark />
           </p>
-          <div className="flex gap-6">
-            <Link href="/auth/login" className="hover:text-foreground transition-colors">
+          {/* py-2 on each link: at text-sm these were 20px tall, well under
+              the 44px a thumb needs. */}
+          <div className="flex flex-wrap gap-x-4">
+            <a
+              href="#faq"
+              className="hover:text-foreground rounded-md px-2 py-2 transition-colors"
+            >
+              FAQ
+            </a>
+            <Link
+              href="/auth/login"
+              className="hover:text-foreground rounded-md px-2 py-2 transition-colors"
+            >
               Sign in
             </Link>
             <Link
               href="/auth/register"
-              className="hover:text-foreground transition-colors"
+              className="hover:text-foreground rounded-md px-2 py-2 transition-colors"
             >
               Create an account
             </Link>

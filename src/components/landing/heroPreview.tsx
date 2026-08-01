@@ -32,7 +32,7 @@ const SAMPLE: Profile = {
     {
       id: 1,
       profile_id: 0,
-      Title: "12-week marathon plan",
+      Title: "Training plans",
       URL: "#",
       icon: "",
       Order: 1,
@@ -47,7 +47,7 @@ const SAMPLE: Profile = {
     {
       id: 2,
       profile_id: 0,
-      Title: "This week's newsletter",
+      Title: "Weekly notes",
       URL: "#",
       icon: "",
       Order: 2,
@@ -77,7 +77,7 @@ const SAMPLE: Profile = {
     {
       id: 4,
       profile_id: 0,
-      Title: "Book a coaching call",
+      Title: "Book a call",
       URL: "#",
       icon: "",
       Order: 4,
@@ -92,10 +92,20 @@ const SAMPLE: Profile = {
   ],
 };
 
-export function HeroPreview() {
+/**
+ * The handle typed into the hero form lands on the sample page, so the two
+ * halves of the hero are one demonstration rather than a form beside a mockup.
+ * No float animation: a bobbing mockup reads as decoration, and this is meant
+ * to read as the product.
+ */
+export function HeroPreview({ slug }: { slug?: string }) {
   return (
-    <PhonePreview className="animate-float">
-      <ProfileRenderer profile={SAMPLE} density="compact" interactive={false} />
+    <PhonePreview className="h-[540px] w-[260px] sm:h-[620px] sm:w-[300px]">
+      <ProfileRenderer
+        profile={slug ? { ...SAMPLE, slug } : SAMPLE}
+        density="compact"
+        interactive={false}
+      />
     </PhonePreview>
   );
 }

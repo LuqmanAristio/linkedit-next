@@ -10,11 +10,9 @@ import Link from "next/link";
 
 import { Wordmark } from "@/components/brand/wordmark";
 import { BeforeAfter } from "@/components/landing/beforeAfter";
-import { ClaimHandle } from "@/components/landing/claimHandle";
 import { Faq } from "@/components/landing/faq";
-import { HeroPreview } from "@/components/landing/heroPreview";
+import { Hero } from "@/components/landing/hero";
 import { ThemeToggle } from "@/components/theme/themeToggle";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 const appName = process.env.NEXT_PUBLIC_NAME || "Linkedit";
@@ -25,9 +23,6 @@ const NAV = [
   { href: "#how", label: "How it works" },
   { href: "#faq", label: "FAQ" },
 ];
-
-/** Set directly under the hero form — answers "what does this cost me?" */
-const REASSURANCES = ["Free while in beta", "No card needed", "Ready in 2 minutes"];
 
 const FEATURES = [
   {
@@ -136,63 +131,11 @@ export default function Home() {
       </header>
 
       <main className="flex-1">
-        {/* Hero */}
-        <section className="relative overflow-hidden">
-          <div
-            className="pointer-events-none absolute -top-40 left-1/2 -z-10 size-[46rem] -translate-x-1/2 rounded-full opacity-25 blur-3xl"
-            style={{
-              background:
-                "radial-gradient(circle, var(--brand), transparent 65%)",
-            }}
-            aria-hidden
-          />
-
-          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-5 py-16 lg:grid-cols-2 lg:py-24">
-            <div className="animate-fade-up">
-              <Badge variant="brand">Free while in beta</Badge>
-
-              <h1 className="mt-5 text-4xl leading-[1.05] font-extrabold sm:text-5xl lg:text-6xl">
-                One link for{" "}
-                <span className="text-gradient-brand">everything</span> you
-                make.
-              </h1>
-
-              {/* Says plainly what the product is before saying why it's good —
-                  "link page" is the term people already search for. */}
-              <p className="text-muted-foreground mt-5 max-w-lg text-lg leading-relaxed">
-                {appName} gives you one link page for all your links. Put its
-                address in every bio you have, and see exactly what your
-                audience clicks.
-              </p>
-
-              <div className="mt-8">
-                <ClaimHandle />
-
-                <ul className="text-muted-foreground mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-                  {REASSURANCES.map((item) => (
-                    <li key={item} className="flex items-center gap-1.5">
-                      <Check className="text-success size-4 shrink-0" aria-hidden />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <div className="flex flex-col items-center gap-4 lg:items-end">
-              <HeroPreview />
-              {/* Names the thing being shown; without it the mockup is just
-                  decoration and people miss that it's the actual output. */}
-              <p className="text-muted-foreground text-center text-sm lg:text-right">
-                A real {appName} page. Yours can look nothing like it.
-              </p>
-            </div>
-          </div>
-        </section>
+        <Hero appName={appName} />
 
         {/* Why — the problem this removes, before any feature talk */}
         <section id="why" className="scroll-mt-14 border-t">
-          <div className="mx-auto w-full max-w-6xl px-5 py-16 lg:py-24">
+          <div className="mx-auto w-full max-w-6xl px-5 py-14 sm:py-16 lg:py-24">
             <div className="max-w-2xl">
               <Eyebrow>The problem</Eyebrow>
               <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
@@ -204,7 +147,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="mt-12">
+            <div className="mt-10 sm:mt-12">
               <BeforeAfter />
             </div>
           </div>
@@ -212,7 +155,7 @@ export default function Home() {
 
         {/* Features */}
         <section id="features" className="bg-muted/40 scroll-mt-14 border-t">
-          <div className="mx-auto w-full max-w-6xl px-5 py-16 lg:py-24">
+          <div className="mx-auto w-full max-w-6xl px-5 py-14 sm:py-16 lg:py-24">
             <div className="max-w-2xl">
               <Eyebrow>Features</Eyebrow>
               <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
@@ -224,19 +167,23 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-10 grid gap-5 sm:mt-12 sm:grid-cols-2 lg:grid-cols-3">
               {FEATURES.map(({ icon: Icon, title, body }) => (
+                // Icon beside the text on phones rather than above it: six
+                // stacked cards ran to about a thousand pixels of scrolling.
                 <div
                   key={title}
-                  className="bg-card rounded-xl border p-6 shadow-xs transition-shadow hover:shadow-md"
+                  className="bg-card flex gap-4 rounded-xl border p-5 shadow-xs transition-shadow hover:shadow-md sm:block sm:p-6"
                 >
-                  <span className="bg-accent text-accent-foreground flex size-10 items-center justify-center rounded-lg">
+                  <span className="bg-accent text-accent-foreground flex size-10 shrink-0 items-center justify-center rounded-lg">
                     <Icon className="size-5" aria-hidden />
                   </span>
-                  <h3 className="mt-4 text-base font-semibold">{title}</h3>
-                  <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
-                    {body}
-                  </p>
+                  <div className="min-w-0 sm:mt-4">
+                    <h3 className="text-base font-semibold">{title}</h3>
+                    <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+                      {body}
+                    </p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -245,7 +192,7 @@ export default function Home() {
 
         {/* How it works */}
         <section id="how" className="scroll-mt-14 border-t">
-          <div className="mx-auto w-full max-w-6xl px-5 py-16 lg:py-24">
+          <div className="mx-auto w-full max-w-6xl px-5 py-14 sm:py-16 lg:py-24">
             <div className="max-w-2xl">
               <Eyebrow>How it works</Eyebrow>
               <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
@@ -256,9 +203,11 @@ export default function Home() {
               </p>
             </div>
 
-            <ol className="mt-12 grid gap-8 sm:grid-cols-3">
+            <ol className="mt-10 grid gap-6 sm:mt-12 sm:grid-cols-3 sm:gap-8">
               {STEPS.map((step, index) => (
-                <li key={step.title} className="relative">
+                // Number beside the step on phones, where the three columns
+                // become three rows and a numbered list is the natural shape.
+                <li key={step.title} className="relative flex gap-4 sm:block">
                   {/* A rule between the numbers so the three read as a
                       sequence rather than three unrelated columns. */}
                   {index < STEPS.length - 1 && (
@@ -267,13 +216,15 @@ export default function Home() {
                       aria-hidden
                     />
                   )}
-                  <span className="bg-primary text-primary-foreground relative flex size-9 items-center justify-center rounded-full font-bold">
+                  <span className="bg-primary text-primary-foreground relative flex size-9 shrink-0 items-center justify-center rounded-full font-bold">
                     {index + 1}
                   </span>
-                  <h3 className="mt-4 text-lg font-semibold">{step.title}</h3>
-                  <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
-                    {step.body}
-                  </p>
+                  <div className="min-w-0 sm:mt-4">
+                    <h3 className="text-lg font-semibold">{step.title}</h3>
+                    <p className="text-muted-foreground mt-1.5 text-sm leading-relaxed">
+                      {step.body}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ol>
@@ -282,7 +233,7 @@ export default function Home() {
 
         {/* FAQ */}
         <section id="faq" className="bg-muted/40 scroll-mt-14 border-t">
-          <div className="mx-auto w-full max-w-3xl px-5 py-16 lg:py-24">
+          <div className="mx-auto w-full max-w-3xl px-5 py-14 sm:py-16 lg:py-24">
             <div>
               <Eyebrow>Questions</Eyebrow>
               <h2 className="mt-3 text-3xl font-bold sm:text-4xl">
@@ -298,8 +249,8 @@ export default function Home() {
 
         {/* CTA */}
         <section className="border-t">
-          <div className="mx-auto w-full max-w-6xl px-5 py-16 lg:py-24">
-            <div className="bg-primary text-primary-foreground relative overflow-hidden rounded-2xl px-8 py-14 text-center">
+          <div className="mx-auto w-full max-w-6xl px-5 py-14 sm:py-16 lg:py-24">
+            <div className="bg-primary text-primary-foreground relative overflow-hidden rounded-2xl px-6 py-12 text-center sm:px-8 sm:py-14">
               <div
                 className="pointer-events-none absolute -right-20 -bottom-24 size-80 rounded-full opacity-30 blur-3xl"
                 style={{ background: "oklch(0.75 0.2 340)" }}
@@ -312,7 +263,14 @@ export default function Home() {
                 Claim it, add your links, and paste one address everywhere from
                 now on.
               </p>
-              <Button size="xl" variant="secondary" className="mt-8" asChild>
+              {/* Full width below sm: the label doesn't wrap, and at 375px an
+                  auto-width xl button was wider than the card it sits in. */}
+              <Button
+                size="xl"
+                variant="secondary"
+                className="mt-8 w-full px-6 sm:w-auto sm:px-8"
+                asChild
+              >
                 <Link href="/auth/register">Create my page — it&apos;s free</Link>
               </Button>
             </div>

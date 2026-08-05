@@ -63,10 +63,23 @@
   --animate-fade-up: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.3s ease-out both;
   --animate-float: float 6s ease-in-out infinite;
+  --animate-marquee: marquee 48s linear infinite;
+  --animate-marquee-reverse: marquee-reverse 48s linear infinite;
+  --animate-caret: caret 1.1s steps(1) infinite;
+  --animate-draw-bar: draw-bar 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 :root {
   --radius: 0.75rem;
+
+  /* The one gradient the brand owns. Every surface that needs to feel like
+     "the product" pulls from this rather than inventing its own stops. */
+  --gradient-brand: linear-gradient(
+    100deg,
+    oklch(0.54 0.23 293) 0%,
+    oklch(0.6 0.23 320) 52%,
+    oklch(0.7 0.18 25) 100%
+  );
 
   /* Neutrals carry a faint violet cast so they sit under the brand hue. */
   --background: oklch(0.988 0.003 293);
@@ -116,6 +129,13 @@
 }
 
 .dark {
+  --gradient-brand: linear-gradient(
+    100deg,
+    oklch(0.62 0.22 293) 0%,
+    oklch(0.68 0.21 320) 52%,
+    oklch(0.76 0.16 25) 100%
+  );
+
   --background: oklch(0.16 0.015 285);
   --foreground: oklch(0.97 0.005 293);
   --card: oklch(0.2 0.018 285);
@@ -197,6 +217,134 @@
 }
 
 @layer utilities {
+  /* ---------------------------------------------------------------------
+     The pill motif.
+
+     A published Linkedit page is a stack of rounded tiles. The landing page
+     borrows that exact geometry — same radius, same lift, same hairline ring
+     as `LinkButton` — so every section reads as a piece of the product rather
+     than as marketing drawn next to it.
+     --------------------------------------------------------------------- */
+  .pill-tile {
+    --pill-ring: oklch(0.2 0.03 285 / 0.07);
+    border-radius: var(--radius-2xl);
+    box-shadow:
+      inset 0 0 0 1px var(--pill-ring),
+      var(--shadow-md);
+    transition:
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .dark .pill-tile {
+    --pill-ring: oklch(1 0 0 / 0.1);
+  }
+  .pill-tile-lift:hover {
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 0 0 1px var(--pill-ring),
+      var(--shadow-lg);
+  }
+
+  .bg-gradient-brand {
+    background-image: var(--gradient-brand);
+  }
+
+  /* A hairline gradient edge: the brand ramp used as a border rather than a
+     fill, for surfaces that must stay quiet but still be identifiably ours. */
+  .ring-gradient-brand {
+    position: relative;
+  }
+  .ring-gradient-brand::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--gradient-brand);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* ---------------------------------------------------------------------
+     Scroll reveal.
+
+     The hidden state is applied by JS on mount and only to elements that are
+     still below the fold, so a failed script — or an element already in view —
+     leaves the content plainly visible.
+     --------------------------------------------------------------------- */
+  [data-reveal="pending"] {
+    opacity: 0;
+  }
+  [data-reveal="pending"] > * {
+    transform: translateY(20px);
+  }
+  [data-reveal] {
+    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  [data-reveal] > * {
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Reveal, second flavour: the target scales up out of a soft blur. Used
+     where a block should feel like it resolves into focus rather than rise. */
+  [data-reveal="pending"][data-reveal-style="focus"] > * {
+    transform: scale(0.96);
+    filter: blur(6px);
+  }
+  [data-reveal][data-reveal-style="focus"] > * {
+    transition:
+      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+      filter 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Bars inside a reveal grow from the axis when the block arrives, rather
+     than animating on mount where nobody is looking. */
+  .bar-grow {
+    transform-origin: bottom;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  [data-reveal="pending"] .bar-grow {
+    transform: scaleY(0.03);
+  }
+
+  /* Reading progress, driven by the scroller itself rather than a scroll
+     listener. Hidden entirely where scroll-driven animation is unsupported,
+     so no browser gets a bar that never moves. */
+  .scroll-progress {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  @supports (animation-timeline: scroll()) {
+    .scroll-progress {
+      animation: scroll-progress linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  .marquee-mask {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 8%,
+      #000 92%,
+      transparent
+    );
+  }
+
   .text-gradient-brand {
     background-image: linear-gradient(
       100deg,
@@ -292,6 +440,55 @@
   }
   50% {
     transform: translateY(-10px);
+  }
+}
+
+/* The ribbon renders its pills twice; one full pass of the first copy lands
+   exactly where the second begins, so the loop has no seam. */
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-reverse {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes scroll-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes draw-bar {
+  from {
+    transform: scaleY(0.04);
+  }
+  to {
+    transform: scaleY(1);
   }
 }
 

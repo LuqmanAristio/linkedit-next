@@ -12,7 +12,7 @@ import { Button } from "@/components/ui/button";
 const appName = process.env.NEXT_PUBLIC_NAME || "Linkedit";
 const brandHost = (process.env.NEXT_PUBLIC_HOST_URL || "linkedit.id").replace(
   /^https?:\/\//,
-  ""
+  "",
 );
 
 const STEPS = [
@@ -57,7 +57,8 @@ export default async function Home() {
           <div
             className="pointer-events-none absolute -top-56 left-1/4 -z-10 size-[42rem] rounded-full opacity-25 blur-3xl"
             style={{
-              background: "radial-gradient(circle, var(--brand), transparent 65%)",
+              background:
+                "radial-gradient(circle, var(--brand), transparent 65%)",
             }}
             aria-hidden
           />
@@ -80,7 +81,7 @@ export default async function Home() {
               you make.
             </h1>
 
-            <p className="text-muted-foreground mt-6 max-w-md text-lg leading-relaxed">
+            <p className="text-muted-foreground mt-6 max-w-lg text-lg leading-relaxed">
               {appName} turns your scattered links into one page that actually
               looks like you — and tells you what your audience clicks.
             </p>
@@ -156,13 +157,12 @@ export default async function Home() {
                   enormous link row, painted with the brand ramp. */}
               <div className="bg-gradient-brand relative isolate overflow-hidden rounded-[2rem] px-6 py-16 text-center text-white sm:px-8 sm:py-20">
                 <div
-                  className="pointer-events-none absolute -right-24 -bottom-32 -z-10 size-96 rounded-full bg-white/25 blur-3xl"
+                  className="pointer-events-none absolute -right-32 -bottom-40 -z-10 size-96 rounded-full bg-white/15 blur-3xl"
                   aria-hidden
                 />
 
                 <p className="font-mono text-sm text-white/80">
-                  {brandHost}/
-                  <span className="text-white">your-name</span>
+                  {brandHost}/<span className="text-white">your-name</span>
                   <span className="animate-caret ml-px inline-block h-4 w-px translate-y-0.5 bg-white" />
                 </p>
 
@@ -198,7 +198,10 @@ export default async function Home() {
           </div>
 
           <div className="text-muted-foreground flex gap-6 text-sm">
-            <Link href="/auth/login" className="hover:text-foreground transition-colors">
+            <Link
+              href="/auth/login"
+              className="hover:text-foreground transition-colors"
+            >
               Sign in
             </Link>
             <Link

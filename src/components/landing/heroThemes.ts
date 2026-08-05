@@ -36,7 +36,8 @@ export const HERO_THEMES: HeroTheme[] = [
     swatch: "linear-gradient(135deg, #2e1065, #7c3aed 55%, #ec4899)",
     style: {
       ...blank,
-      backgroundGradient: "linear-gradient(160deg, #2e1065, #7c3aed 55%, #ec4899)",
+      backgroundGradient:
+        "linear-gradient(160deg, #2e1065, #7c3aed 55%, #ec4899)",
       titleColor: "#ffffff",
       bioColor: "#ede9fe",
       slugColor: "#ffffff",
@@ -55,7 +56,8 @@ export const HERO_THEMES: HeroTheme[] = [
     swatch: "linear-gradient(135deg, #431407, #ea580c 55%, #fbbf24)",
     style: {
       ...blank,
-      backgroundGradient: "linear-gradient(160deg, #431407, #ea580c 55%, #fbbf24)",
+      backgroundGradient:
+        "linear-gradient(160deg, #431407, #ea580c 55%, #fbbf24)",
       titleColor: "#ffffff",
       bioColor: "#ffedd5",
       slugColor: "#ffffff",
@@ -74,7 +76,8 @@ export const HERO_THEMES: HeroTheme[] = [
     swatch: "linear-gradient(135deg, #042f2e, #0d9488 58%, #5eead4)",
     style: {
       ...blank,
-      backgroundGradient: "linear-gradient(165deg, #042f2e, #0d9488 58%, #5eead4)",
+      backgroundGradient:
+        "linear-gradient(165deg, #042f2e, #0d9488 58%, #5eead4)",
       titleColor: "#ffffff",
       bioColor: "#ccfbf1",
       slugColor: "#ffffff",

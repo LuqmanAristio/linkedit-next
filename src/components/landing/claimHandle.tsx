@@ -39,7 +39,7 @@ export function ClaimHandle({ value, onChange, className }: ClaimHandleProps) {
         "before:opacity-40 before:transition-opacity before:duration-300",
         "focus-within:before:opacity-100",
         "transition-shadow duration-300 focus-within:shadow-lg",
-        className
+        className,
       )}
     >
       <span className="text-muted-foreground shrink-0 pl-2.5 font-mono text-sm select-none">
@@ -53,7 +53,7 @@ export function ClaimHandle({ value, onChange, className }: ClaimHandleProps) {
             event.target.value
               .toLowerCase()
               .replace(/[^a-z0-9-_.]+/g, "-")
-              .replace(/^-+/, "")
+              .replace(/^-+/, ""),
           )
         }
         placeholder="your-name"

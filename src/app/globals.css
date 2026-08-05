@@ -345,18 +345,6 @@
     );
   }
 
-  .text-gradient-brand {
-    background-image: linear-gradient(
-      100deg,
-      var(--brand) 0%,
-      oklch(0.62 0.22 320) 55%,
-      oklch(0.7 0.17 25) 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
   .bg-grid {
     background-image:
       linear-gradient(to right, var(--border) 1px, transparent 1px),

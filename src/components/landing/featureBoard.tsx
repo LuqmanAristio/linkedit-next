@@ -39,7 +39,7 @@ function Cell({
           "pill-tile pill-tile-lift bg-card group h-full overflow-hidden",
           split
             ? "flex flex-col-reverse items-center gap-6 p-6 sm:flex-row sm:justify-between sm:gap-10 sm:p-8"
-            : "flex flex-col"
+            : "flex flex-col",
         )}
       >
         <div
@@ -83,7 +83,7 @@ function MiniRow({
     <div
       className={cn(
         "flex h-11 items-center gap-2 rounded-xl px-3 text-[0.8125rem] font-semibold shadow-sm",
-        className
+        className,
       )}
       style={style}
     >
@@ -109,7 +109,7 @@ function ReorderDemo() {
             "bg-background ring-1 ring-inset ring-black/[0.06] transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] dark:ring-white/10",
             "group-hover:[transform:translateY(var(--shift))]",
             index === 2 &&
-              "group-hover:ring-brand/50 group-hover:shadow-md group-hover:ring-2"
+              "group-hover:ring-brand/50 group-hover:shadow-md group-hover:ring-2",
           )}
           style={{ ["--shift" as string]: `${shifts[index]}px` }}
         >
@@ -141,7 +141,7 @@ function ClicksDemo() {
               "bar-grow min-w-0 flex-1 rounded-t-md",
               value === peak
                 ? "bg-gradient-brand"
-                : "bg-foreground/15 group-hover:bg-foreground/25 transition-colors duration-300"
+                : "bg-foreground/15 group-hover:bg-foreground/25 transition-colors duration-300",
             )}
             style={{
               height: `${value}%`,

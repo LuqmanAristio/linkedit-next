@@ -73,7 +73,7 @@ export function HeroPreview({
   return (
     // The stage is wider than the phone so the tilt starts before the cursor
     // reaches the device itself.
-    <div ref={stage} className="[perspective:1400px] px-6 py-4">
+    <div ref={stage} className="[perspective:1400px] px-2 py-4 sm:px-6">
       <div className="animate-float">
         {/* Each pointer frame retargets this transition rather than snapping,
             which is what smooths the tilt without a spring library. */}

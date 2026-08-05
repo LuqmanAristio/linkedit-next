@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 
 interface RevealProps {
   children: ReactNode;
@@ -34,7 +40,7 @@ export function Reveal({
     if (!node) return;
 
     const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
+      "(prefers-reduced-motion: reduce)",
     ).matches;
 
     if (reducedMotion || typeof IntersectionObserver === "undefined") {
@@ -57,7 +63,7 @@ export function Reveal({
         setState("in");
         observer.disconnect();
       },
-      { rootMargin: "0px 0px -12% 0px" }
+      { rootMargin: "0px 0px -12% 0px" },
     );
 
     observer.observe(node);

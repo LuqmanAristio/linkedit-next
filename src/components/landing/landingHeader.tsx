@@ -38,7 +38,7 @@ export function LandingHeader() {
         "sticky top-0 z-40 transition-colors duration-300",
         lifted
           ? "bg-background/75 border-b backdrop-blur-xl"
-          : "border-b border-transparent bg-transparent"
+          : "border-b border-transparent bg-transparent",
       )}
     >
       <nav className="mx-auto flex h-16 w-full max-w-6xl items-center px-5">

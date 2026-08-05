@@ -41,7 +41,7 @@ function Pill({ handle, index }: { handle: string; index: number }) {
         "mr-3 flex h-11 shrink-0 items-center rounded-full px-5 font-mono text-sm whitespace-nowrap",
         painted
           ? "bg-gradient-brand text-white shadow-sm"
-          : "bg-card text-muted-foreground shadow-xs ring-1 ring-inset ring-black/[0.07] dark:ring-white/10"
+          : "bg-card text-muted-foreground shadow-xs ring-1 ring-inset ring-black/[0.07] dark:ring-white/10",
       )}
     >
       {displayProfileUrl(handle)}
@@ -63,7 +63,7 @@ function Row({
       className={cn(
         "flex w-max",
         reverse ? "animate-marquee-reverse" : "animate-marquee",
-        "hover:[animation-play-state:paused]"
+        "hover:[animation-play-state:paused]",
       )}
       style={{ animationPlayState: running ? undefined : "paused" }}
     >
@@ -102,7 +102,7 @@ export function HandleRibbon() {
     }
 
     const observer = new IntersectionObserver(([entry]) =>
-      setRunning(entry.isIntersecting)
+      setRunning(entry.isIntersecting),
     );
     observer.observe(node);
     return () => observer.disconnect();

@@ -24,7 +24,7 @@ export function HeroStudio({ children }: { children: ReactNode }) {
   const theme = HERO_THEMES[themeIndex];
   const profile = useMemo(
     () => buildHeroProfile(handle, theme),
-    [handle, theme]
+    [handle, theme],
   );
 
   return (
@@ -50,43 +50,47 @@ export function HeroStudio({ children }: { children: ReactNode }) {
             Try a look
           </span>
 
-          <div className="flex items-center gap-2.5">
-            {HERO_THEMES.map((option, index) => {
-              const selected = index === themeIndex;
+          {/* Swatches and the current theme name wrap as one unit, so the name
+              never orphans onto a line of its own on a narrow screen. */}
+          <div className="flex items-center gap-3.5">
+            <div className="flex items-center gap-2.5">
+              {HERO_THEMES.map((option, index) => {
+                const selected = index === themeIndex;
 
-              return (
-                <button
-                  key={option.id}
-                  type="button"
-                  onClick={() => setThemeIndex(index)}
-                  aria-pressed={selected}
-                  title={option.name}
-                  className={cn(
-                    "ring-offset-background relative size-8 cursor-pointer rounded-full shadow-sm transition-all duration-300",
-                    "hover:-translate-y-0.5 hover:shadow-md",
-                    "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
-                    selected
-                      ? "ring-foreground scale-110 ring-2 ring-offset-2"
-                      : "ring-border ring-1"
-                  )}
-                  style={{ background: option.swatch }}
-                >
-                  <span className="sr-only">{option.name} theme</span>
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setThemeIndex(index)}
+                    aria-pressed={selected}
+                    title={option.name}
+                    className={cn(
+                      "ring-offset-background relative size-8 cursor-pointer rounded-full shadow-sm transition-all duration-300",
+                      "hover:-translate-y-0.5 hover:shadow-md",
+                      "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+                      selected
+                        ? "ring-foreground scale-110 ring-2 ring-offset-2"
+                        : "ring-border ring-1",
+                    )}
+                    style={{ background: option.swatch }}
+                  >
+                    <span className="sr-only">{option.name} theme</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <span
+              aria-live="polite"
+              className="text-foreground text-xs font-medium"
+            >
+              {theme.name}
+            </span>
           </div>
-
-          <span
-            aria-live="polite"
-            className="text-foreground text-xs font-medium"
-          >
-            {theme.name}
-          </span>
         </div>
       </div>
 
-      <div className="flex justify-center lg:justify-end">
+      <div className="flex min-w-0 justify-center lg:justify-end">
         <HeroPreview profile={profile} themeKey={theme.id} />
       </div>
     </div>
